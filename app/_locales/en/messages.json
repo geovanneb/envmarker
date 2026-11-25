@@ -5,6 +5,356 @@
   },
   "appDescription": {
     "message": "Use the Environment Marker extension and prevent screw-ups with the (programming) environments.",
-    "description": "Environment Marker Chrome Extension"
+    "description": "Environment Marker Chrome Extension description"
+  },
+  "__Options__": {
+    "message": "Options",
+    "description": "Options h1 title."
+  },
+  "__MarkerSettings__": {
+    "message": "Marker Settings",
+    "description": "Marker settings h2."
+  },
+  "__Name__": {
+    "message": "Name",
+    "description": "Name column name."
+  },
+  "__URL__": {
+    "message": "URL (use 'regex:' prefix to match a host by RegEx)",
+    "description": "URL column name."
+  },
+  "__Color__": {
+    "message": "Color",
+    "description": "Color column name."
+  },
+  "__FontSize__": {
+    "message": "Font Size",
+    "description": "Font Size column name."
+  },
+  "__Position__": {
+    "message": "Position",
+    "description": "Position column name."
+  },
+  "__Preview__": {
+    "message": "Preview",
+    "description": "Preview column name."
+  },
+  "__SuccessfullyUpdated__": {
+    "message": "Successfully updated!",
+    "description": "Successfully updated message."
+  },
+  "__ErrorUpdating__": {
+    "message": "Error updating!",
+    "description": "Error updating message."
+  },
+  "__Save__": {
+    "message": "Save",
+    "description": "Save button label."
+  },
+  "__ImportExportSettings__": {
+    "message": "Import/Export settings",
+    "description": "Import/Export settings h2 title."
+  },
+  "__ImportExportInstructions__": {
+    "message": "You can import or export your configurations to share with your team.",
+    "description": "Import/Export section instructions text."
+  },
+  "__Import__": {
+    "message": "Import",
+    "description": "Import h3 title."
+  },
+  "__ImportInstructions__": {
+    "message": "You can either import using a local file or a hosted file.",
+    "description": "Import section instructions text."
+  },
+  "__ImportUsingLocalFile__": {
+    "message": "Import using a local file: ",
+    "description": "Import using a local file instructions text."
+  },
+  "__ImportSuccessMessage__": {
+    "message": "Successfully imported! Refreshing...",
+    "description": "Import success message."
+  },
+  "__ImportErrorMessage__": {
+    "message": "An unexpected error occoured while importing the file.",
+    "description": "Import error message."
+  },
+  "__ImportInvalidJsonMessage__": {
+    "message": "The configuration file is not valid.",
+    "description": "Import error Json message."
+  },
+  "__ImportHostedFile__": {
+    "message": "Import a hosted file (http://example.com/my-file.json): ",
+    "description": "Import a hosted file label message."
+  },
+  "__Loading__": {
+    "message": "Loading...",
+    "description": "Loading message."
+  },
+  "__URLNotValid__": {
+    "message": "The URL is not valid.",
+    "description": "The URL is not valid message."
+  },
+  "__AutomaticallyImport__": {
+    "message": "Automatically import in case of changes in the hosted file.",
+    "description": "Automatically import checkbox label message."
+  },
+  "__Export__": {
+    "message": "Export",
+    "description": "Export h3 title."
+  },
+  "__ExportInstructions__": {
+    "message": "Click the button below to export your current settings.",
+    "description": "Export instructions text."
+  },
+  "__ToggleVisibility__": {
+    "message": "Toggle visibility",
+    "description": "Toggle visibility message."
+  },
+  "__ToggleInstructions__": {
+    "message": "Click on the following button to temporarily Hide/Show the label:",
+    "description": "Toggle visibility instructions text."
+  },
+  "__ShowLabel__": {
+    "message": "Show Label",
+    "description": "Show Label button text."
+  },
+  "__HideLabel__": {
+    "message": "Hide Label",
+    "description": "Hide Label button text."
+  },
+  "__QuickConfiguration__": {
+    "message": "Quick configuration",
+    "description": "Quick configuration h3 text."
+  },
+  "__Add__": {
+    "message": "Add",
+    "description": "Add button label."
+  },
+  "__GoToConfiguration__": {
+    "message": "or <a id=\"go-to-options\" href=\"#\">go to configuration page.</a>",
+    "description": "Go to the configuration page text."
+  },
+  "__ToggleNotPossible__": {
+    "message": "It is not possible to toggle visibility for this URL because you have not configured it yet.",
+    "description": "Toggle not possible message."
+  },
+  "__TemporarilyToggle__": {
+    "message": "Click on the following button to temporarily Hide/Show the label:",
+    "description": "Temporarily toggle instructions message."
+  },
+  "__EnvMarkerNotAvailableError__": {
+    "message": "Environment Marker is not available on this page. The extension only works on web pages. Refresh the page.",
+    "description": "Environment Marker is not available error message."
+  },
+  "__TopRight__": {
+    "message": "Top-Right",
+    "description": "Top-Right select option text."
+  },
+  "__TopLeft__": {
+    "message": "Top-Left",
+    "description": "Top-Left select option text."
+  },
+  "__BottomRight__": {
+    "message": "Bottom-Right",
+    "description": "Bottom-Right select option text."
+  },
+  "__BottomLeft__": {
+    "message": "Bottom-Left",
+    "description": "Bottom-Left select option text."
+  },
+  "__Moldure__": {
+    "message": "Frame",
+    "description": "Moldure select option text."
+  },
+  "__TeamTitle__": {
+    "message": "Environment Marker for teams"
+  },
+  "__TeamPitch__": {
+    "message": "Manage label rules for your whole team in one place. Everyone sees the same labels, and access ends when someone leaves."
+  },
+  "__TeamOptional__": {
+    "message": "Optional: without an account, the extension keeps working exactly as it does today."
+  },
+  "__TeamLearnMore__": {
+    "message": "Learn about Environment Marker for Enterprise"
+  },
+  "__TeamConnect__": {
+    "message": "Connect an account"
+  },
+  "__TeamNotNow__": {
+    "message": "Not now"
+  },
+  "__TeamRules__": {
+    "message": "Team rules"
+  },
+  "__TeamSyncNow__": {
+    "message": "Sync now"
+  },
+  "__TeamSyncing__": {
+    "message": "Syncing…"
+  },
+  "__TeamDisconnect__": {
+    "message": "Disconnect this browser"
+  },
+  "__TeamReconnect__": {
+    "message": "Reconnect"
+  },
+  "__TeamOpenWebApp__": {
+    "message": "Open the web app"
+  },
+  "__TeamStatusNotConnected__": {
+    "message": "Not connected to a team."
+  },
+  "__TeamStatusActiveOne__": {
+    "message": "1 team rule active."
+  },
+  "__TeamStatusActiveMany__": {
+    "message": "$COUNT$ team rules active.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusExpired__": {
+    "message": "Team rules expired. Waiting for the next sync."
+  },
+  "__TeamStatusUnavailable__": {
+    "message": "Team rules are unavailable: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusLastSyncFailed__": {
+    "message": "Last sync failed: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamManagedNote__": {
+    "message": "The \"$NAME$\" label on this page comes from $ORG$ / $PROJECT$. Team rules can only be changed in the web app.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "org": {
+        "content": "$2"
+      },
+      "project": {
+        "content": "$3"
+      }
+    }
+  },
+  "__AddRule__": {
+    "message": "Add rule"
+  },
+  "__RemoveRule__": {
+    "message": "Remove rule"
+  },
+  "__OpensInNewTab__": {
+    "message": "(opens in a new tab)"
+  },
+  "__ToggleHint__": {
+    "message": "Show or hide the label on this page for now."
+  },
+  "__TeamActionFailed__": {
+    "message": "The extension did not respond. Try again."
+  },
+  "__AccountTitle__": {
+    "message": "Your team account"
+  },
+  "__AccountConnectedAs__": {
+    "message": "Connected as $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      }
+    }
+  },
+  "__AccountConnectedNoEmail__": {
+    "message": "Connected to your team account"
+  },
+  "__TabThisBrowser__": {
+    "message": "This browser"
+  },
+  "__TabTeam__": {
+    "message": "Team"
+  },
+  "__LocalRulesHint__": {
+    "message": "Only in this browser. Your team does not see them."
+  },
+  "__TeamRulesTitle__": {
+    "message": "Team rules"
+  },
+  "__TeamRulesHint__": {
+    "message": "Set up by your team in the web app. Read-only here."
+  },
+  "__TeamRulesPrecedence__": {
+    "message": "When a team rule and one of your rules match the same page, the team rule is shown."
+  },
+  "__TeamRulesEmpty__": {
+    "message": "Your team has no rules for your projects yet."
+  },
+  "__TeamEditInApp__": {
+    "message": "Edit team rules in the web app"
+  },
+  "__DisconnectConfirm__": {
+    "message": "Disconnect this browser? Your team’s rules stop showing here. Your own rules stay."
+  },
+  "__Cancel__": {
+    "message": "Cancel"
+  },
+  "__LastSynced__": {
+    "message": "Last synced $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchUrlContains__": {
+    "message": "URL contains $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchHostRegex__": {
+    "message": "Hostname matches $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ColumnLabel__": {
+    "message": "Label"
+  },
+  "__ColumnMatches__": {
+    "message": "Matches"
+  },
+  "__SeeTeamRules__": {
+    "message": "See all team rules"
+  },
+  "__ReadOnly__": {
+    "message": "Read-only"
+  },
+  "__ReadOnlyHidden__": {
+    "message": "(read-only)"
+  },
+  "__TeamManagedTitle__": {
+    "message": "Managed by your team in the web app"
+  },
+  "__TeamManagedBody__": {
+    "message": "You can’t change these rules here. To edit one, open its project in the web app."
+  },
+  "__EditProjectInApp__": {
+    "message": "Edit in the web app"
   }
 }

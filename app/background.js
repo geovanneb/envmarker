@@ -1,45 +1,349 @@
-importScripts("scripts/util.js");
+// background.js
 
-var ENV_SETTINGS = [];
-var HOSTED_FILE = "";
-var AUTO_IMPORT = 0;
-
-// import file hosted on the Internet
-function _requestFile() {
+// Helper: load a script dynamically; returns a Promise.
+function loadScript(src) {
+	return new Promise((resolve, reject) => {
+	  const s = document.createElement("script");
+	  s.src = src;
+	  s.onload = resolve;
+	  s.onerror = reject;
+	  document.head.appendChild(s);
+	});
+  }
+  
+  // Load util.js: use importScripts if available; otherwise, dynamically load.
+  if (typeof importScripts === 'function') {
+	importScripts("scripts/defaults.js", "scripts/util.js", "scripts/env.js", "scripts/managed.js");
+  } else {
+	loadScript("scripts/defaults.js")
+	  .then(() => loadScript("scripts/util.js"))
+	  .then(() => loadScript("scripts/env.js"))
+	  .then(() => loadScript("scripts/managed.js"))
+	  .catch(err => {
+		console.error("Error loading background scripts:", err);
+	  });
+  }
+  
+  var ENV_SETTINGS = [];
+  var HOSTED_FILE = "";
+  var AUTO_IMPORT = 0;
+  
+  // Import file hosted on the Internet
+  function _requestFile() {
 	if (AUTO_IMPORT && _validateURL(HOSTED_FILE)) {
-		fetch(HOSTED_FILE)
-		.then(res => res.json())
+	  fetch(HOSTED_FILE)
+		.then(res => { if (!res.ok) throw new Error('Download failed.'); return res.json(); })
 		.then((out) => {
-			_mergeSettings(out, ENV_SETTINGS, HOSTED_FILE, AUTO_IMPORT, function(){});
+		  _mergeSettings(out, ENV_SETTINGS, HOSTED_FILE, AUTO_IMPORT, function(){});
 		})
-		.catch(err => { 		
-			console.log('Environment Marker: Something went wrong when trying to retrieve the file from the URL.');		
+		.catch(err => {         
+		  console.log('Environment Marker: Something went wrong when trying to retrieve the file from the URL.');        
 		});
 	}
-}
+  }
+  
+  function _importHostedFile() {
+	chrome.storage.sync.get({current_state: envmarkerDefaultState()}, function(data) {
+	  ENV_SETTINGS = data.current_state.env_settings;
+	  HOSTED_FILE = data.current_state.hosted_file;
+	  AUTO_IMPORT = data.current_state.auto_import;
+	  _requestFile();
+	});
+  }
+  
 
-function _importHostedFile() {
-	chrome.storage.sync.get({current_state: {
-		last_update: new Date().getTime(),
-		env_settings: [{uuid: '0ac126c8-9aff-452b-b76c-941104854128', name: 'EXAMPLE', address: 'geovanneborges.com.br', color: '0000ff', position: 1}],
-		hosted_file: "",
-		auto_import: 0
-	}}, function(data) {
-		ENV_SETTINGS = data.current_state.env_settings;
-		HOSTED_FILE = data.current_state.hosted_file;
-		AUTO_IMPORT = data.current_state.auto_import;
-		_requestFile();
+// ---------------------------------------------------------------------------
+// Team rules (EXT-01): signed-in sync of the effective configuration.
+// ---------------------------------------------------------------------------
+
+var MANAGED_SYNC_ALARM = 'managed_sync';
+var MANAGED_SYNC_MINUTES = 5;
+// Same key as EnvManaged.SESSION_KEY (a literal: Firefox loads managed.js later).
+var SESSION_KEY = 'connection';
+
+function _localGet(key) {
+	return new Promise(function(resolve) {
+		chrome.storage.local.get(key, function(data) { resolve(data ? data[key] : undefined); });
 	});
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  // create alarm after extension is installed / upgraded in order to refresh config json file
-  chrome.alarms.create('auto_import', { periodInMinutes: 1 });
+function _localSet(key, value) {
+	return new Promise(function(resolve) {
+		var item = {};
+		item[key] = value;
+		chrome.storage.local.set(item, resolve);
+	});
+}
+
+/**
+ * The connected session, or null. Written by connectExtension below with
+ * the opaque token the web app created for this browser (EXT-01).
+ */
+function _getSession(now) {
+	return _localGet(SESSION_KEY).then(function(session) {
+		if (!session || typeof session.uid !== 'string' || typeof session.token !== 'string') return null;
+		if (typeof session.expiresAt === 'number' && session.expiresAt <= now) {
+			return {uid: session.uid, expired: true};
+		}
+		return session;
+	});
+}
+
+/**
+ * Fetches and stores the effective configuration. Dependencies are
+ * injectable so the whole state machine is tested without Chrome.
+ * Outcomes:
+ *  - no session: managed data is wiped (logout clears team rules).
+ *  - 401/403 or expired session: wiped and reported, never reused.
+ *  - network/server error: the last good config is kept only until its
+ *    own expiresAt (at most 15 minutes), then rules stop applying.
+ *  - unsupported schema: wiped and reported, asking for an update.
+ */
+async function syncManagedConfig(deps) {
+	deps = deps || {};
+	var now = (deps.now || Date.now)();
+	var doFetch = deps.fetch || function(url, init) { return fetch(url, init); };
+	var getSession = deps.getSession || _getSession;
+	var load = deps.load || function() { return _localGet(EnvManaged.MANAGED_KEY); };
+	var save = deps.save || function(state) { return _localSet(EnvManaged.MANAGED_KEY, state); };
+	var apiBase = deps.apiBase || ENVMARKER_ENV.apiBase;
+
+	var session = await getSession(now);
+	if (!session) {
+		var cleared = {status: 'signed_out', uid: null, config: null, syncedAt: null, lastError: null};
+		await save(cleared);
+		return cleared;
+	}
+	var previous = await load();
+	// Cache is segregated per account: never show one account another's rules.
+	if (!previous || previous.uid !== session.uid) previous = null;
+
+	var state;
+	if (session.expired) {
+		state = {status: 'error', uid: session.uid, config: null, syncedAt: previous && previous.syncedAt,
+			lastError: 'Session expired. Reconnect the extension'};
+		await save(state);
+		return state;
+	}
+	try {
+		var response = await doFetch(apiBase + '/extensionApi/config', {
+			method: 'POST',
+			headers: {'Authorization': 'Bearer ' + session.token},
+			cache: 'no-store'
+		});
+		if (response.status === 401 || response.status === 403) {
+			state = {status: 'error', uid: session.uid, config: null, syncedAt: previous && previous.syncedAt,
+				lastError: 'Access was revoked or the session expired. Reconnect the extension'};
+		} else if (!response.ok) {
+			throw new Error('Server error (' + response.status + ')');
+		} else {
+			var body = await response.json();
+			var config = EnvManaged.validatePayload(body && body.result, session.uid);
+			state = {status: 'ok', uid: session.uid, config: config, syncedAt: now, lastError: null};
+		}
+	} catch (error) {
+		var keep = error && error.code !== 'unsupported_schema' && error.code !== 'wrong_account' && previous;
+		state = {
+			status: 'error',
+			uid: session.uid,
+			config: keep ? previous.config : null,
+			syncedAt: keep ? previous.syncedAt : null,
+			lastError: (error && error.message) || 'Network error'
+		};
+	}
+	await save(state);
+	return state;
+}
+
+function _scheduleAlarms() {
+	// Create alarms after extension installation/upgrade: refresh the hosted
+	// config JSON file and the team rules.
+	chrome.alarms.create('auto_import', {periodInMinutes: 1});
+	chrome.alarms.create(MANAGED_SYNC_ALARM, {periodInMinutes: MANAGED_SYNC_MINUTES});
+}
+
+chrome.runtime.onInstalled.addListener(function() {
+	_scheduleAlarms();
+	syncManagedConfig();
 });
 
-// Add alarm listener to reimport data from host
-chrome.alarms.onAlarm.addListener((alarm) => {
-  if(alarm.name === "auto_import") {
-  	_importHostedFile();
-  }
+// The service worker is suspended often; every start revalidates.
+chrome.runtime.onStartup.addListener(function() {
+	syncManagedConfig();
 });
+
+chrome.alarms.onAlarm.addListener(function(alarm) {
+	if (alarm.name === 'auto_import') _importHostedFile();
+	if (alarm.name === MANAGED_SYNC_ALARM) syncManagedConfig();
+});
+
+var TOKEN_FORMAT = /^emx_[A-Za-z0-9]{20,40}_[A-Za-z0-9_-]{43}$/;
+
+function _originOf(url) {
+	try { return new URL(url).origin; } catch (e) { return null; }
+}
+
+/**
+ * Stores the session handed over by the web app and syncs at once. Only
+ * accepted from this extension's content script running on the app origin
+ * of this build (see scripts/connect-bridge.js).
+ */
+/** True for this extension's own pages (popup, options), tab or not. */
+function _fromExtensionPage(sender) {
+	var base = chrome.runtime.getURL('');
+	return !!(sender && sender.id === chrome.runtime.id && typeof sender.url === 'string' &&
+		sender.url.indexOf(base) === 0);
+}
+
+/** True for this extension's content script on a tab of the app origin. */
+function _fromAppTab(sender, isAppOrigin) {
+	var origin = sender && (sender.origin || _originOf(sender.url));
+	return !!(sender && sender.id === chrome.runtime.id && sender.tab && isAppOrigin(origin));
+}
+
+/** The non-secret session id inside an `emx_<sessionId>_<secret>` token. */
+function _sessionIdOf(token) {
+	var match = /^emx_([A-Za-z0-9]{20,40})_/.exec(token || '');
+	return match ? match[1] : null;
+}
+
+/** Revokes one token on the server. Best effort: offline must not block. */
+function _revokeToken(token, deps) {
+	// Bounded: a hanging server must not keep the worker from answering.
+	return EnvManaged.revokeSession(token, {fetch: deps.fetch, apiBase: deps.apiBase || ENVMARKER_ENV.apiBase});
+}
+
+async function connectExtension(request, sender, deps) {
+	deps = deps || {};
+	var isAppOrigin = deps.isAppOrigin || envmarkerIsAppOrigin;
+	var save = deps.saveSession || function(session) { return _localSet(SESSION_KEY, session); };
+	var sync = deps.sync || syncManagedConfig;
+	if (!_fromAppTab(sender, isAppOrigin)) {
+		return {ok: false, message: 'Connection refused: unexpected sender.'};
+	}
+	if (!request || typeof request.token !== 'string' || !TOKEN_FORMAT.test(request.token) ||
+			typeof request.uid !== 'string' || !request.uid) {
+		return {ok: false, message: 'Connection refused: malformed request.'};
+	}
+	var previous = await (deps.getSession || _getSession)(Date.now());
+	await save({
+		token: request.token,
+		uid: request.uid,
+		expiresAt: typeof request.expiresAt === 'number' ? request.expiresAt : null
+	});
+	// Connecting again replaces this browser's session: the old token must
+	// not stay valid on the server as an orphan (one browser, one session).
+	if (previous && previous.token && previous.token !== request.token) {
+		await _revokeToken(previous.token, deps);
+	}
+	var state = await sync();
+	if (state.status !== 'ok') return {ok: false, status: state.status, message: state.lastError};
+	return {ok: true, status: state.status};
+}
+
+/**
+ * Whether this browser is connected, for the app page only. Returns the
+ * account and the non-secret session id so the page can mark "This
+ * browser"; the token never leaves the extension.
+ */
+async function connectionStatus(sender, deps) {
+	deps = deps || {};
+	if (!_fromAppTab(sender, deps.isAppOrigin || envmarkerIsAppOrigin)) {
+		return {ok: false, message: 'Refused: unexpected sender.'};
+	}
+	var session = await (deps.getSession || _getSession)((deps.now || Date.now)());
+	if (!session || !session.token) return {ok: true, connected: false, uid: null, sessionId: null};
+	return {ok: true, connected: true, uid: session.uid, sessionId: _sessionIdOf(session.token)};
+}
+
+/** Revokes this browser's session on the server (best effort) and wipes. */
+async function disconnectExtension(deps) {
+	deps = deps || {};
+	var doFetch = deps.fetch || function(url, init) { return fetch(url, init); };
+	var apiBase = deps.apiBase || ENVMARKER_ENV.apiBase;
+	var session = await (deps.getSession || _getSession)(Date.now());
+	if (session && session.token) {
+		await _revokeToken(session.token, {fetch: doFetch, apiBase: apiBase});
+	}
+	await (deps.clearSession || function() { return _localSet(SESSION_KEY, null); })();
+	return syncManagedConfig(deps.syncDeps);
+}
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+	if (!request || sender.id !== chrome.runtime.id) return false;
+	var work = null;
+	// Manual "Sync now" and "Disconnect" come from this extension's own pages
+	// (the popup, also when opened in a tab), never from a content script on
+	// a website; connect comes from the bridge on the app's tab.
+	var fromExtensionPage = _fromExtensionPage(sender);
+	if (request.action === 'syncManaged' && fromExtensionPage) {
+		work = syncManagedConfig().then(function(state) { return {state: state}; });
+	} else if (request.action === 'disconnectExtension' && fromExtensionPage) {
+		work = disconnectExtension().then(function(state) { return {state: state}; });
+	} else if (request.action === 'connectExtension') {
+		work = connectExtension(request, sender);
+	} else if (request.action === 'connectionStatus') {
+		work = connectionStatus(sender);
+	}
+	if (!work) return false;
+	work.then(sendResponse, function(error) {
+		sendResponse({ok: false, message: (error && error.message) || 'Unexpected error'});
+	});
+	return true;
+});
+
+  
+  // Function to initialize Firebase functionality.
+  function initializeFirebase() {
+	// The placeholder %%FIREBASE_CONFIG%% will be replaced at build time.
+	const config = %%FIREBASE_CONFIG%%;
+	// Builds without app/config/firebase-config.json have no remote messages.
+	if (!config || !config.apiKey) return;
+	
+	firebase.initializeApp(config);
+  
+	const remoteConfig = firebase.remoteConfig();
+  
+	remoteConfig.settings = {
+	  minimumFetchIntervalMillis: 3600000,
+	};
+	remoteConfig.defaultConfig = {
+	  alert_messages: JSON.stringify({ messages: [] })
+	};
+  
+	remoteConfig.fetchAndActivate()
+	  .then(() => {
+		const configString = remoteConfig.getString('alert_messages');
+		var configFile = JSON.parse(configString);
+		// Save the alert messages to storage.
+		chrome.storage.sync.set({ alert_messages: configFile.messages }, function() {});
+	  })
+	  .catch((err) => {
+		console.error('Error fetching remote config:', err);
+	  });
+  }
+  
+  // Load Firebase libraries conditionally.
+  try {
+	self.window = self;
+	if (typeof importScripts === 'function') {
+	  // In Chrome (service worker), importScripts works.
+	  importScripts(
+		'scripts/libs/firebase/firebase-app-compat.js',
+		'scripts/libs/firebase/firebase-remote-config-compat.js'
+	  );
+	  initializeFirebase();
+	} else {
+	  // In Firefox (background page), load via dynamic script injection.
+	  loadScript('scripts/libs/firebase/firebase-app-compat.js')
+		.then(() => loadScript('scripts/libs/firebase/firebase-remote-config-compat.js'))
+		.then(() => {
+		  initializeFirebase();
+		})
+		.catch(err => {
+		  console.error("Error loading Firebase scripts:", err);
+		});
+	}
+  } catch (e) {
+	console.error('Firebase initialization error:', e);
+  }  

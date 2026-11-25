@@ -1,0 +1,697 @@
+// M4 (EXT-01, S11, P7): matching limits and precedence, the managed payload
+// contract, closed Shadow DOM rendering, SPA navigation and the sync state
+// machine of the service worker. jsdom is not Chrome: real-browser checks
+// are still required before release (see docs/MVP-PLAN.md, M4).
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {JSDOM} = require('jsdom');
+
+// Scripts run inside JSDOM through eval; the sourceURL lets V8 coverage map
+// them back to the real file (npm run test:coverage).
+const read = (file) => {
+  const full = path.join(__dirname, '../app', file);
+  const source = fs.readFileSync(full, 'utf8');
+  return file.endsWith('.js') ? source + '\n//# sourceURL=' + require('node:url').pathToFileURL(full).href : source;
+};
+
+function page(url = 'https://app.example.com/home') {
+  const dom = new JSDOM('<body></body>', {url, runScripts: 'outside-only'});
+  const w = dom.window;
+  const sync = {current_state: {env_settings: [], last_update: 1}};
+  const local = {};
+  const listeners = {};
+  w.chrome = {
+    runtime: {onMessage: {addListener(fn) { listeners.message = fn; }}},
+    storage: {
+      sync: {get(d, cb) { cb(sync); }, set(v, cb) { Object.assign(sync, v); cb && cb(); }},
+      local: {get(k, cb) { cb({[k]: local[k]}); }, set(v, cb) { Object.assign(local, v); cb && cb(); }},
+      onChanged: {addListener(fn) { listeners.storage = fn; }},
+    },
+  };
+  w.textFit = () => {};
+  const load = (file) => w.eval(read(file));
+  load('scripts/defaults.js');
+  load('scripts/matcher.js');
+  load('scripts/managed.js');
+  const ask = (action, parameter) => {
+    let out;
+    listeners.message({action, parameter}, {}, (v) => { out = v; });
+    return out;
+  };
+  return {w, dom, sync, local, listeners, load, ask};
+}
+
+const payload = (overrides = {}) => ({
+  schemaVersion: 1,
+  configVersion: 'abc123',
+  generatedAt: Date.now(),
+  expiresAt: Date.now() + 15 * 60 * 1000,
+  uid: 'u1',
+  organizations: [{
+    orgId: 'acme', name: 'Acme',
+    projects: [{projectId: 'web', name: 'Web', rules: [
+      {ruleId: 'r1', name: 'TEAM PROD', address: 'app.example.com', color: '1f7a3d', position: 2},
+    ]}],
+  }],
+  ...overrides,
+});
+
+// --- matcher ---------------------------------------------------------------
+
+test('regex safety: typical hostname patterns pass, catastrophic shapes are refused', () => {
+  const {w, dom} = page();
+  const safe = ['^app\\.example\\.com$', '^(www\\.)?example\\.com$', '^[a-z0-9-]+\\.prod\\.example\\.com$',
+    '^(dev|qa)\\.example\\.com$', '\\d+\\.example\\.com', '^(?:dev|qa)\\.example\\.com$',
+    '.*\\.example\\.com', '^.*-(dev|qa)\\..*$', '^app.*?\\.com$'];
+  for (const s of safe) assert.equal(w.EnvMatcher.isSafeRegexSource(s), true, s);
+  const unsafe = ['(a+)+$', '(a*)*b', '(a|aa)+', '(\\w+\\.)*x', '(.*a){20}', '(a)\\1', 'x'.repeat(501), '',
+    // Security audit 25/11/2026: optional quantifiers and long quantifier chains.
+    '^(.?){40}!', '^([a-z][a-z]?)+$', '(aa?)+$', '.*'.repeat(30) + '!', '.*.*.*.*!', '.?'.repeat(20) + '!',
+    // A literal '{' must not hide what follows from the check.
+    '^(?:q{|)(b+)+(?:}|)$', 'x{(b+)+}'];
+  for (const s of unsafe) assert.equal(w.EnvMatcher.isSafeRegexSource(s), false, s);
+  dom.window.close();
+});
+
+test('managed rules win and the first managed match is used', () => {
+  const {w, dom} = page();
+  const M = w.EnvMatcher;
+  const managed = M.compile([
+    {uuid: 'm1', name: 'FIRST', address: 'example.com'},
+    {uuid: 'm2', name: 'SECOND', address: 'regex:^app\\.'},
+  ], 'managed');
+  const local = M.compile([{uuid: 'l1', name: 'LOCAL', address: 'app.example.com'}], 'local');
+  assert.equal(M.findMatch(managed, local, 'https://app.example.com/', 'app.example.com').uuid, 'm1');
+  assert.equal(M.findMatch([], local, 'https://app.example.com/', 'app.example.com').uuid, 'l1');
+  dom.window.close();
+});
+
+test('local rules keep the v1.2.1 precedence (first URL rule, else first regex)', () => {
+  const {w, dom} = page();
+  const M = w.EnvMatcher;
+  const local = M.compile([
+    {uuid: 'r1', address: 'regex:example'},
+    {uuid: 's1', address: 'example'},
+    {uuid: 'r2', address: 'regex:^app'},
+    {uuid: 's2', address: 'app'},
+  ], 'local');
+  assert.equal(M.findMatch([], local, 'https://app.example.com', 'app.example.com').uuid, 's1');
+  const onlyRegex = M.compile([{uuid: 'r1', address: 'regex:example'}, {uuid: 'r2', address: 'regex:^app'}], 'local');
+  assert.equal(M.findMatch([], onlyRegex, 'https://app.example.com', 'app.example.com').uuid, 'r1');
+  dom.window.close();
+});
+
+test('without an account, local regex rules work as before (the slow-regex guard is for team rules)', () => {
+  const {w, dom} = page();
+  const M = w.EnvMatcher;
+  const own = {uuid: 'mine', address: 'regex:^(dev|qa)+\\.example\\.com$'};
+  assert.equal(M.compile([own], 'local').length, 1);
+  assert.equal(M.compile([own], 'managed').length, 0);
+  assert.equal(M.findMatch([], M.compile([own], 'local'), 'https://dev.example.com/', 'dev.example.com').uuid, 'mine');
+  dom.window.close();
+});
+
+test('regex is tested against the hostname only, substrings against the full URL', () => {
+  const {w, dom} = page();
+  const M = w.EnvMatcher;
+  const rules = M.compile([{uuid: 'r', address: 'regex:^app\\.example\\.com$'}], 'local');
+  assert.equal(M.findMatch([], rules, 'https://app.example.com:8443/x', 'app.example.com').uuid, 'r');
+  assert.equal(M.findMatch([], rules, 'https://evil.com/?app.example.com', 'evil.com'), null);
+  dom.window.close();
+});
+
+// --- payload contract -------------------------------------------------------
+
+test('payload: unknown schema and another account are refused, bad rules dropped', () => {
+  const {w, dom} = page();
+  const V = w.EnvManaged.validatePayload;
+  assert.throws(() => V(payload({schemaVersion: 2}), 'u1'), (e) => e.code === 'unsupported_schema');
+  assert.throws(() => V(payload(), 'someone-else'), (e) => e.code === 'wrong_account');
+  assert.throws(() => V({...payload(), organizations: null}, 'u1'), (e) => e.code === 'invalid_payload');
+  const mixed = payload();
+  mixed.organizations[0].projects[0].rules.push(
+    {ruleId: 'bad', name: 'X', address: 'a', color: 'red;display:none', position: 1},
+    {ruleId: 'bad2', name: 'X'.repeat(51), address: 'a', color: '000000', position: 1});
+  const valid = V(mixed, 'u1');
+  assert.deepEqual(valid.organizations[0].projects[0].rules.map((r) => r.ruleId), ['r1']);
+  dom.window.close();
+});
+
+// Found 25/11/2026: team rules could not use the frame, a font size or a
+// see-through color, which local rules always had.
+test('payload: team rules carry the same marker options as local ones', () => {
+  const {w, dom} = page();
+  const p = payload();
+  p.organizations[0].projects[0].rules = [
+    {ruleId: 'frame', name: 'F', address: 'a', color: 'D63A3980', position: 5, fontSize: null},
+    {ruleId: 'font', name: 'S', address: 'b', color: '1f7a3d', position: 1, fontSize: 25},
+    {ruleId: 'odd', name: 'O', address: 'c', color: '1f7a3d', position: 1, fontSize: 17},
+    {ruleId: 'old', name: 'L', address: 'd', color: '1f7a3d', position: 1},
+    {ruleId: 'bad', name: 'B', address: 'e', color: '1f7a3d', position: 6},
+    {ruleId: 'rgba', name: 'R', address: 'f', color: 'rgba(0,0,0,1)', position: 1},
+  ];
+  const rules = w.EnvManaged.validatePayload(p, 'u1').organizations[0].projects[0].rules;
+  assert.deepEqual(rules.map((r) => [r.ruleId, r.color, r.position, r.fontSize]), [
+    ['frame', 'd63a3980', 5, null],
+    ['font', '1f7a3d', 1, 25],
+    ['odd', '1f7a3d', 1, null],
+    ['old', '1f7a3d', 1, null],
+  ]);
+  dom.window.close();
+});
+
+test('a team frame with a see-through color and a team font size render like local ones', () => {
+  const {w, dom, local, load} = page();
+  const roots = captureShadow(w);
+  const p = payload();
+  p.organizations[0].projects[0].rules = [
+    {ruleId: 'r1', name: 'TEAM', address: 'app.example.com', color: 'd63a3980', position: 5, fontSize: null},
+  ];
+  local.managed_state = {status: 'ok', uid: 'u1', config: w.EnvManaged.validatePayload(p, 'u1')};
+  load('scripts/modal.js');
+  assert.equal(roots[0].querySelector('.frame').style.borderColor, 'rgba(214, 58, 57, 0.5)');
+  dom.window.close();
+});
+
+test('a team ribbon keeps its fixed font size', () => {
+  const {w, dom, local, load} = page();
+  const roots = captureShadow(w);
+  const p = payload();
+  p.organizations[0].projects[0].rules[0].fontSize = 30;
+  local.managed_state = {status: 'ok', uid: 'u1', config: w.EnvManaged.validatePayload(p, 'u1')};
+  load('scripts/modal.js');
+  assert.equal(roots[0].querySelector('.text').style.fontSize, '30px');
+  dom.window.close();
+});
+
+test('the connected account e-mail is kept only when it is a plain e-mail', () => {
+  const {w, dom} = page();
+  const V = (account) => w.EnvManaged.validatePayload({...payload(), account}, 'u1').account.email;
+  assert.equal(V({email: 'dev@acme.test'}), 'dev@acme.test');
+  for (const bad of [undefined, null, {}, {email: ''}, {email: 'no-at-sign'}, {email: 'a@b\u0000c'}, {email: 'x'.repeat(250) + '@a.io'}, {email: 42}]) {
+    assert.equal(V(bad), null, JSON.stringify(bad));
+  }
+  dom.window.close();
+});
+
+test('expired configuration stops applying (revocation within 15 minutes)', () => {
+  const {w, dom} = page();
+  const state = {status: 'ok', uid: 'u1', config: w.EnvManaged.validatePayload(payload(), 'u1')};
+  assert.equal(w.EnvManaged.rulesFrom(state, Date.now()).length, 1);
+  assert.equal(w.EnvManaged.rulesFrom(state, state.config.expiresAt).length, 0);
+  assert.match(w.EnvManaged.describe(state, state.config.expiresAt).text, /expired/i);
+  assert.match(w.EnvManaged.describe(null, Date.now()).text, /not connected/i);
+  dom.window.close();
+});
+
+// --- content script ---------------------------------------------------------
+
+test('marker renders in a closed shadow root, as text, pinned with !important', () => {
+  const {w, dom, sync, load} = page();
+  sync.current_state.env_settings = [{uuid: 'l1', name: '<img src=x onerror=alert(1)>', address: 'example.com', color: 'ff0000', position: 3}];
+  load('scripts/modal.js');
+  const host = w.document.getElementById('chrome-envmarker');
+  assert.ok(host);
+  assert.equal(host.shadowRoot, null, 'shadow root must be closed');
+  assert.equal(w.document.querySelector('img'), null);
+  assert.equal(host.style.getPropertyPriority('position'), 'important');
+  assert.equal(host.style.right, '-72px');
+  assert.equal(host.style.bottom, '45px');
+  dom.window.close();
+});
+
+// v1.2 styles (frame, rgba transparency, fixed font size) on the hardened
+// renderer. The test opens a window into the closed root to inspect it.
+function captureShadow(w) {
+  const roots = [];
+  const attach = w.Element.prototype.attachShadow;
+  w.Element.prototype.attachShadow = function(init) {
+    const root = attach.call(this, init);
+    roots.push(root);
+    return root;
+  };
+  return roots;
+}
+
+test('v1.2 frame position draws a border around the whole page', () => {
+  const {w, dom, sync, load} = page();
+  const roots = captureShadow(w);
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'PROD', address: 'example.com', color: 'rgba(255, 0, 0, 0.5)', position: '5'}];
+  load('scripts/modal.js');
+  const host = w.document.getElementById('chrome-envmarker');
+  assert.equal(host.style.top, '0px');
+  assert.equal(host.style.bottom, '0px');
+  const frame = roots[0].querySelector('.frame');
+  assert.ok(frame);
+  assert.equal(frame.style.borderColor, 'rgba(255, 0, 0, 0.5)');
+  assert.equal(roots[0].querySelector('.ribbon'), null);
+  dom.window.close();
+});
+
+test('v1.2 ribbon keeps rgba transparency and a fixed font size', () => {
+  const {w, dom, sync, load} = page();
+  const roots = captureShadow(w);
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'QA', address: 'example.com', color: 'rgba(0, 85, 188, 0.4)', fontSize: '30px', position: 2}];
+  load('scripts/modal.js');
+  assert.equal(roots[0].querySelector('.ribbon').style.backgroundColor, 'rgba(0, 85, 188, 0.4)');
+  assert.equal(roots[0].querySelector('.text').style.fontSize, '30px');
+  dom.window.close();
+});
+
+test('a color that is not a plain color never reaches the page style', () => {
+  const {w, dom, sync, load} = page();
+  const roots = captureShadow(w);
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'X', address: 'example.com', color: 'red;background:url(https://evil.test/x)', fontSize: '1px;x', position: 1}];
+  load('scripts/modal.js');
+  const ribbon = roots[0].querySelector('.ribbon');
+  assert.equal(ribbon.style.backgroundColor, 'rgb(0, 0, 0)');
+  assert.equal(ribbon.style.backgroundImage, '');
+  assert.equal(roots[0].querySelector('.text').style.fontSize, '');
+  dom.window.close();
+});
+
+test('managed rule wins over local, is read-only, and disappears when expired', () => {
+  const {w, dom, sync, local, load, ask, listeners} = page();
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'LOCAL', address: 'example.com', color: 'ff0000', position: 1}];
+  local.managed_state = {status: 'ok', uid: 'u1', config: w.EnvManaged.validatePayload(payload(), 'u1')};
+  load('scripts/modal.js');
+  assert.equal(w.CURRENT_CONFIG.name, 'TEAM PROD');
+  assert.equal(w.document.getElementById('chrome-envmarker').style.left, '-72px');
+  assert.equal(JSON.stringify(ask('getConfig').managed), JSON.stringify({name: 'TEAM PROD', orgName: 'Acme', projectName: 'Web'}));
+  assert.equal(ask('getConfig').currentConfig, undefined);
+  assert.equal(ask('setConfig', {uuid: w.CURRENT_CONFIG.uuid, name: 'HACK', address: 'x', color: '000000', position: 1}).success, false);
+
+  local.managed_state.config.expiresAt = Date.now() - 1;
+  listeners.storage({managed_state: {}}, 'local');
+  assert.equal(w.CURRENT_CONFIG.name, 'LOCAL');
+  dom.window.close();
+});
+
+test('SPA navigation updates the marker without duplicating it', () => {
+  const {w, dom, sync, load} = page('https://app.example.com/');
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'ADMIN', address: '/admin', color: 'ff0000', position: 1}];
+  load('scripts/modal.js');
+  load('scripts/history-hook.js');
+  assert.equal(w.document.getElementById('chrome-envmarker'), null);
+  w.history.pushState({}, '', '/admin/users');
+  assert.equal(w.document.querySelectorAll('#chrome-envmarker').length, 1);
+  w.history.replaceState({}, '', '/admin/roles');
+  assert.equal(w.document.querySelectorAll('#chrome-envmarker').length, 1);
+  w.history.pushState({}, '', '/home');
+  assert.equal(w.document.getElementById('chrome-envmarker'), null);
+  dom.window.close();
+});
+
+test('hiding from the popup survives SPA navigation in the same tab', () => {
+  const {w, dom, sync, load, ask} = page('https://app.example.com/a');
+  sync.current_state.env_settings = [
+    {uuid: 'a', name: 'A', address: '/a', color: 'ff0000', position: 1},
+    {uuid: 'b', name: 'B', address: '/b', color: '00ff00', position: 1},
+  ];
+  load('scripts/modal.js');
+  load('scripts/history-hook.js');
+  ask('toggle');
+  w.history.pushState({}, '', '/b');
+  assert.equal(w.document.getElementById('chrome-envmarker').style.display, 'none');
+  dom.window.close();
+});
+
+// --- service worker sync ----------------------------------------------------
+
+function worker() {
+  const dom = new JSDOM('', {url: 'chrome-extension://id/', runScripts: 'outside-only'});
+  const w = dom.window;
+  const noop = {addListener() {}};
+  w.chrome = {runtime: {id: 'id', onInstalled: noop, onStartup: noop, onMessage: noop},
+    alarms: {onAlarm: noop, create() {}}, storage: {sync: {}, local: {}}};
+  // Vendored libs (Firebase) are copied at build time; the build also fills
+  // the Firebase config, which is absent (null) in local builds.
+  w.importScripts = (...files) => files.filter((f) => !f.includes('/libs/')).forEach((f) => w.eval(read(f)));
+  w.eval(read('background.js').replaceAll('%%FIREBASE_CONFIG%%', 'null'));
+  return {w, dom};
+}
+
+const respond = (status, body) => async () => ({status, ok: status >= 200 && status < 300, json: async () => body});
+
+async function runSync(w, {session, previous, fetchImpl}) {
+  let saved;
+  const state = await w.syncManagedConfig({
+    now: () => Date.now(),
+    apiBase: 'https://api.test',
+    getSession: async () => session,
+    load: async () => previous,
+    save: async (s) => { saved = s; },
+    fetch: fetchImpl,
+  });
+  assert.deepEqual(saved, state);
+  return state;
+}
+
+test('sync: signed out wipes team rules', async () => {
+  const {w, dom} = worker();
+  const state = await runSync(w, {session: null, previous: {uid: 'u1', config: payload()}});
+  assert.equal(state.status, 'signed_out');
+  assert.equal(state.config, null);
+  dom.window.close();
+});
+
+test('sync: success stores the validated config for that account', async () => {
+  const {w, dom} = worker();
+  let request;
+  const state = await runSync(w, {
+    session: {uid: 'u1', token: 'tok'},
+    fetchImpl: async (url, init) => { request = {url, init}; return respond(200, {result: payload()})(); },
+  });
+  assert.equal(request.url, 'https://api.test/extensionApi/config');
+  assert.equal(request.init.headers.Authorization, 'Bearer tok');
+  assert.equal(state.status, 'ok');
+  assert.equal(state.config.organizations[0].orgId, 'acme');
+  dom.window.close();
+});
+
+test('sync: revoked access (401/403) drops the cache immediately', async () => {
+  const {w, dom} = worker();
+  for (const status of [401, 403]) {
+    const state = await runSync(w, {session: {uid: 'u1', token: 'tok'},
+      previous: {uid: 'u1', config: payload(), syncedAt: 1}, fetchImpl: respond(status, {})});
+    assert.equal(state.config, null);
+    assert.match(state.lastError, /reconnect/i);
+  }
+  dom.window.close();
+});
+
+test('sync: network failure keeps the last config only for the same account', async () => {
+  const {w, dom} = worker();
+  const offline = async () => { throw new Error('Failed to fetch'); };
+  const kept = await runSync(w, {session: {uid: 'u1', token: 't'},
+    previous: {uid: 'u1', config: payload(), syncedAt: 1}, fetchImpl: offline});
+  assert.equal(kept.status, 'error');
+  assert.ok(kept.config);
+  const other = await runSync(w, {session: {uid: 'u2', token: 't'},
+    previous: {uid: 'u1', config: payload(), syncedAt: 1}, fetchImpl: offline});
+  assert.equal(other.config, null);
+  dom.window.close();
+});
+
+test('sync: an unsupported schema is reported and nothing is applied', async () => {
+  const {w, dom} = worker();
+  const state = await runSync(w, {session: {uid: 'u1', token: 't'},
+    previous: {uid: 'u1', config: payload(), syncedAt: 1},
+    fetchImpl: respond(200, {result: payload({schemaVersion: 99})})});
+  assert.equal(state.config, null);
+  assert.match(state.lastError, /update the extension/i);
+  dom.window.close();
+});
+
+test('sync: an expired session is never used', async () => {
+  const {w, dom} = worker();
+  let called = false;
+  const state = await runSync(w, {session: {uid: 'u1', expired: true},
+    previous: {uid: 'u1', config: payload()}, fetchImpl: async () => { called = true; }});
+  assert.equal(called, false);
+  assert.equal(state.config, null);
+  dom.window.close();
+});
+
+// --- connection -------------------------------------------------------------
+
+const TOKEN = 'emx_' + 'a'.repeat(30) + '_' + 'B'.repeat(43);
+const APP = 'https://app.envmarker.test';
+const APP2 = 'https://envmarker.test';
+
+function bridge(url) {
+  const dom = new JSDOM('<body></body>', {url, runScripts: 'outside-only'});
+  const w = dom.window;
+  const sent = [];
+  const replies = [];
+  w.chrome = {runtime: {getManifest: () => ({version: '9.9'}), lastError: null,
+    sendMessage(msg, cb) { sent.push(msg); cb({ok: true, status: 'ok'}); }}};
+  w.addEventListener('message', (e) => { if (e.data && e.data.source === 'environment-marker-extension') replies.push(e.data); });
+  w.eval(read('scripts/env.js'));
+  w.eval(`ENVMARKER_ENV = {apiBase: 'https://api.test', appOrigin: '${APP}', appOrigins: ['${APP}', '${APP2}']};`);
+  w.eval(read('scripts/connect-bridge.js'));
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  // jsdom's postMessage leaves origin/source empty; Chrome fills both.
+  const post = (data, origin = APP, source = w) =>
+    w.dispatchEvent(new w.MessageEvent('message', {data, origin, source}));
+  return {w, dom, sent, replies, tick, post};
+}
+
+test('env: production defaults allow both app domains, exact match only', () => {
+  const dom = new JSDOM('', {runScripts: 'outside-only'});
+  dom.window.eval(read('scripts/env.js'));
+  const ok = dom.window.envmarkerIsAppOrigin;
+  assert.equal(dom.window.eval('ENVMARKER_ENV.appOrigin'), 'https://app.environmentmarker.io');
+  assert.equal(ok('https://app.environmentmarker.io'), true);
+  assert.equal(ok('https://environmentmarker.io'), true);
+  for (const bad of ['https://www.environmentmarker.io', 'http://environmentmarker.io',
+    'https://environmentmarker.io.evil.com', 'https://evil.com', null]) assert.equal(ok(bad), false, String(bad));
+  dom.window.close();
+});
+
+test('bridge: also active on the second app domain', async () => {
+  const {w, dom} = bridge(APP2 + '/account/extension');
+  assert.equal(w.document.documentElement.getAttribute('data-envmarker-extension'), '9.9');
+  dom.window.close();
+});
+
+test('bridge: inactive outside the app origin', async () => {
+  const {w, dom, sent, tick, post} = bridge('https://evil.test/');
+  assert.equal(w.document.documentElement.getAttribute('data-envmarker-extension'), null);
+  post({source: 'environment-marker-app', type: 'connect', token: TOKEN, uid: 'u1'}, 'https://evil.test');
+  await tick();
+  assert.equal(sent.length, 0);
+  dom.window.close();
+});
+
+test('bridge: on the app it announces itself and forwards connect', async () => {
+  const {w, dom, sent, replies, tick, post} = bridge(APP + '/extension/connect');
+  assert.equal(w.document.documentElement.getAttribute('data-envmarker-extension'), '9.9');
+  const msg = {source: 'environment-marker-app', type: 'connect', token: TOKEN, uid: 'u1', expiresAt: 5};
+  post(msg, 'https://evil.test');
+  post(msg, APP, null);
+  assert.equal(sent.length, 0, 'other origins and frames are ignored');
+  post(msg);
+  await tick();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].action, 'connectExtension');
+  assert.equal(sent[0].token, TOKEN);
+  assert.ok(replies.some((r) => r.type === 'connect-result' && r.ok === true));
+  dom.window.close();
+});
+
+test('bridge: answers the app page whether this browser is connected (no token)', async () => {
+  const {w, dom, sent, replies, tick, post} = bridge(APP + '/account/extension');
+  w.chrome.runtime.sendMessage = (msg, cb) => { sent.push(msg); cb({ok: true, connected: true, uid: 'u1', sessionId: 's1'}); };
+  post({source: 'environment-marker-app', type: 'status'}, 'https://evil.test');
+  assert.equal(sent.length, 0);
+  post({source: 'environment-marker-app', type: 'status'});
+  await tick();
+  assert.equal(sent[0].action, 'connectionStatus');
+  const reply = replies.find((r) => r.type === 'status');
+  assert.equal(JSON.stringify({c: reply.connected, u: reply.uid, s: reply.sessionId}), JSON.stringify({c: true, u: 'u1', s: 's1'}));
+  w.chrome.runtime.sendMessage = (msg, cb) => cb(undefined);
+  post({source: 'environment-marker-app', type: 'status'});
+  await tick();
+  assert.equal(replies.filter((r) => r.type === 'status').at(-1).connected, false);
+  dom.window.close();
+});
+
+test('worker: connect accepts only this extension, from a tab on the app origin', async () => {
+  const {w, dom} = worker();
+  let saved = null;
+  const deps = {isAppOrigin: (o) => o === APP || o === APP2, saveSession: async (s) => { saved = s; },
+    getSession: async () => null, sync: async () => ({status: 'ok'})};
+  const req = {action: 'connectExtension', token: TOKEN, uid: 'u1', expiresAt: 10};
+  const good = {id: 'id', tab: {id: 1}, origin: APP};
+  for (const sender of [
+    {...good, id: 'other-extension'},
+    {...good, origin: 'https://evil.test'},
+    {id: 'id', origin: APP},
+  ]) {
+    assert.equal((await w.connectExtension(req, sender, deps)).ok, false);
+  }
+  assert.equal((await w.connectExtension({...req, token: 'stolen-firebase-token'}, good, deps)).ok, false);
+  assert.equal(saved, null);
+  assert.equal((await w.connectExtension(req, {...good, origin: 'https://app.envmarker.test.evil.com'}, deps)).ok, false);
+  assert.equal((await w.connectExtension(req, {...good, origin: APP2}, deps)).ok, true);
+  assert.equal((await w.connectExtension(req, good, deps)).ok, true);
+  assert.equal(JSON.stringify(saved), JSON.stringify({token: TOKEN, uid: 'u1', expiresAt: 10}));
+  dom.window.close();
+});
+
+// Bug found in the e2e pass (25/11/2026): connecting the same browser again
+// created a second server session and left the old token valid.
+test('worker: connecting again revokes the previous session of this browser', async () => {
+  const {w, dom} = worker();
+  const OLD = 'emx_' + 'o'.repeat(30) + '_' + 'C'.repeat(43);
+  const good = {id: 'id', tab: {id: 1}, origin: APP};
+  const req = {action: 'connectExtension', token: TOKEN, uid: 'u1', expiresAt: 10};
+  for (const [previous, fetchImpl, expected] of [
+    [{uid: 'u1', token: OLD}, respond(200, {success: true}), [OLD]],
+    [{uid: 'u1', token: OLD}, async () => { throw new Error('offline'); }, [OLD]],
+    [{uid: 'u1', token: TOKEN}, respond(200, {}), []],
+    [null, respond(200, {}), []],
+  ]) {
+    const revoked = [];
+    const result = await w.connectExtension(req, good, {
+      isAppOrigin: (o) => o === APP, apiBase: 'https://api.test',
+      getSession: async () => previous, saveSession: async () => {}, sync: async () => ({status: 'ok'}),
+      fetch: async (url, init) => {
+        assert.equal(url, 'https://api.test/extensionApi/disconnect');
+        revoked.push(init.headers.Authorization.replace('Bearer ', ''));
+        return fetchImpl();
+      },
+    });
+    assert.equal(result.ok, true, 'offline revocation never blocks the new connection');
+    assert.equal(JSON.stringify(revoked), JSON.stringify(expected));
+  }
+  dom.window.close();
+});
+
+test('worker: connection status answers only the app tab and never exposes the token', async () => {
+  const {w, dom} = worker();
+  const deps = {isAppOrigin: (o) => o === APP, getSession: async () => ({uid: 'u1', token: TOKEN})};
+  const status = await w.connectionStatus({id: 'id', tab: {id: 1}, origin: APP}, deps);
+  assert.equal(JSON.stringify(status), JSON.stringify({ok: true, connected: true, uid: 'u1', sessionId: 'a'.repeat(30)}));
+  assert.ok(!JSON.stringify(status).includes('B'.repeat(43)), 'secret never leaves the extension');
+  for (const sender of [{id: 'id', tab: {id: 1}, origin: 'https://evil.test'}, {id: 'other', tab: {id: 1}, origin: APP}, {id: 'id', origin: APP}]) {
+    assert.equal((await w.connectionStatus(sender, deps)).ok, false);
+  }
+  const none = await w.connectionStatus({id: 'id', tab: {id: 1}, origin: APP}, {...deps, getSession: async () => null});
+  assert.equal(none.connected, false);
+  dom.window.close();
+});
+
+test('worker: disconnect revokes on the server and wipes even when offline', async () => {
+  const {w, dom} = worker();
+  for (const fetchImpl of [respond(200, {success: true}), async () => { throw new Error('offline'); }]) {
+    const calls = [];
+    let cleared = false;
+    let managed;
+    const state = await w.disconnectExtension({
+      apiBase: 'https://api.test',
+      getSession: async () => ({uid: 'u1', token: TOKEN}),
+      fetch: async (url, init) => { calls.push({url, auth: init.headers.Authorization}); return fetchImpl(); },
+      clearSession: async () => { cleared = true; },
+      syncDeps: {getSession: async () => null, load: async () => null, save: async (s) => { managed = s; }},
+    });
+    assert.equal(calls[0].url, 'https://api.test/extensionApi/disconnect');
+    assert.equal(calls[0].auth, 'Bearer ' + TOKEN);
+    assert.equal(cleared, true);
+    assert.equal(state.status, 'signed_out');
+    assert.equal(managed.config, null);
+  }
+  dom.window.close();
+});
+
+test('worker: a server that never answers cannot keep the disconnect from finishing', async () => {
+  const {w, dom} = worker();
+  let cleared = false;
+  const started = Date.now();
+  const revoke = w.EnvManaged.revokeSession(TOKEN, {apiBase: 'https://api.test', timeoutMs: 50,
+    fetch: (url, init) => new Promise((resolve, reject) => {
+      init.signal && init.signal.addEventListener('abort', () => reject(new Error('aborted')));
+    })});
+  await revoke;
+  assert.ok(Date.now() - started < 1000, 'bounded by the timeout');
+  const state = await w.disconnectExtension({
+    apiBase: 'https://api.test',
+    getSession: async () => ({uid: 'u1', token: TOKEN}),
+    fetch: () => new Promise(() => {}),
+    clearSession: async () => { cleared = true; },
+    syncDeps: {getSession: async () => null, load: async () => null, save: async () => {}},
+  }).catch((e) => e);
+  assert.equal(cleared, true);
+  assert.equal(state.status, 'signed_out');
+  dom.window.close();
+});
+
+// --- popup: the account is optional -------------------------------------------
+
+function popup() {
+  const html = read('html/popup.html');
+  const dom = new JSDOM(html, {url: 'chrome-extension://id/html/popup.html', runScripts: 'outside-only'});
+  const w = dom.window;
+  const noop = {addListener() {}};
+  w.chrome = {
+    runtime: {id: 'id', onMessage: noop, sendMessage() {}},
+    tabs: {query() {}, create() {}},
+    storage: {local: {get(key, cb) { cb({}); }}, sync: {get(key, cb) { cb({}); }}},
+    i18n: {getMessage: (key) => key},
+  };
+  w.jscolor = {presets: {}, install() {}};
+  ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/popup.js'].forEach((f) => w.eval(read(f)));
+  return {w, dom};
+}
+
+test('popup without an account: the community extension plus one dismissible team card', () => {
+  const {w, dom} = popup();
+  w.render_team_status(null);
+  const $ = (id) => w.document.getElementById(id);
+  assert.equal($('team-section').hidden, true);
+  assert.equal($('team-promo').hidden, false);
+  assert.equal($('team-cta').hidden, true);
+  assert.equal($('quick-configuration').hidden, false);
+  assert.match($('team-learn').href, /^https:\/\/environmentmarker\.io/);
+  assert.equal($('team-learn').target, '_blank');
+  assert.match($('team-learn').rel, /noopener/);
+  dom.window.close();
+});
+
+test('dismissing the team card leaves a small footer link and is remembered', () => {
+  const {w, dom} = popup();
+  const saved = {};
+  w.chrome.storage.local.set = (item) => Object.assign(saved, item);
+  w.render_team_status(null);
+  w.document.getElementById('team-promo-dismiss').click();
+  assert.equal(w.document.getElementById('team-promo').hidden, true);
+  assert.equal(w.document.getElementById('team-cta').hidden, false);
+  assert.equal(saved.team_promo_dismissed, true);
+  w.render_team_status({status: 'signed_out', uid: null});
+  assert.equal(w.document.getElementById('team-promo').hidden, true);
+  dom.window.close();
+});
+
+test('popup with a connected account shows the team status, not the card', () => {
+  const {w, dom} = popup();
+  w.render_team_status({status: 'ok', uid: 'u1', config: null, syncedAt: Date.now()});
+  const $ = (id) => w.document.getElementById(id);
+  assert.equal($('team-section').hidden, false);
+  assert.equal($('team-promo').hidden, true);
+  assert.equal($('team-cta').hidden, true);
+  assert.equal($('disconnect').hidden, false);
+  dom.window.close();
+});
+
+test('team status text is translated when a locale provides it', () => {
+  const {w, dom} = page();
+  const status = w.EnvManaged.describe(null, Date.now(), (key) => key === '__TeamStatusNotConnected__' ? 'Não conectado a um time.' : '');
+  assert.equal(status.text, 'Não conectado a um time.');
+  dom.window.close();
+});
+
+// --- options page: team section ----------------------------------------------
+
+test('options page offers the optional team product with the marketing link', () => {
+  const html = read('html/options.html');
+  const dom = new JSDOM(html, {url: 'chrome-extension://id/html/options.html', runScripts: 'outside-only'});
+  const w = dom.window;
+  w.chrome = {i18n: {getMessage: () => ''}, storage: {sync: {get(d, cb) { cb({current_state: {env_settings: []}}); }},
+    local: {get(k, cb) { cb({}); }}, onChanged: {addListener() {}}}};
+  w.jscolor = {presets: {}, install() {}};
+  ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/options.js'].forEach((f) => w.eval(read(f)));
+  w.load_team_section();
+  const $ = (id) => w.document.getElementById(id);
+  assert.match($('team-learn').href, /^https:\/\/environmentmarker\.io/);
+  assert.equal($('team-connect').hidden, false);
+  assert.match($('team-status').textContent, /not connected/i);
+  w.render_team_section({status: 'ok', uid: 'u1', config: null, syncedAt: Date.now()});
+  assert.equal($('team-section').hidden, true, 'connected: the account card replaces the offer');
+  assert.equal($('account-card').hidden, false);
+  assert.equal(w.document.querySelectorAll('thead th[scope="col"]').length, 6);
+  assert.match($('more').textContent, /Add rule/, 'the add button says what it does');
+  dom.window.close();
+});

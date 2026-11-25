@@ -1,0 +1,19 @@
+name: Validate extension
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26' # current LTS; package.json engines keeps >=22.22.2
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+      - run: npm run package
+      # Shipped JS must keep working on the minimum browsers (browserslist).
+      - run: npm run check:compat
+      - run: npm audit

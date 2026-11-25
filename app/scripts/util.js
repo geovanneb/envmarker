@@ -1,3 +1,18 @@
+// Marketing page for the team/enterprise product (opens in a new tab).
+var ENVMARKER_MARKETING_URL = 'https://environmentmarker.io';
+
+// Translated text with an English fallback (keys missing in older builds).
+function _t(key, fallback, subs) {
+	var text = chrome.i18n && chrome.i18n.getMessage ? chrome.i18n.getMessage(key, subs) : '';
+	return text || fallback;
+}
+
+// A random opaque color for a new rule. Always 6 hex digits: a plain
+// toString(16) drops leading zeros and hexToRgba rejects the short value.
+function randomRuleColor() {
+	return hexToRgba(Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, '0'));
+}
+
 // Generates a new uuid
 function uuidv4() {
 	var dt = new Date().getTime();
@@ -9,29 +24,50 @@ function uuidv4() {
 	return uuid;
 }
 
-// Checks if URL is valid
+// Checks if URL is valid (http/https, no embedded credentials)
 function _validateURL(url) {
-	if(!url) {
-	    alert('Please insert the URL address of the file.');
-	    return false;
+	try {
+		var parsed = new URL(url);
+		return (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+			!parsed.username && !parsed.password;
+	} catch (error) {
+		console.log('Environment Marker: Invalid URL format.');
+		return false;
 	}
-    var pattern = new RegExp('^(https?:\\/\\/)?'+ // protocol
-        '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+ // domain name
-        '((\\d{1,3}\\.){3}\\d{1,3}))|' + // OR ip (v4) address
-        'localhost' + // OR localhost
-        '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+ // port and path
-        '(\\?[;&a-z\\d%_.~+=-]*)?'+ // query string
-        '(\\#[-a-z\\d_]*)?$', 'i'); // fragment locator
-    var result = pattern.test(url);
-    if(!result) { 
-    	alert('This is not a valid url. Insert an url with the correct format.');
-    }
-    return result;
+}
+
+var RULE_COLOR = /^(#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\))$/i;
+var RULE_FONT_SIZE = /^(auto|\d{1,3}px)$/;
+
+// Validate a whole import before writing anything to synchronized storage.
+// Imported files (local or hosted) are untrusted: only known fields with
+// plain values are kept.
+function _normalizeSettings(settings) {
+	if (!Array.isArray(settings)) throw new Error('Settings must be an array.');
+	var ids = new Set();
+	return settings.map(function(item) {
+		var position = Number(item && item.position || 1);
+		if (!item || typeof item.name !== 'string' || !item.name.trim() ||
+				typeof item.address !== 'string' || !item.address.trim() ||
+				typeof item.color !== 'string' || !RULE_COLOR.test(item.color.trim()) ||
+				![1, 2, 3, 4, 5].includes(position) ||
+				(item.fontSize !== undefined && !RULE_FONT_SIZE.test(String(item.fontSize)))) {
+			throw new Error('Invalid environment rule.');
+		}
+		if (item.address.startsWith('regex:')) new RegExp(item.address.slice(6));
+		var id = item.uuid || uuidv4();
+		if (typeof id !== 'string' || ids.has(id)) throw new Error('Invalid or duplicate rule ID.');
+		ids.add(id);
+		var color = item.color.trim();
+		return {uuid: id, name: item.name, address: item.address,
+			color: /^#/.test(color) ? color.slice(1) : color,
+			fontSize: item.fontSize || 'auto', position: position};
+	});
 }
 
 // Gets the index of an array of configuration based on uuid
 function _get_index(uuid, config) {
-	i = 0;
+	var i = 0;
 	for(var item in config) {
 	    if(config[item].uuid == uuid)
 	        break;
@@ -42,7 +78,8 @@ function _get_index(uuid, config) {
 
 // Merges imported settings with current one
 function _mergeSettings(newconfig, env_settings, hosted_file, auto_import, callback) {
-	var config = newconfig.slice();
+	newconfig = _normalizeSettings(newconfig);
+	var config = newconfig.map(function(item) { return Object.assign({}, item); });
 
 	for(var i = 0; i<env_settings.length; i++) {
 		var exists = false;
@@ -65,8 +102,131 @@ function _mergeSettings(newconfig, env_settings, hosted_file, auto_import, callb
 		hosted_file: hosted_file,
 		auto_import: auto_import
 	}}, function() {
-		console.log('Environment Marker: Successfully merged config.');
+		if (chrome.runtime.lastError) {
+			callback(new Error(chrome.runtime.lastError.message));
+			return;
+		}
 		callback();
 	});
 
 }
+
+var ALERT_TYPES = ['success', 'warning', 'danger', 'info'];
+var ALERT_INLINE_TAGS = ['B', 'STRONG', 'I', 'EM', 'BR', 'SPAN', 'P'];
+
+// Copies only an allowlist of the remote markup: text, simple emphasis and
+// https links (new tab). Anything else becomes its plain text, so a bad
+// Remote Config value can never inject markup into extension pages.
+function _appendSafeContent(target, source) {
+	Array.prototype.forEach.call(source.childNodes, function(node) {
+		if (node.nodeType === 3) {
+			target.appendChild(document.createTextNode(node.nodeValue));
+			return;
+		}
+		if (node.nodeType !== 1) return;
+		var tag = node.tagName;
+		if (tag === 'A') {
+			var href = node.getAttribute('href') || '';
+			var link;
+			try { link = new URL(href); } catch (e) { link = null; }
+			if (link && link.protocol === 'https:') {
+				var a = document.createElement('a');
+				a.href = link.href;
+				a.target = '_blank';
+				a.rel = 'noopener noreferrer';
+				_appendSafeContent(a, node);
+				target.appendChild(a);
+				return;
+			}
+		} else if (ALERT_INLINE_TAGS.indexOf(tag) > -1) {
+			var copy = document.createElement(tag);
+			_appendSafeContent(copy, node);
+			target.appendChild(copy);
+			return;
+		}
+		target.appendChild(document.createTextNode(node.textContent));
+	});
+}
+
+function _updateAlertMessages(messages) {
+	// Nothing stored yet (first run, or a build without Firebase config).
+	messages = Array.isArray(messages) ? messages : [];
+	var message_container = document.createElement('div');
+	messages.forEach(function(message) {
+		if (!message || typeof message.content !== 'string') return;
+		var div = document.createElement('div');
+		var type = ALERT_TYPES.indexOf(message.type) > -1 ? message.type : 'info';
+		div.className = 'alert alert-' + type;
+		div.setAttribute('role', 'alert');
+		var parsed = new DOMParser().parseFromString(message.content, 'text/html');
+		_appendSafeContent(div, parsed.body);
+		message_container.appendChild(div);
+	});
+	return message_container;
+}
+
+function _i18n() {
+	document.querySelectorAll('[data-i18n]').forEach(el => {
+		var translated_string = chrome.i18n.getMessage(el.dataset.i18n);
+		if(translated_string) {
+			if(el.type == 'submit' && el.tagName == 'INPUT') {
+				
+				el.value = chrome.i18n.getMessage(el.dataset.i18n);
+			} else {
+				el.innerHTML = chrome.i18n.getMessage(el.dataset.i18n);
+			}
+		}
+	});
+}
+
+function initialize_colorpicker() {
+	
+	jscolor.presets.default = {
+		position: 'right',
+		previewPosition: 'left',
+		backgroundColor: '#f3f3f3',
+		borderColor: '#bbbbbb',
+		controlBorderColor: '#bbbbbb',
+		format:'rgba', 
+		alphaChannel: true,
+	}
+	
+}
+
+function add_colorpicker(rootNode) {
+	jscolor.install(rootNode);
+} 
+
+function hexToRgba(hex) {
+	// Remove any leading #
+	hex = hex.replace(/^#/, '');
+  
+	// Expand shorthand forms (e.g. "03F" or "03FA") to full form
+	if (hex.length === 3 || hex.length === 4) {
+	  hex = hex.split('').map(function(char) {
+		return char + char;
+	  }).join('');
+	}
+  
+	let r, g, b, a = 255;
+  
+	if (hex.length === 6) {
+	  // No alpha provided, assume fully opaque
+	  r = parseInt(hex.substring(0, 2), 16);
+	  g = parseInt(hex.substring(2, 4), 16);
+	  b = parseInt(hex.substring(4, 6), 16);
+	} else if (hex.length === 8) {
+	  // With alpha
+	  r = parseInt(hex.substring(0, 2), 16);
+	  g = parseInt(hex.substring(2, 4), 16);
+	  b = parseInt(hex.substring(4, 6), 16);
+	  a = parseInt(hex.substring(6, 8), 16);
+	} else {
+	  throw new Error("Invalid hex color format.");
+	}
+  
+	// Convert alpha value from 0-255 to 0-1 range with two decimal precision
+	let alpha = (a / 255).toFixed(2);
+  
+	return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }

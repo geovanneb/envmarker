@@ -1,19 +1,25 @@
 {
   "manifest_version": 3,
-  "name": "Environment Marker",
-  "version": "1.1",
-  "description": "This extension allows you to flag specified websites by adding a colored label depending on the URL configuration.",
+  "name": "__MSG_appName__",
+  "version": "1.2.1",
+  "description": "__MSG_appDescription__",
   "icons": {
-    "16": "images/icon-16.png",
-    "48": "images/icon-48.png",
-    "128": "images/icon-128.png"
+    "16": "/images/icon-16.png",
+    "32": "/images/icon-32.png",
+    "64": "/images/icon-64.png",
+    "128": "/images/icon-128.png",
+    "256": "/images/icon-256.png",
+    "512": "/images/icon-512.png"
   },
   "default_locale": "en",
   "action": {
     "default_icon": {
-      "16": "images/icon-16.png",
-      "24": "images/icon-24.png",
-      "32": "images/icon-32.png"
+      "16": "/images/icon-16.png",
+      "32": "/images/icon-32.png",
+      "64": "/images/icon-64.png",
+      "128": "/images/icon-128.png",
+      "256": "/images/icon-256.png",
+      "512": "/images/icon-512.png"
     },
     "default_title": "Environment Marker",
     "default_popup": "html/popup.html"
@@ -22,8 +28,21 @@
     {
       "matches": ["<all_urls>"],
       "js": [
+        "scripts/history-hook.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": [
         "scripts/libs/textfit/textFit.min.js",
-        "scripts/modal.js"
+        "scripts/defaults.js",
+        "scripts/env.js",
+        "scripts/matcher.js",
+        "scripts/managed.js",
+        "scripts/modal.js",
+        "scripts/connect-bridge.js"
       ]
     }
   ],
@@ -38,5 +57,6 @@
   "host_permissions": [
     "<all_urls>"
   ],
-  "options_page": "html/options.html"
+  "options_page": "html/options.html",
+  "minimum_chrome_version": "111"
 }

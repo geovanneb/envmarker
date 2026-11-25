@@ -1,0 +1,133 @@
+// Rule matching shared by the content script and tests. Classic script
+// (content scripts are not modules): everything hangs off EnvMatcher.
+//
+// Semantics (RULE-01, kept from the original extension):
+// - `regex:<expr>` is tested against the hostname only (no port or path).
+// - anything else is a plain substring of the full URL.
+// Precedence (EXT-01): managed rules from the team come first and the first
+// managed match wins, in the order the server sends them. If no managed
+// rule matches, local rules behave exactly as in the published extension
+// (v1.2.1): the first matching URL rule wins, otherwise the first matching
+// regex rule.
+//
+// Local rules belong to the user who wrote them and keep working as they
+// did without an account: the slow-regex guard and the size limit apply
+// only to team rules, which one person pushes to many browsers.
+var EnvMatcher = (function () {
+	var MAX_ADDRESS = 500;
+	var MAX_HOSTNAME = 253;
+
+	// Rejects shapes that make backtracking explode: backreferences, repeated
+	// groups holding a quantifier (including ?) or an alternation, e.g. (a+)+,
+	// (a|aa)*, (aa?)+, (.?){40}, and long quantifier chains like .*.*.*.*!.
+	// Same check as the server (web-app/functions/src/domain/extensionConfig.ts;
+	// keep both in sync). Hostnames are short, but a pathological pattern must
+	// never freeze the page (RULE-01).
+	var MAX_REPEATS = 2;
+	var MAX_OPTIONALS = 4;
+	var BRACE_QUANTIFIER = /^\{\d+(,\d*)?\}/;
+	function isSafeRegexSource(source) {
+		if (typeof source !== 'string' || !source || source.length > MAX_ADDRESS) return false;
+		if (/\\[1-9]/.test(source)) return false;
+		var stack = [];
+		var repeats = 0;
+		var optionals = 0;
+		var afterQuantifier = false;
+		for (var i = 0; i < source.length; i++) {
+			var c = source[i];
+			var top = stack[stack.length - 1];
+			// Lazy modifier (*?, +?, ??, {n}?), not another quantifier.
+			if (c === '?' && afterQuantifier) { afterQuantifier = false; continue; }
+			// '{' is a quantifier only as {n}, {n,} or {n,m}; otherwise it is a
+			// literal and the scan goes on (it must not hide what follows).
+			var braces = c === '{' ? BRACE_QUANTIFIER.exec(source.slice(i)) : null;
+			if (c === '*' || c === '+' || c === '?' || braces) {
+				if (c === '?') optionals++; else repeats++;
+				if (repeats > MAX_REPEATS || optionals > MAX_OPTIONALS) return false;
+				if (top) top.quantified = true;
+				if (braces) i += braces[0].length - 1;
+				afterQuantifier = true;
+				continue;
+			}
+			afterQuantifier = false;
+			if (c === '\\') { i++; continue; }
+			if (c === '[') {
+				// Skip character classes; quantifiers inside them are literals.
+				var j = i + 1;
+				while (j < source.length && source[j] !== ']') { if (source[j] === '\\') j++; j++; }
+				i = j;
+				continue;
+			}
+			if (c === '(') {
+				stack.push({quantified: false, alternation: false});
+				// Group syntax such as (?: (?= (?! (?<= (?<name> is not a quantifier.
+				if (source[i + 1] === '?') {
+					i += 2;
+					if (source[i] === '<' && source[i + 1] !== '=' && source[i + 1] !== '!') {
+						while (i < source.length && source[i] !== '>') i++;
+					} else if (source[i] === '<') {
+						i++;
+					}
+				}
+				continue;
+			}
+			if (c === '|' && top) { top.alternation = true; continue; }
+			if (c === ')') {
+				var group = stack.pop() || {quantified: false, alternation: false};
+				var next = source[i + 1];
+				var repeated = next === '*' || next === '+' || BRACE_QUANTIFIER.test(source.slice(i + 1));
+				if (repeated && (group.quantified || group.alternation)) return false;
+				if (stack.length && group.quantified) stack[stack.length - 1].quantified = true;
+			}
+		}
+		return true;
+	}
+
+	function compileOne(rule, origin) {
+		if (!rule || typeof rule.address !== 'string') return null;
+		var managed = origin === 'managed';
+		var address = managed ? rule.address.trim() : rule.address;
+		if (!address || (managed && address.length > MAX_ADDRESS)) return null;
+		var compiled = Object.assign({}, rule, {origin: origin});
+		if (address.indexOf('regex:') === 0) {
+			var source = address.slice(6);
+			if (managed && !isSafeRegexSource(source)) return null;
+			try { compiled.regex = new RegExp(source); } catch (e) { return null; }
+		} else {
+			compiled.substring = address;
+		}
+		return compiled;
+	}
+
+	function compile(rules, origin) {
+		return (Array.isArray(rules) ? rules : [])
+			.map(function (rule) { return compileOne(rule, origin); })
+			.filter(Boolean);
+	}
+
+	function matches(rule, href, hostname) {
+		if (rule.regex) return rule.regex.test(String(hostname).slice(0, MAX_HOSTNAME));
+		return String(href).indexOf(rule.substring) > -1;
+	}
+
+	/** Returns the rule to display for this page, or null. */
+	function findMatch(managed, local, href, hostname) {
+		for (var i = 0; i < managed.length; i++) {
+			if (matches(managed[i], href, hostname)) return managed[i];
+		}
+		for (var j = 0; j < local.length; j++) {
+			if (!local[j].regex && matches(local[j], href, hostname)) return local[j];
+		}
+		for (var k = 0; k < local.length; k++) {
+			if (local[k].regex && matches(local[k], href, hostname)) return local[k];
+		}
+		return null;
+	}
+
+	return {
+		isSafeRegexSource: isSafeRegexSource,
+		compile: compile,
+		findMatch: findMatch,
+		MAX_ADDRESS: MAX_ADDRESS,
+	};
+})();

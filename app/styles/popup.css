@@ -1,49 +1,54 @@
-* { box-sizing:border-box; }
-
-/* basic stylings ------------------------------------------ */
-.container    { 
-  width:500px;
-  margin: 0px; 
-  display:block; 
-  background:#FFF;
-  padding:15px;
+/* Popup. Tokens, typography and buttons come from design.css. */
+body {
+  padding: 0px;
+  margin: 0px;
+  min-width: 470px;
 }
 
-fieldset {
-  display: block;
-  padding: 20px;
-  border: 1px solid #ccc;
-}
+/* The popup grows with its content; the shared min-height is for full pages. */
+.container-md { min-height: 0; }
 
-h2 { 
-  font-size: 16px; 
-}
+.brand { margin: 2px 0 8px; line-height: 0; }
+.auth-logo { display: block; }
 
-h3     { 
-  font-size: 14px; 
-}
+#popup-text { display: block; }
+#add { min-width: 100px; }
+#notifications-container { margin: 0 0 10px; width: 100%; }
 
-input         {
-  font-size:12px;
-  width:100%;
-  margin-bottom: 10px;
-}
+/* Section titles: h2 in the outline, subsection size (16px) as in the web app. */
+.ui-title-sub { margin: 10px 0 4px; }
 
-/* LABEL ======================================= */
-label          {
-  color:#000; 
-  font-size:12px;
-  font-weight:normal;
-  margin-bottom: 10px;
-}
+/* Hide/show: one compact row. */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px !important; padding-bottom: 10px !important; }
+.toggle-row #popup-text { flex: 1; }
+.toggle-row .btn-design { flex: none; margin: 0; }
 
-select {
-  margin-bottom: 10px;
-}
+.position-container { display: flex; align-items: center; gap: 10px; }
+.position-container select { flex: 1; }
 
-.btn {
-  width: 100px;
-  height: 22px;
-  line-height: 16px;
-  margin-top: 15px;
-}
+.team-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.team-actions .btn-design { margin: 0; }
+
+/* Team rules (connected, EXT-01). */
+.team-status p { margin: 0 0 10px; }
+#managed-note { color: var(--em-heading); }
+.team-danger-zone { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--em-border); }
+.team-danger-zone .btn-link-danger { font-size: 13px; }
+
+/* Environment Marker for teams (optional, dismissible). */
+.team-promo { position: relative; margin: 12px 0 4px; padding: 10px 14px; border: 1px solid var(--em-border); border-radius: var(--em-radius-card); background: #f8f9fc; }
+.team-promo .ui-title-sub { margin: 0 28px 4px 0; font-size: 14px; }
+.team-promo p { margin: 0 0 6px; font-size: 13px; color: var(--em-heading); }
+.team-promo .team-learn { font-weight: 600; }
+.team-promo-close { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--em-radius); background: none; color: var(--em-text-muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.team-promo-close:hover { background: var(--em-card-border); }
+.team-cta { margin: 12px 0 10px; font-size: 13px; color: var(--em-text-muted); }
+
+[hidden] { display: none !important; }
+
+/* Compact rhythm: everything, including the team card, fits the 600px popup. */
+.p-15 { padding: 12px 14px; }
+#quick-configuration label { margin-bottom: 2px; }
+#quick-configuration .row.mt-5 { margin-top: 4px; }
+#quick-configuration input.form-input, #quick-configuration select { padding-top: .3rem; padding-bottom: .3rem; }
+.team-status .account-email { margin: 0 0 4px; font-weight: 600; color: var(--em-heading); }

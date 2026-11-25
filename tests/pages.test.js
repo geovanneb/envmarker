@@ -1,0 +1,863 @@
+// Extension pages and service worker, driven through their real HTML and a
+// complete chrome.* fake: popup, options, shared helpers, background routing,
+// hosted-file import, alarms and remote alert messages.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {JSDOM} = require('jsdom');
+
+const APP = path.join(__dirname, '../app');
+const source = (file) => {
+  const full = path.join(APP, file);
+  return fs.readFileSync(full, 'utf8') + '\n//# sourceURL=' + pathToFileURL(full).href;
+};
+const flush = async (n = 6) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
+
+const RULE = {uuid: 'r1', name: 'PRODUCTION', address: 'app.example.com', color: 'rgba(214, 58, 57, 1)', fontSize: 'auto', position: 1};
+
+/** A chrome.* fake that records what the page asks for. */
+function fakeChrome(over = {}) {
+  const calls = {tabs: [], runtime: [], created: [], syncSet: [], localSet: []};
+  const sync = {current_state: {env_settings: [RULE], hosted_file: '', auto_import: 0, last_update: 1}, ...(over.sync || {})};
+  const local = {...(over.local || {})};
+  const listeners = {};
+  const tabReplies = over.tabReplies || {};
+  const chrome = {
+    i18n: {getMessage: (key, subs) => (over.messages && over.messages[key]) ? over.messages[key].replace('$1', subs ? subs[0] : '') : ''},
+    runtime: {
+      id: 'ext', lastError: undefined,
+      sendMessage(message, cb) { calls.runtime.push(message); cb && cb(over.runtimeReply ? over.runtimeReply(message) : {state: null}); },
+      onMessage: {addListener(fn) { listeners.message = fn; }},
+      onInstalled: {addListener(fn) { listeners.installed = fn; }},
+      onStartup: {addListener(fn) { listeners.startup = fn; }},
+      openOptionsPage: over.noOptionsPage ? undefined : () => { calls.openedOptions = true; },
+      getURL: (p) => 'chrome-extension://ext/' + p,
+    },
+    tabs: {
+      query(q, cb) { cb(over.noTab ? [] : [{id: 7}]); },
+      sendMessage(id, message, cb) {
+        calls.tabs.push(message);
+        if (over.tabError) { chrome.runtime.lastError = {message: 'no receiver'}; cb && cb(undefined); chrome.runtime.lastError = undefined; return; }
+        const reply = tabReplies[message.action];
+        cb && cb(typeof reply === 'function' ? reply(message) : reply);
+      },
+      create(o) { calls.created.push(o.url); },
+    },
+    storage: {
+      sync: {
+        get(defaults, cb) {
+          if (typeof defaults === 'string') return cb({[defaults]: sync[defaults]});
+          cb({...defaults, ...sync});
+        },
+        set(value, cb) { calls.syncSet.push(value); Object.assign(sync, value); cb && cb(); },
+      },
+      local: {
+        get(keys, cb) { const out = {}; [].concat(keys).forEach((k) => { out[k] = local[k]; }); cb(out); },
+        set(value, cb) { calls.localSet.push(value); Object.assign(local, value); cb && cb(); },
+      },
+      onChanged: {addListener(fn) { listeners.storage = fn; }},
+    },
+    alarms: {created: [], create(name, o) { this.created.push([name, o.periodInMinutes]); }, onAlarm: {addListener(fn) { listeners.alarm = fn; }}},
+  };
+  return {chrome, calls, sync, local, listeners};
+}
+
+function openPage(htmlFile, scripts, fake, {beforeScripts} = {}) {
+  const dom = new JSDOM(fs.readFileSync(path.join(APP, htmlFile), 'utf8'), {url: 'chrome-extension://ext/' + htmlFile, runScripts: 'outside-only'});
+  const w = dom.window;
+  w.chrome = fake.chrome;
+  w.jscolor = {presets: {}, installed: 0, install() { this.installed++; }};
+  w.close = () => { w.closed = true; };
+  if (beforeScripts) beforeScripts(w);
+  scripts.forEach((f) => w.eval(source(f)));
+  return {w, dom, $: (id) => w.document.getElementById(id)};
+}
+
+const POPUP = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/popup.js'];
+const OPTIONS = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/options.js'];
+
+// --- popup ---------------------------------------------------------------------
+
+test('popup: a page with a local rule fills the quick configuration for editing', async () => {
+  const fake = fakeChrome({messages: {__Save__: 'Save', __HideLabel__: 'Hide Label', __ToggleHint__: 'Show or hide.'},
+    tabReplies: {isDisabled: {isDisabled: false}, getConfig: {currentConfig: {...RULE, fontSize: '20px', position: '5'}}}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  // _i18n runs inside set_initial_config: the async tab reply lands after it.
+  w.set_initial_config();
+  assert.equal($('name').value, 'PRODUCTION');
+  assert.equal($('fontSize').value, '20px');
+  assert.equal($('position').value, '5');
+  assert.equal($('popup-button').style.display, 'block');
+  assert.equal($('popup-text').innerText, 'Show or hide.');
+  assert.equal(w.document.querySelector('.preview-box').getAttribute('data-position'), '5');
+  assert.equal(w.jscolor.installed, 1);
+  dom.window.close();
+});
+
+test('popup: a page without a rule suggests one from the domain', () => {
+  const fake = fakeChrome({tabReplies: {isDisabled: {isDisabled: 'notSet'}, getConfig: {}, getDomain: {domain: 'qa.example.com'}},
+    messages: {__ToggleNotPossible__: 'Not configured.'}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_button_label();
+  w.set_default_values();
+  assert.equal($('address').value, 'qa.example.com');
+  assert.equal($('name').value, 'QAEXAMPLECOM');
+  assert.match($('color').value, /^rgba\(/);
+  assert.match($('uuid').value, /^[0-9a-f-]{36}$/);
+  assert.equal($('popup-button').style.display, 'none');
+  assert.equal($('popup-text').innerText, 'Not configured.');
+  dom.window.close();
+});
+
+test('popup: saving sends the rule to the page, toggling flips the button label', () => {
+  let hidden = false;
+  const fake = fakeChrome({messages: {__ShowLabel__: 'Show Label', __HideLabel__: 'Hide Label'},
+    tabReplies: {isDisabled: () => ({isDisabled: hidden}), toggle: () => { hidden = !hidden; return true; }, setConfig: {success: true}}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  $('uuid').value = 'u9'; $('name').value = 'QA'; $('address').value = 'qa.test'; $('color').value = 'rgba(1, 2, 3, 1)';
+  $('fontSize').value = '30px'; $('position').value = '2';
+  w.saveData();
+  assert.deepEqual(JSON.parse(JSON.stringify(fake.calls.tabs.at(-1))), {action: 'setConfig', parameter: {uuid: 'u9', name: 'QA', address: 'qa.test', color: 'rgba(1, 2, 3, 1)', fontSize: '30px', position: '2'}});
+  w.toggle_label();
+  assert.equal($('popup-button').innerText, 'Show Label');
+  dom.window.close();
+});
+
+test('popup: pages the extension cannot reach show one clear message', () => {
+  for (const over of [{noTab: true}, {tabError: true}]) {
+    const fake = fakeChrome({...over, messages: {__EnvMarkerNotAvailableError__: 'Not available on this page.'}});
+    const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+    w.set_button_label();
+    w.set_default_values();
+    w.saveData();
+    w.toggle_label();
+    assert.equal($('error-message').innerText, 'Not available on this page.');
+    assert.equal($('quick-configuration').style.display, 'none');
+    assert.equal($('hide-show').style.display, 'none');
+    dom.window.close();
+  }
+});
+
+test('popup: the configuration link opens the options page (or its URL as a fallback)', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/popup.html', POPUP, fake);
+  w.open_configuration();
+  assert.equal(fake.calls.openedOptions, true);
+  dom.window.close();
+  const bare = fakeChrome({noOptionsPage: true});
+  const page = openPage('html/popup.html', POPUP, bare);
+  let opened = null;
+  page.w.open = (url) => { opened = url; };
+  page.w.open_configuration();
+  assert.equal(opened, 'chrome-extension://ext/options.html');
+  page.dom.window.close();
+});
+
+test('popup: team actions open the web app, sync and disconnect through the service worker', () => {
+  const connected = {status: 'ok', uid: 'u1', config: null, syncedAt: Date.now()};
+  const fake = fakeChrome({runtimeReply: () => ({state: connected}), local: {managed_state: connected}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.load_team_status();
+  assert.equal($('team-section').hidden, false);
+  w.connect_team({preventDefault() {}});
+  assert.equal(fake.calls.created.at(-1), 'https://app.environmentmarker.io/extension/connect');
+  assert.equal(w.closed, true);
+  w.open_web_app({preventDefault() {}});
+  assert.equal(fake.calls.created.at(-1), 'https://app.environmentmarker.io/dashboard');
+  w.sync_now();
+  assert.equal(fake.calls.runtime.at(-1).action, 'syncManaged');
+  assert.equal($('sync-now').disabled, false);
+  w.disconnect_team();
+  assert.equal(fake.calls.runtime.at(-1).action, 'disconnectExtension');
+  dom.window.close();
+});
+
+test('popup: a revoked session offers Reconnect instead of Sync now', () => {
+  const fake = fakeChrome();
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.render_team_status({status: 'error', uid: 'u1', config: null, lastError: 'Access was revoked'});
+  assert.equal($('connect').hidden, false);
+  assert.equal($('sync-now').hidden, true);
+  assert.match($('team-status').textContent, /revoked/);
+  dom.window.close();
+});
+
+test('popup: a dismissed team card stays dismissed on the next open', () => {
+  const fake = fakeChrome({local: {team_promo_dismissed: true}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.load_team_status();
+  assert.equal($('team-promo').hidden, true);
+  assert.equal($('team-cta').hidden, false);
+  dom.window.close();
+});
+
+test('popup: the full start-up wires links, the dismiss label and alert messages', () => {
+  const fake = fakeChrome({messages: {__TeamNotNow__: 'Agora não'}, sync: {alert_messages: [{type: 'warning', content: 'Heads up'}]},
+    tabReplies: {isDisabled: {isDisabled: false}, getConfig: {}}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_initial_config();
+  assert.equal($('team-promo-dismiss').getAttribute('aria-label'), 'Agora não');
+  assert.equal($('team-learn').href, 'https://environmentmarker.io/');
+  assert.equal($('notifications-container').querySelector('.alert-warning').textContent, 'Heads up');
+  dom.window.close();
+});
+
+// --- options ---------------------------------------------------------------------
+
+test('options: stored rules render as rows and saving writes them back (with 1/0 auto import)', () => {
+  const fake = fakeChrome({sync: {current_state: {env_settings: [RULE, {...RULE, uuid: 'r2', name: 'QA', color: '00ff00', position: 5}], hosted_file: 'https://example.com/rules.json', auto_import: 1}}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  w.restore_options();
+  const rows = w.document.querySelectorAll('#tbody tr');
+  assert.equal(rows.length, 2);
+  assert.equal(rows[1].querySelector('.color').value, 'rgba(0, 255, 0, 1.00)');
+  assert.equal(rows[1].querySelector('.position').value, '5');
+  assert.equal(rows[0].querySelector('.name').getAttribute('aria-label'), 'Name');
+  assert.equal($('hosted-file').value, 'https://example.com/rules.json');
+  assert.equal($('auto-import').checked, true);
+  rows[0].querySelector('.name').value = 'PROD';
+  w.save_options();
+  const saved = fake.calls.syncSet.at(-1).current_state;
+  assert.equal(saved.env_settings.length, 2);
+  assert.equal(saved.env_settings[0].name, 'PROD');
+  assert.equal(saved.auto_import, 1);
+  assert.ok($('status').classList.contains('success'));
+  dom.window.close();
+});
+
+test('options: adding a rule appends an editable row with a preview', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/options.html', OPTIONS, fake);
+  w.restore_options();
+  w.add_more();
+  const rows = w.document.querySelectorAll('#tbody tr');
+  assert.equal(rows.length, 2);
+  const row = rows[1];
+  assert.match(row.querySelector('.color').value, /^rgba\(/);
+  row.querySelector('.position').value = '3';
+  row.querySelector('.position').dispatchEvent(new w.Event('change'));
+  assert.equal(row.querySelector('.position-preview').getAttribute('data-position'), '3');
+  row.querySelector('.color').value = 'ff0000';
+  row.querySelector('.color').dispatchEvent(new w.Event('change'));
+  assert.match(row.querySelector('.position-preview').style.getPropertyValue('--preview-color'), /rgba\(255, 0, 0/);
+  dom.window.close();
+});
+
+test('options: export downloads the current rules as JSON', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/options.html', OPTIONS, fake);
+  let clicked = null;
+  w.HTMLAnchorElement.prototype.click = function() { clicked = this; };
+  w.exportSettings();
+  assert.equal(clicked.getAttribute('download'), 'envmarker.json');
+  const json = decodeURIComponent(clicked.getAttribute('href').replace('data:text/plain;charset=utf-8,', ''));
+  assert.equal(JSON.parse(json)[0].uuid, 'r1');
+  dom.window.close();
+});
+
+function importFile(w, text) {
+  const file = text === null ? undefined : new w.File([text], 'rules.json', {type: 'application/json'});
+  w.importSettings({target: {files: file ? [file] : []}});
+}
+
+test('options: local import merges a valid file, refuses invalid ones without writing', async () => {
+  const fake = fakeChrome();
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush(); // DOMContentLoaded restores the stored settings first
+  importFile(w, null);
+  assert.ok($('local-import-status').classList.contains('error'));
+  importFile(w, 'not json');
+  await flush(20);
+  assert.ok($('local-import-status').classList.contains('error-parsing-json'));
+  importFile(w, JSON.stringify([{uuid: 'x', name: '"><img src=x>', address: 'a', color: 'red;x', position: 1}]));
+  await flush(20);
+  assert.equal(fake.calls.syncSet.length, 0);
+  $('auto-import').checked = true;
+  importFile(w, JSON.stringify([{uuid: 'n1', name: 'NEW', address: 'new.test', color: 'rgba(1, 2, 3, 0.5)', fontSize: '20px', position: 5}]));
+  await flush(20);
+  const saved = fake.calls.syncSet.at(-1).current_state;
+  assert.equal(JSON.stringify(saved.env_settings.map((r) => r.uuid).sort()), JSON.stringify(['n1', 'r1']));
+  assert.equal(saved.auto_import, 1, 'stored as 1/0, never a boolean');
+  assert.ok($('local-import-status').classList.contains('success'));
+  dom.window.close();
+});
+
+test('options: hosted import validates the URL, merges on success and restores controls on failure', async () => {
+  const fake = fakeChrome();
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush(); // DOMContentLoaded restores the stored settings first
+  $('hosted-file').value = 'javascript:alert(1)';
+  w.importHostedFile();
+  assert.ok($('import-status').classList.contains('error-url'));
+  assert.equal($('btn-import').disabled, false);
+
+  $('hosted-file').value = 'https://example.com/rules.json';
+  w.fetch = async () => ({ok: false, json: async () => []});
+  w.importHostedFile();
+  await flush();
+  assert.ok($('import-status').classList.contains('error'));
+  assert.equal($('hosted-file').disabled, false);
+
+  w.fetch = async () => ({ok: true, json: async () => [{uuid: 'h1', name: 'HOSTED', address: 'h.test', color: '#00ff00', position: 2}]});
+  w.importHostedFile();
+  await flush();
+  const saved = fake.calls.syncSet.at(-1).current_state;
+  assert.ok(saved.env_settings.some((r) => r.uuid === 'h1'));
+  assert.equal(saved.hosted_file, 'https://example.com/rules.json');
+  assert.ok($('import-status').classList.contains('success'));
+  dom.window.close();
+});
+
+const TEAM_CONFIG = (over = {}) => ({
+  schemaVersion: 1, configVersion: 'v1', generatedAt: Date.now(), expiresAt: Date.now() + 600000, uid: 'u1',
+  account: {email: 'dev@acme.test'},
+  organizations: [{orgId: 'acme', name: 'Acme', projects: [
+    {projectId: 'web', name: 'Web', rules: [
+      {ruleId: 'p', name: 'PROD', address: 'app.acme.test', color: 'd63a39', position: 1},
+      {ruleId: 'q', name: 'QA', address: 'regex:^qa\\.', color: '1f7a3d', position: 3},
+    ]},
+    {projectId: 'empty', name: 'Empty', rules: []},
+  ]}],
+  ...over,
+});
+const CONNECTED = (over = {}) => ({status: 'ok', uid: 'u1', config: TEAM_CONFIG(), syncedAt: Date.now(), lastError: null, ...over});
+
+test('options without an account: one page as in the community version, no tabs, the optional offer', async () => {
+  const fake = fakeChrome();
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  assert.equal($('rule-tabs').hidden, true);
+  assert.equal($('account-card').hidden, true);
+  assert.equal($('team-section').hidden, false);
+  assert.equal($('panel-local').hidden, false);
+  assert.equal($('panel-local').getAttribute('role'), null);
+  assert.equal($('panel-team').hidden, true);
+  assert.equal($('local-hint').hidden, true);
+  let opened = null;
+  w.open = (url) => { opened = url; };
+  $('team-connect').dispatchEvent(new w.MouseEvent('click', {cancelable: true}));
+  assert.equal(opened, 'https://app.environmentmarker.io/extension/connect');
+  dom.window.close();
+});
+
+test('options with an account: who is connected, and two tabs that say who owns each rule', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED()}, messages: {}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  assert.equal($('account-card').hidden, false);
+  assert.match($('account-email').textContent, /dev@acme\.test/);
+  assert.match($('account-status').textContent, /2 team rules active/);
+  assert.equal($('team-section').hidden, true);
+  assert.equal($('rule-tabs').hidden, false);
+  assert.match($('count-local').textContent, /\(1\)/);
+  assert.match($('count-team').textContent, /Acme.*\(2\)/);
+  assert.equal($('tab-local').getAttribute('aria-selected'), 'true');
+  assert.equal($('panel-local').getAttribute('role'), 'tabpanel');
+  assert.equal($('panel-team').hidden, true);
+  assert.equal($('local-hint').hidden, false);
+
+  // Team tab: read-only, grouped by team and project, regex explained.
+  $('tab-team').click();
+  assert.equal($('panel-team').hidden, false);
+  assert.equal($('panel-local').hidden, true);
+  const groups = [...w.document.querySelectorAll('.team-rules-group h3')].map((h) => h.textContent);
+  assert.deepEqual(JSON.parse(JSON.stringify(groups)), ['Acme · Web']);
+  const rows = [...w.document.querySelectorAll('.team-rules-table tbody tr')].map((r) => r.textContent);
+  assert.match(rows[0], /PROD.*URL contains app\.acme\.test/);
+  assert.match(rows[1], /QA.*Hostname matches \^qa/);
+  assert.equal($('panel-team').querySelector('input, select, button.delete'), null, 'nothing editable');
+  assert.equal($('team-rules-empty').hidden, true);
+
+  // Keyboard: arrows move between tabs (ARIA tabs pattern).
+  $('tab-team').dispatchEvent(new w.KeyboardEvent('keydown', {key: 'ArrowLeft', bubbles: true}));
+  assert.equal($('tab-local').getAttribute('aria-selected'), 'true');
+  assert.equal($('tab-team').tabIndex, -1);
+  $('tab-local').dispatchEvent(new w.KeyboardEvent('keydown', {key: 'End', bubbles: true}));
+  assert.equal($('tab-team').getAttribute('aria-selected'), 'true');
+
+  // Adding a local rule updates its count.
+  $('tab-local').click();
+  w.add_more();
+  assert.match($('count-local').textContent, /\(2\)/);
+  dom.window.close();
+});
+
+test('options: team rules look read-only and send people to the web app to edit them', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED()}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  $('tab-team').click();
+  const panel = $('panel-team');
+  assert.match($('tab-team').textContent, /read-only/, 'screen readers hear it on the tab');
+  assert.ok($('tab-team').querySelector('.icon-lock'));
+  assert.match(panel.querySelector('.badge-readonly').textContent, /Read-only/);
+  assert.match(panel.querySelector('.readonly-banner').textContent, /can’t change these rules here/);
+  assert.equal(panel.querySelector('input, select, textarea, [contenteditable], button.delete'), null);
+  const link = panel.querySelector('.team-rules-group-header a');
+  assert.equal(link.href, 'https://app.environmentmarker.io/orgs/acme/projects/web');
+  assert.equal(link.target, '_blank');
+  assert.match(link.getAttribute('aria-label'), /Edit in the web app: Acme · Web/);
+  // Saving local rules never picks up the team table's rows.
+  $('tab-local').click();
+  w.save_options();
+  const saved = fake.calls.syncSet.at(-1).current_state.env_settings;
+  assert.equal(JSON.stringify(saved.map((r) => r.name)), JSON.stringify(['PRODUCTION']));
+  dom.window.close();
+});
+
+test('options: team rules show the frame and a fixed font size like local ones', async () => {
+  const config = TEAM_CONFIG();
+  config.organizations[0].projects[0].rules = [
+    {ruleId: 'f', name: 'FRAME', address: 'a.test', color: 'd63a3980', position: 5, fontSize: null},
+    {ruleId: 's', name: 'SIZED', address: 'b.test', color: '1f7a3d', position: 2, fontSize: 25},
+  ];
+  const fake = fakeChrome({local: {managed_state: CONNECTED({config})}, messages: {}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  $('tab-team').click();
+  const rows = [...w.document.querySelectorAll('.team-rules-table tbody tr')]
+    .map((r) => r.lastElementChild.textContent);
+  assert.deepEqual(JSON.parse(JSON.stringify(rows)), ['Frame', 'Top left · 25px']);
+  assert.equal(w.document.querySelector('.rule-chip').style.backgroundColor, 'rgba(214, 58, 57, 0.5)');
+  dom.window.close();
+});
+
+test('options: #team on an already open page switches to the team tab', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED()}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  assert.equal($('tab-local').getAttribute('aria-selected'), 'true');
+  w.location.hash = '#team';
+  await flush();
+  assert.equal($('tab-team').getAttribute('aria-selected'), 'true');
+  dom.window.close();
+});
+
+test('options: #team opens the team tab directly (link from the popup)', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED()}});
+  const dom = new JSDOM(fs.readFileSync(path.join(APP, 'html/options.html'), 'utf8'), {url: 'chrome-extension://ext/html/options.html#team', runScripts: 'outside-only'});
+  const w = dom.window;
+  w.chrome = fake.chrome;
+  w.jscolor = {presets: {}, install() {}};
+  OPTIONS.forEach((f) => w.eval(source(f)));
+  await flush();
+  assert.equal(w.document.getElementById('tab-team').getAttribute('aria-selected'), 'true');
+  dom.window.close();
+});
+
+test('options: an empty team and expired team rules are explained, not silent', async () => {
+  const empty = CONNECTED({config: TEAM_CONFIG({organizations: []})});
+  let page = openPage('html/options.html', OPTIONS, fakeChrome({local: {managed_state: empty}}));
+  await flush();
+  assert.equal(page.$('team-rules-empty').hidden, false);
+  assert.match(page.$('count-team').textContent, /\(0\)/);
+  page.dom.window.close();
+
+  const expired = CONNECTED({config: TEAM_CONFIG({expiresAt: Date.now() - 1})});
+  page = openPage('html/options.html', OPTIONS, fakeChrome({local: {managed_state: expired}}));
+  await flush();
+  assert.match(page.$('team-rules-status').textContent, /expired/i);
+  assert.equal(page.$('team-rules-status').className, 'status-warning');
+  page.dom.window.close();
+});
+
+test('options: disconnecting asks first, can be cancelled, then goes through the service worker', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED()}, runtimeReply: (m) => ({state: m.action === 'disconnectExtension' ? {status: 'signed_out', uid: null} : CONNECTED()})});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  $('account-disconnect').click();
+  assert.equal($('account-confirm').hidden, false);
+  assert.equal(w.document.activeElement, $('account-confirm-no'), 'focus lands on the safe choice');
+  assert.equal(fake.calls.runtime.length, 0);
+  $('account-confirm-no').click();
+  assert.equal($('account-confirm').hidden, true);
+  assert.equal(w.document.activeElement, $('account-disconnect'));
+  $('account-disconnect').click();
+  $('account-confirm-yes').click();
+  assert.equal(fake.calls.runtime.at(-1).action, 'disconnectExtension');
+  assert.equal($('account-card').hidden, true);
+  assert.equal($('rule-tabs').hidden, true);
+  assert.equal($('team-section').hidden, false);
+  dom.window.close();
+});
+
+test('options: sync now, open the app, and a silent service worker is reported', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED()}, runtimeReply: () => ({state: CONNECTED()})});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  $('account-sync').click();
+  assert.equal(fake.calls.runtime.at(-1).action, 'syncManaged');
+  assert.equal($('account-sync').disabled, false);
+  let opened = null;
+  w.open = (url) => { opened = url; };
+  $('account-open-app').dispatchEvent(new w.MouseEvent('click', {cancelable: true}));
+  assert.equal(opened, 'https://app.environmentmarker.io/dashboard');
+  $('team-rules-edit').dispatchEvent(new w.MouseEvent('click', {cancelable: true}));
+  assert.equal(opened, 'https://app.environmentmarker.io/dashboard');
+  // The reason is shown, so a failure can be diagnosed.
+  fake.chrome.runtime.sendMessage = (m, cb) => {
+    fake.chrome.runtime.lastError = {message: 'Could not establish connection. Receiving end does not exist.'};
+    cb(undefined);
+    fake.chrome.runtime.lastError = undefined;
+  };
+  $('account-sync').click();
+  assert.match($('account-status').textContent, /did not respond.*Receiving end does not exist/);
+  dom.window.close();
+});
+
+// Found 25/11/2026: "Disconnect this browser" failed with "The extension
+// did not respond" when the service worker did not answer.
+test('options: when the service worker does not answer, disconnecting still works from the page', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED(), connection: {uid: 'u1', token: 'emx_tok'}}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  const revoked = [];
+  w.fetch = async (url, init) => { revoked.push(init.headers.Authorization); return {ok: true}; };
+  fake.chrome.runtime.sendMessage = (m, cb) => {
+    fake.chrome.runtime.lastError = {message: 'Receiving end does not exist.'};
+    cb(undefined);
+    fake.chrome.runtime.lastError = undefined;
+  };
+  $('account-disconnect').click();
+  $('account-confirm-yes').click();
+  await flush();
+  assert.deepEqual(revoked, ['Bearer emx_tok']);
+  assert.equal(fake.local.connection, null);
+  assert.equal(fake.local.managed_state.status, 'signed_out');
+  assert.equal($('account-card').hidden, true);
+  assert.equal($('team-section').hidden, false);
+  assert.equal($('account-confirm-yes').disabled, false);
+  dom.window.close();
+});
+
+test('options: offline and no service worker: the session is still wiped', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED(), connection: {uid: 'u1', token: 'emx_tok'}}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  w.fetch = async () => { throw new TypeError('Failed to fetch'); };
+  fake.chrome.runtime.sendMessage = (m, cb) => cb(undefined);
+  $('account-disconnect').click();
+  $('account-confirm-yes').click();
+  await flush();
+  assert.equal(fake.local.connection, null);
+  assert.equal($('account-card').hidden, true);
+  dom.window.close();
+});
+
+test('options: if even the page cannot disconnect, the reason is shown and nothing changes', async () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED(), connection: {uid: 'u1', token: 'emx_tok'}}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  w.fetch = async () => ({ok: true});
+  fake.chrome.runtime.sendMessage = (m, cb) => cb(undefined);
+  fake.chrome.storage.local.set = (value, cb) => {
+    fake.chrome.runtime.lastError = {message: 'QUOTA_BYTES quota exceeded'};
+    cb();
+    fake.chrome.runtime.lastError = undefined;
+  };
+  $('account-disconnect').click();
+  $('account-confirm-yes').click();
+  await flush();
+  assert.match($('account-status').textContent, /did not respond.*QUOTA_BYTES/);
+  assert.equal($('account-card').hidden, false);
+  assert.equal($('account-confirm-yes').disabled, false);
+  dom.window.close();
+});
+
+test('options: storage changes refresh the rules and the account', async () => {
+  const fake = fakeChrome();
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  fake.sync.current_state = {env_settings: [RULE, {...RULE, uuid: 'r3'}]};
+  fake.listeners.storage({current_state: {}}, 'sync');
+  assert.equal(w.document.querySelectorAll('#tbody tr').length, 2);
+  fake.listeners.storage({managed_state: {newValue: CONNECTED()}}, 'local');
+  assert.equal($('account-card').hidden, false);
+  assert.match($('count-local').textContent, /\(2\)/);
+  dom.window.close();
+});
+
+test('popup: shows the connected account and links to the team tab', () => {
+  const fake = fakeChrome({local: {managed_state: CONNECTED()}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.load_team_status();
+  assert.equal($('account-email').hidden, false);
+  assert.match($('account-email').textContent, /dev@acme\.test/);
+  $('see-team-rules').click();
+  assert.equal(fake.calls.created.at(-1), 'chrome-extension://ext/html/options.html#team');
+  w.render_team_status({status: 'ok', uid: 'u1', config: TEAM_CONFIG({account: undefined}), syncedAt: Date.now()});
+  assert.match($('account-email').textContent, /Connected to your team account/);
+  dom.window.close();
+});
+
+// --- shared helpers ---------------------------------------------------------------
+
+test('util: translation fallback, uuid, color conversion and rule lookup', () => {
+  const fake = fakeChrome({messages: {__Known__: 'Translated'}});
+  const {w, dom} = openPage('html/popup.html', ['scripts/util.js'], fake);
+  assert.equal(w._t('__Known__', 'fallback'), 'Translated');
+  assert.equal(w._t('__Missing__', 'fallback'), 'fallback');
+  assert.match(w.uuidv4(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(w.hexToRgba('#f00'), 'rgba(255, 0, 0, 1.00)');
+  assert.equal(w.hexToRgba('00ff0080'), 'rgba(0, 255, 0, 0.50)');
+  assert.equal(w.hexToRgba('0000ff'), 'rgba(0, 0, 255, 1.00)');
+  assert.throws(() => w.hexToRgba('12345'));
+  assert.equal(w._get_index('b', [{uuid: 'a'}, {uuid: 'b'}]), 1);
+  dom.window.close();
+});
+
+test('util: _i18n translates text and submit buttons, leaves untranslated keys alone', () => {
+  const fake = fakeChrome({messages: {__Add__: 'Adicionar', __Name__: 'Nome'}});
+  const {w, $, dom} = openPage('html/popup.html', ['scripts/util.js'], fake);
+  w._i18n();
+  assert.equal($('add').value, 'Adicionar');
+  assert.equal(w.document.querySelector('label[for="name"]').textContent, 'Nome');
+  assert.equal(w.document.querySelector('label[for="address"]').textContent.includes('regex'), true);
+  dom.window.close();
+});
+
+test('util: remote alert messages keep only text, emphasis and https links', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/popup.html', ['scripts/util.js'], fake);
+  const box = w._updateAlertMessages([
+    {type: 'danger', content: 'Hi <b>there</b> <img src=x onerror="alert(1)"><script>alert(1)</script>' +
+      '<a href="javascript:alert(1)">bad</a> <a href="https://environmentmarker.io/news">news</a><iframe src="https://x"></iframe><form>f</form>'},
+    {type: 'evil" onclick="x', content: 'typed'},
+    {type: 'info', content: 42},
+    null,
+  ]);
+  const alerts = box.querySelectorAll('[role="alert"]');
+  assert.equal(alerts.length, 2);
+  assert.equal(alerts[0].className, 'alert alert-danger');
+  assert.equal(alerts[0].querySelector('b').textContent, 'there');
+  assert.equal(alerts[0].querySelector('img, script, iframe, form'), null);
+  const links = alerts[0].querySelectorAll('a');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].href, 'https://environmentmarker.io/news');
+  assert.equal(links[0].target, '_blank');
+  assert.match(links[0].rel, /noopener/);
+  assert.match(alerts[0].textContent, /bad/);
+  assert.equal(alerts[1].className, 'alert alert-info');
+  assert.equal(w._updateAlertMessages(undefined).children.length, 0);
+  dom.window.close();
+});
+
+test('util: color picker helpers delegate to jscolor', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/popup.html', ['scripts/util.js'], fake);
+  w.initialize_colorpicker();
+  assert.equal(w.jscolor.presets.default.format, 'rgba');
+  w.add_colorpicker(w.document.body);
+  assert.equal(w.jscolor.installed, 1);
+  dom.window.close();
+});
+
+// --- service worker ----------------------------------------------------------------
+
+function worker(fake, {firebaseConfig = 'null', firebase} = {}) {
+  const dom = new JSDOM('', {url: 'chrome-extension://ext/', runScripts: 'outside-only'});
+  const w = dom.window;
+  w.chrome = fake.chrome;
+  if (firebase) w.firebase = firebase;
+  w.importScripts = (...files) => files.filter((f) => !f.includes('/libs/')).forEach((f) => w.eval(source(f)));
+  w.eval(source('background.js').replaceAll('%%FIREBASE_CONFIG%%', firebaseConfig));
+  return {w, dom};
+}
+
+test('worker: install and start-up schedule both alarms and sync team rules', async () => {
+  const fake = fakeChrome();
+  const {dom} = worker(fake);
+  fake.listeners.installed();
+  assert.deepEqual(fake.chrome.alarms.created, [['auto_import', 1], ['managed_sync', 5]]);
+  await flush();
+  assert.equal(fake.calls.localSet.at(-1).managed_state.status, 'signed_out', 'no account: nothing is fetched');
+  fake.listeners.startup();
+  await flush();
+  dom.window.close();
+});
+
+test('worker: the hosted file is imported only when auto import is on and the download works', async () => {
+  const fake = fakeChrome();
+  const {w, dom} = worker(fake);
+  let fetched = 0;
+  w.fetch = async () => { fetched++; return {ok: true, json: async () => [{uuid: 'h1', name: 'H', address: 'h.test', color: '00ff00', position: 1}]}; };
+  fake.listeners.alarm({name: 'auto_import'});
+  await flush();
+  assert.equal(fetched, 0, 'auto import off by default');
+
+  fake.sync.current_state = {env_settings: [RULE], hosted_file: 'https://example.com/r.json', auto_import: 1};
+  fake.listeners.alarm({name: 'auto_import'});
+  await flush();
+  assert.equal(fetched, 1);
+  assert.ok(fake.calls.syncSet.at(-1).current_state.env_settings.some((r) => r.uuid === 'h1'));
+
+  const writes = fake.calls.syncSet.length;
+  w.fetch = async () => ({ok: false, json: async () => []});
+  fake.listeners.alarm({name: 'auto_import'});
+  await flush();
+  assert.equal(fake.calls.syncSet.length, writes, 'a failed download changes nothing');
+  fake.listeners.alarm({name: 'managed_sync'});
+  await flush();
+  dom.window.close();
+});
+
+test('worker: messages are routed only from this extension, and popup-only actions refuse tabs', async () => {
+  const fake = fakeChrome();
+  const {dom} = worker(fake);
+  const send = (request, sender) => new Promise((resolve) => {
+    const async = fake.listeners.message(request, sender, resolve);
+    if (!async) resolve('ignored');
+  });
+  assert.equal(await send({action: 'syncManaged'}, {id: 'other'}), 'ignored');
+  assert.equal(await send(null, {id: 'ext'}), 'ignored');
+  const site = {id: 'ext', tab: {id: 1}, url: 'https://evil.test/'};
+  const popup = {id: 'ext', url: 'chrome-extension://ext/html/popup.html'};
+  // Bug found in the e2e suite (25/11/2026): the popup opened in a tab was
+  // refused silently because the check was "no tab", not "extension page".
+  const popupInTab = {id: 'ext', tab: {id: 2}, url: 'chrome-extension://ext/html/popup.html'};
+  assert.equal(await send({action: 'syncManaged'}, site), 'ignored');
+  assert.equal(await send({action: 'disconnectExtension'}, site), 'ignored');
+  assert.equal(await send({action: 'syncManaged'}, {id: 'ext'}), 'ignored', 'no URL: not provably an extension page');
+  assert.equal(await send({action: 'unknown'}, popup), 'ignored');
+  assert.equal((await send({action: 'syncManaged'}, popup)).state.status, 'signed_out');
+  assert.equal((await send({action: 'disconnectExtension'}, popup)).state.status, 'signed_out');
+  assert.equal((await send({action: 'disconnectExtension'}, popupInTab)).state.status, 'signed_out');
+  const refused = await send({action: 'connectExtension', token: 'x'}, {id: 'ext', tab: {id: 1}, url: 'https://evil.test/'});
+  assert.equal(refused.ok, false);
+  dom.window.close();
+});
+
+test('worker: remote alert messages are fetched only when the build has a Firebase config', async () => {
+  const fake = fakeChrome();
+  const {dom} = worker(fake);
+  assert.equal(fake.calls.syncSet.length, 0, 'no config: Firebase stays off');
+  dom.window.close();
+
+  let initialized = null;
+  const firebase = {
+    initializeApp(config) { initialized = config; },
+    remoteConfig() {
+      return {fetchAndActivate: async () => true, getString: () => JSON.stringify({messages: [{type: 'info', content: 'New version'}]})};
+    },
+  };
+  const withConfig = worker(fake, {firebaseConfig: JSON.stringify({apiKey: 'test-key', projectId: 'p'}), firebase});
+  await flush();
+  assert.equal(initialized.projectId, 'p');
+  assert.equal(fake.sync.alert_messages[0].content, 'New version');
+  withConfig.dom.window.close();
+});
+
+// --- content script commands ----------------------------------------------------------
+
+test('content script: toggle without a marker, domain and local rule updates', () => {
+  const fake = fakeChrome({sync: {current_state: {env_settings: [{uuid: 'a', name: 'A', address: 'nomatch.test', color: 'ff0000', position: 1}], last_update: 1}}});
+  const dom = new JSDOM('<body></body>', {url: 'https://shop.example.com/x', runScripts: 'outside-only'});
+  const w = dom.window;
+  w.chrome = fake.chrome;
+  w.textFit = () => {};
+  ['scripts/defaults.js', 'scripts/matcher.js', 'scripts/managed.js', 'scripts/modal.js'].forEach((f) => w.eval(source(f)));
+  const ask = (action, parameter) => { let out; fake.listeners.message({action, parameter}, {}, (v) => { out = v; }); return out; };
+  assert.equal(ask('isDisabled').isDisabled, 'notSet');
+  assert.equal(ask('toggle'), false);
+  assert.equal(ask('getDomain').domain, 'shop.example.com');
+  // Legacy rule without uuid is matched by address and replaced.
+  assert.equal(ask('setConfig', {uuid: 'new', name: 'A2', address: 'nomatch.test', color: '00ff00', position: 1}).success, true);
+  assert.equal(fake.sync.current_state.env_settings.length, 1);
+  assert.equal(ask('setConfig', {uuid: 'b', name: 'SHOP', address: 'shop.example.com', color: '0000ff', position: 1}).success, true);
+  assert.equal(fake.sync.current_state.env_settings.length, 2);
+  assert.equal(w.document.querySelectorAll('#chrome-envmarker').length, 1);
+  assert.equal(ask('isDisabled').isDisabled, false);
+  assert.equal(ask('toggle'), true);
+  assert.equal(ask('isDisabled').isDisabled, true);
+  assert.equal(ask('setConfig', null).success, false);
+  dom.window.close();
+});
+
+test('popup: a page labeled by a team rule explains where it comes from and hides local editing', () => {
+  const fake = fakeChrome({messages: {__TeamManagedNote__: 'From $1.'},
+    tabReplies: {getConfig: {managed: {name: 'TEAM PROD', orgName: 'Acme', projectName: 'Web'}}}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_default_values();
+  assert.equal($('managed-note').hidden, false);
+  assert.equal($('managed-note').textContent, 'From TEAM PROD.');
+  assert.equal($('quick-configuration').hidden, true);
+  dom.window.close();
+});
+
+test('worker (Firefox): without importScripts, scripts load as tags and Firebase errors are contained', async () => {
+  const fake = fakeChrome();
+  const dom = new JSDOM('<head></head>', {url: 'moz-extension://ext/', runScripts: 'outside-only'});
+  const w = dom.window;
+  w.chrome = fake.chrome;
+  const errors = [];
+  w.console.error = (...a) => errors.push(a.map(String).join(' '));
+  // Simulate the background page loading each tag: shared scripts succeed,
+  // the vendored Firebase library is missing.
+  const append = w.document.head.appendChild.bind(w.document.head);
+  w.document.head.appendChild = (el) => {
+    append(el);
+    const file = el.src.replace('moz-extension://ext/', '');
+    setTimeout(() => {
+      if (file.includes('/libs/')) return el.onerror(new Error('missing ' + file));
+      w.eval(source(file));
+      el.onload();
+    }, 0);
+    return el;
+  };
+  w.eval(source('background.js').replaceAll('%%FIREBASE_CONFIG%%', 'null'));
+  await flush(12);
+  const loaded = [...w.document.head.querySelectorAll('script')].map((s) => s.src.replace('moz-extension://ext/', ''));
+  assert.equal(JSON.stringify(loaded.filter((f) => !f.includes('/libs/'))), JSON.stringify(['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js']));
+  assert.equal(typeof w.envmarkerDefaultState, 'function');
+  assert.ok(errors.some((e) => /Firebase/.test(e)));
+  dom.window.close();
+});
+
+test('util: a random rule color is always valid, even when the draw is tiny (v1.2.1 crash)', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/popup.html', ['scripts/util.js'], fake);
+  for (const draw of [0, 0.00001, 0.05, 0.999999]) {
+    w.Math.random = () => draw;
+    assert.match(w.randomRuleColor(), /^rgba\(\d{1,3}, \d{1,3}, \d{1,3}, 1\.00\)$/);
+  }
+  dom.window.close();
+});
+
+test('headings: each page has one h1 and never skips a level (same rule as the web app)', () => {
+  for (const file of ['html/popup.html', 'html/options.html']) {
+    const dom = new JSDOM(fs.readFileSync(path.join(APP, file), 'utf8'));
+    const levels = [...dom.window.document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((h) => Number(h.tagName[1]));
+    assert.equal(levels.filter((l) => l === 1).length, 1, file + ': exactly one h1');
+    assert.equal(levels[0], 1, file + ': h1 comes first');
+    levels.forEach((level, i) => { if (i) assert.ok(level <= levels[i - 1] + 1, file + ': no skipped level'); });
+    assert.equal(dom.window.document.querySelector('amr, [style*="font-family"]'), null, file + ': no ad-hoc markup or inline fonts');
+    assert.equal(dom.window.document.querySelector('link[href*="fonts.googleapis"]'), null, file + ': fonts are bundled');
+    assert.ok(dom.window.document.querySelector('link[href="/styles/design.css"]'), file + ': uses the shared design tokens');
+    dom.window.close();
+  }
+});
+
+// Found 25/11/2026: "Disconnect" failed with "The extension did not
+// respond" when the service worker did not answer. Unlinking must never
+// depend on it: the page disconnects by itself.
+test('popup: when the service worker does not answer, disconnect still works from the popup', async () => {
+  const connected = {status: 'ok', uid: 'u1', config: null, syncedAt: Date.now()};
+  const fake = fakeChrome({runtimeReply: () => undefined, local: {managed_state: connected, connection: {uid: 'u1', token: 'emx_tok'}}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  const revoked = [];
+  w.fetch = async (url, init) => { revoked.push([url, init.headers.Authorization]); return {ok: true}; };
+  w.load_team_status();
+  w.sync_now();
+  assert.match($('team-status').textContent, /did not respond/, 'sync has nothing to fall back to: say so');
+  w.disconnect_team();
+  await flush();
+  assert.equal(fake.local.connection, null);
+  assert.equal(fake.local.managed_state.status, 'signed_out');
+  assert.equal(revoked.length, 1);
+  assert.match(revoked[0][0], /\/extensionApi\/disconnect$/);
+  assert.equal(revoked[0][1], 'Bearer emx_tok');
+  assert.equal($('disconnect').disabled, false);
+  dom.window.close();
+});

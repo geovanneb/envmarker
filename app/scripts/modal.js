@@ -1,165 +1,212 @@
+// Content script: decides which label this page gets and draws it.
+// Depends on scripts/matcher.js and scripts/managed.js (loaded first).
+
+// First run: the published example rule (scripts/defaults.js).
+var DEFAULT_STATE = envmarkerDefaultState();
+var MARKER_ID = 'chrome-envmarker';
+
+var CURRENT_CONFIG = undefined;
+var CURRENT_DOMAIN = window.location.hostname;
+var ENV_SETTINGS = [];
+var HOSTED_FILE = '';
+var AUTO_IMPORT = 0;
+// Hiding from the popup lasts for this tab, across SPA navigations.
+var MARKER_HIDDEN = false;
+var RENDERED_KEY = null;
+
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+	var marker = document.getElementById(MARKER_ID);
 	switch(request.action) {
 		case 'isDisabled':
-			if(!document.getElementById('chrome-envmarker')) {
-				sendResponse({isDisabled: 'notSet'});
-			} else {
-				if(document.getElementById('chrome-envmarker')) {
-					sendResponse({isDisabled: document.getElementById('chrome-envmarker').style.display == 'none'});
-				} else {
-					sendResponse({isDisabled: 'notSet'});		   
-				}
-			}
+			sendResponse({isDisabled: marker ? marker.style.display === 'none' : 'notSet'});
 			break;
 		case 'toggle':
-			var marker = document.getElementById('chrome-envmarker');
-			if(marker.style.display == 'none') {
-				marker.style.display = 'block';
-			} else {
-				marker.style.display = 'none';
-			}
+			if (!marker) { sendResponse(false); break; }
+			MARKER_HIDDEN = marker.style.display !== 'none';
+			marker.style.display = MARKER_HIDDEN ? 'none' : 'block';
 			sendResponse(true);
 			break;
 		case 'getConfig':
-			sendResponse({currentConfig: CURRENT_CONFIG});
+			// Team rules are read-only here: the popup gets who manages them
+			// instead of an editable copy (EXT-01).
+			if (CURRENT_CONFIG && CURRENT_CONFIG.managed) {
+				sendResponse({currentConfig: undefined, managed: {
+					name: CURRENT_CONFIG.name,
+					orgName: CURRENT_CONFIG.managed.orgName,
+					projectName: CURRENT_CONFIG.managed.projectName,
+				}});
+			} else {
+				sendResponse({currentConfig: CURRENT_CONFIG});
+			}
 			break;
 		case 'getDomain':
 			sendResponse({domain: CURRENT_DOMAIN});
 			break;
 		case 'setConfig':
-			_setConfig(request.parameter);
-			sendResponse({success: true});
+			sendResponse({success: _setConfig(request.parameter)});
 			break;
-		return true;
 	}
 });
 
-var PLUGIN_STATE = {};
-PLUGIN_STATE.regexList = [];
-PLUGIN_STATE.strictList = [];
-PLUGIN_STATE.lastUpdate = null;
+function _readState(callback) {
+	chrome.storage.sync.get({current_state: DEFAULT_STATE}, function(data) {
+		var syncState = (data && data.current_state) || DEFAULT_STATE;
+		if (!chrome.storage.local) { callback(syncState, null); return; }
+		chrome.storage.local.get(EnvManaged.MANAGED_KEY, function(local) {
+			callback(syncState, local ? local[EnvManaged.MANAGED_KEY] : null);
+		});
+	});
+}
 
-var CURRENT_CONFIG = undefined;
-var CURRENT_LOCATION = window.location.href;
-var CURRENT_DOMAIN = window.location.hostname;
-var ENV_SETTINGS = [];
-var HOSTED_FILE = "";
-var AUTO_IMPORT = 0;
-
-// verify settings and add label if necessary
+// Verify settings and add the label if this page matches.
 function _addEnvironmentLabel() {
-	chrome.storage.sync.get({current_state: {
-		last_update: new Date().getTime(),
-		env_settings: [{uuid: '0ac126c8-9aff-452b-b76c-941104854128', name: 'EXAMPLE', address: 'geovanneborges.com.br', color: '0000ff', position: 1}],
-		hosted_file: "",
-		auto_import: 0
-	}}, function(data) {
-		ENV_SETTINGS = data.current_state.env_settings;
-		HOSTED_FILE = data.current_state.hosted_file;
-		AUTO_IMPORT = data.current_state.auto_import;
-		if (!PLUGIN_STATE.lastUpdate || data.current_state.last_update > PLUGIN_STATE.lastUpdate) {
-			_updateMatchers(data.current_state.env_settings, data.current_state.last_update);
-		}
-
-		for(var i = 0; i<PLUGIN_STATE.strictList.length; i++) {
-			if(CURRENT_LOCATION.indexOf(PLUGIN_STATE.strictList[i].address) > -1) {
-				CURRENT_CONFIG = PLUGIN_STATE.strictList[i];
-				_addMarker(CURRENT_CONFIG);
-			}
-		}
-		for(var i = 0; i<PLUGIN_STATE.regexList.length; i++) {
-			if(PLUGIN_STATE.regexList[i].regex.test(CURRENT_DOMAIN)) {
-				CURRENT_CONFIG = PLUGIN_STATE.regexList[i];
-				_addMarker(CURRENT_CONFIG);
-			}
-		}
+	_readState(function(syncState, managedState) {
+		ENV_SETTINGS = Array.isArray(syncState.env_settings) ? syncState.env_settings : [];
+		HOSTED_FILE = syncState.hosted_file || '';
+		AUTO_IMPORT = syncState.auto_import || 0;
+		CURRENT_DOMAIN = window.location.hostname;
+		var managed = EnvMatcher.compile(EnvManaged.rulesFrom(managedState, Date.now()), 'managed');
+		var local = EnvMatcher.compile(ENV_SETTINGS, 'local');
+		var match = EnvMatcher.findMatch(managed, local, window.location.href, window.location.hostname);
+		CURRENT_CONFIG = match || undefined;
+		_render(match);
 	});
 }
 
-function _addMarker(item) {
-	var envmarker = document.getElementById('chrome-envmarker');
-	if(envmarker && envmarker.length != 0) {
-		envmarker.parentNode.removeChild(envmarker);
-	} 
-	var positionStyle = 'right: -72px; top: 45px; transform: rotate(45deg);';
-	var position = item.position || '1';
-	switch (position) {
-		case '1': 
-		positionStyle = 'right: -72px; top: 45px; transform: rotate(45deg);';
-		break;
-		case '2':
-		positionStyle = 'left: -72px; top: 45px; transform: rotate(-45deg);';
-		break;
-		case '3':
-		positionStyle = 'right: -72px; bottom: 45px; transform: rotate(-45deg);';
-		break;
-		case '4':
-		positionStyle = 'left: -72px; bottom: 45px; transform: rotate(45deg);';
-		break;
-		default:
-		positionStyle = 'right: -72px; top: 45px; transform: rotate(45deg);';
+var CORNERS = {
+	'1': {right: '-72px', top: '45px', transform: 'rotate(45deg)'},
+	'2': {left: '-72px', top: '45px', transform: 'rotate(-45deg)'},
+	'3': {right: '-72px', bottom: '45px', transform: 'rotate(-45deg)'},
+	'4': {left: '-72px', bottom: '45px', transform: 'rotate(45deg)'}
+};
+// Position 5 draws a frame around the whole page instead of a ribbon (v1.2).
+var FRAME_POSITION = '5';
+
+var RIBBON_CSS =
+	':host{all:initial}' +
+	'.ribbon{box-sizing:border-box;width:100%;height:100%;color:#fff;' +
+	'box-shadow:7px 0 9px #000;overflow:hidden;font:16px/55px Arial,sans-serif;' +
+	'text-align:center;text-shadow:-1px -1px 0 #555,1px -1px 0 #555,-1px 1px 0 #555,1px 1px 0 #555}' +
+	'.text{margin:0 45px;height:100%;width:calc(100% - 90px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}' +
+	'.frame{box-sizing:border-box;width:100%;height:100%;border:8px solid transparent}';
+
+var HEX_COLOR = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+var RGBA_COLOR = /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)$/i;
+var FONT_SIZE = /^\d{1,3}px$/;
+
+// Rules come from local settings, a hosted file or the team: only a plain
+// color reaches the page (hex as before, or rgba() for transparency).
+function _safeColor(value) {
+	var color = String(value || '').trim();
+	if (HEX_COLOR.test(color)) return '#' + color.replace('#', '');
+	if (RGBA_COLOR.test(color)) return color;
+	return '#000000';
+}
+
+function _render(match) {
+	var key = match ? [match.uuid, match.name, match.color, match.position, match.fontSize].join('|') : null;
+	var existing = document.getElementById(MARKER_ID);
+	if (key && key === RENDERED_KEY && existing && existing.isConnected) return;
+	if (existing) existing.remove();
+	RENDERED_KEY = key;
+	if (!match) return;
+
+	var color = _safeColor(match.color);
+	var position = String(match.position || 1);
+	var isFrame = position === FRAME_POSITION;
+	var corner = CORNERS[position] || CORNERS['1'];
+
+	// The host is the only node the page can see. Its layout is pinned with
+	// inline !important so page CSS cannot move it, and the label lives in
+	// a closed shadow root the page cannot restyle or read (S11).
+	var host = document.createElement('div');
+	host.id = MARKER_ID;
+	var hostStyle = {
+		position: 'fixed', margin: '0', padding: '0',
+		'z-index': '2147483647', 'pointer-events': 'none', 'user-select': 'none',
+		top: 'auto', right: 'auto', bottom: 'auto', left: 'auto'
+	};
+	if (isFrame) {
+		hostStyle.top = hostStyle.right = hostStyle.bottom = hostStyle.left = '0';
+	} else {
+		hostStyle.width = '290px';
+		hostStyle.height = '55px';
+		Object.keys(corner).forEach(function(k) { hostStyle[k] = corner[k]; });
 	}
-	wrapperDiv = document.createElement('div');
-	wrapperDiv.id = 'chrome-envmarker';
-	wrapperDiv.setAttribute('style','text-shadow: -1px -1px 0 #555, 1px -1px 0 #555, -1px 1px 0 #555, 1px 1px 0 #555; position: fixed; '+positionStyle+' background-color: #'+item.color.replace('#','')+'; opacity: 0.9; z-index: 2147483647; height: 55px; width: 290px; overflow-x: hidden; box-shadow: 7px 0px 9px #000; color: #fff; pointer-events: none; user-select: none;');
+	Object.keys(hostStyle).forEach(function(k) { host.style.setProperty(k, hostStyle[k], 'important'); });
+	host.style.display = MARKER_HIDDEN ? 'none' : 'block';
 
-	textDiv = document.createElement('div');
-	textDiv.id = 'chrome-envmarker-text';
+	var root = host.attachShadow({mode: 'closed'});
+	var style = document.createElement('style');
+	style.textContent = RIBBON_CSS;
+	root.appendChild(style);
 
-	textDiv.setAttribute('style','margin: 0 45px; line-height: 55px; height: 100%; width: calc(100% - 90px); overflow: hidden;');
-	textDiv.innerText = item.name;
+	var text = null;
+	if (isFrame) {
+		var frame = document.createElement('div');
+		frame.className = 'frame';
+		frame.style.borderColor = color;
+		root.appendChild(frame);
+	} else {
+		var ribbon = document.createElement('div');
+		ribbon.className = 'ribbon';
+		ribbon.style.backgroundColor = color;
+		text = document.createElement('div');
+		text.className = 'text';
+		text.textContent = String(match.name || '');
+		var fixedSize = FONT_SIZE.test(String(match.fontSize || '')) ? match.fontSize : null;
+		if (fixedSize) text.style.fontSize = fixedSize;
+		ribbon.appendChild(text);
+		root.appendChild(ribbon);
+	}
 
-	wrapperDiv.appendChild(textDiv);
-	// try not duplicating elements
-	document.body.appendChild(wrapperDiv);
-	// Adjust font size
-	textFit(document.getElementById("chrome-envmarker-text"), {minFontSize:14, detectMultiLine: true, alignVertalignVert: true, alignHoriz: true});
-}
-
-function _updateMatchers(env_settings, last_update) {
-	PLUGIN_STATE.regexList = [];
-	PLUGIN_STATE.strictList = [];
-	env_settings.forEach(function (item) {
-		if (!!item && !!item.address && item.address.startsWith('regex:')) {
-			item.regex = new RegExp(item.address.substring('regex:'.length, item.address.length));
-			PLUGIN_STATE.regexList.push(item);
-		} else {
-			PLUGIN_STATE.strictList.push(item);
-		}
-	});
-	PLUGIN_STATE.lastUpdate = last_update;
+	(document.body || document.documentElement).appendChild(host);
+	if (text && !text.style.fontSize && typeof textFit === 'function') {
+		try {
+			textFit(text, {minFontSize: 15, maxFontSize: 45, detectMultiLine: true, alignVert: true,
+				alignHoriz: true, multiLine: false, reProcess: true});
+		} catch (e) { /* keep default size */ }
+	}
 }
 
 function _setConfig(config) {
+	if (!config || (typeof config.uuid === 'string' && config.uuid.indexOf('managed:') === 0)) return false;
 	// Find the index of the object based on uuid
-	obj_index = ENV_SETTINGS.findIndex(function(obj){ return obj.uuid == config.uuid });
-	if(obj_index === -1) {
-    	// Last try, might be a legacy config file.
-    	obj_index = ENV_SETTINGS.findIndex(function(obj){ return obj.address === config.address });
-    }
-
-    if(obj_index !== -1) {
-    	// Update item
-    	ENV_SETTINGS[obj_index] = config;
-    } else {
-		// Might be a legacy configuration file
+	var obj_index = ENV_SETTINGS.findIndex(function(obj){ return obj.uuid == config.uuid; });
+	if (obj_index === -1) {
+		// Last try, might be a legacy config file.
+		obj_index = ENV_SETTINGS.findIndex(function(obj){ return obj.address === config.address; });
+	}
+	if (obj_index !== -1) {
+		ENV_SETTINGS[obj_index] = config;
+	} else {
 		ENV_SETTINGS.push(config);
 	}
-    // Persist data
-    chrome.storage.sync.set({current_state: {
-    	last_update: new Date().getTime(),
-    	env_settings: ENV_SETTINGS,
-    	hosted_file: HOSTED_FILE,
-    	auto_import: AUTO_IMPORT
-    }}, function() {
-		//Refresh marker
+	chrome.storage.sync.set({current_state: {
+		last_update: new Date().getTime(),
+		env_settings: ENV_SETTINGS,
+		hosted_file: HOSTED_FILE,
+		auto_import: AUTO_IMPORT
+	}}, function() {
 		_addEnvironmentLabel();
 	});
+	return true;
 }
 
 _addEnvironmentLabel();
 
-// detect dinamic URL update
-window.onhashchange = function() { 
-	_addEnvironmentLabel();
+// SPA navigation: hash changes, back/forward, and pushState/replaceState
+// (reported by scripts/history-hook.js, which runs in the page's world).
+window.addEventListener('hashchange', _addEnvironmentLabel);
+window.addEventListener('popstate', _addEnvironmentLabel);
+window.addEventListener('envmarker:locationchange', _addEnvironmentLabel);
+
+// Rules edited in the options page or refreshed by a team sync.
+if (chrome.storage.onChanged) {
+	chrome.storage.onChanged.addListener(function(changes, area) {
+		if ((area === 'sync' && changes.current_state) ||
+				(area === 'local' && changes[EnvManaged.MANAGED_KEY])) {
+			_addEnvironmentLabel();
+		}
+	});
 }

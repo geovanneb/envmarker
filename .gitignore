@@ -5,5 +5,17 @@ dist
 .sass-cache
 package
 .DS_Store
+app/config/firebase-config.json
+Environment Marker
 
+# Test and tool artifacts
+coverage/
+*.log
 
+# Packaging secrets: the extension's private signing key and packed builds
+*.pem
+*.crx
+
+# Local environment files
+.env
+.env.*

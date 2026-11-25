@@ -1,0 +1,360 @@
+{
+  "appName": {
+    "message": "Environment Marker",
+    "description": "Environment Marker Chrome Extension"
+  },
+  "appDescription": {
+    "message": "Utilisez l'extension Environment Marker et évitez les erreurs avec les environnements (de programmation).",
+    "description": "Environment Marker Chrome Extension description"
+  },
+  "__Options__": {
+    "message": "Options",
+    "description": "Options h1 title."
+  },
+  "__MarkerSettings__": {
+    "message": "Paramètres du marqueur",
+    "description": "Marker settings h2."
+  },
+  "__Name__": {
+    "message": "Nom",
+    "description": "Name column name."
+  },
+  "__URL__": {
+    "message": "URL (utilisez le préfixe 'regex:' pour faire correspondre un hôte par RegEx)",
+    "description": "URL column name."
+  },
+  "__Color__": {
+    "message": "Couleur",
+    "description": "Color column name."
+  },
+  "__FontSize__": {
+    "message": "Police",
+    "description": "Font Size column name."
+  },
+  "__Position__": {
+    "message": "Position",
+    "description": "Position column name."
+  },
+  "__Preview__": {
+    "message": "Aperçu",
+    "description": "Preview column name."
+  },
+  "__SuccessfullyUpdated__": {
+    "message": "Mise à jour réussie !",
+    "description": "Successfully updated message."
+  },
+  "__ErrorUpdating__": {
+    "message": "Erreur lors de la mise à jour !",
+    "description": "Error updating message."
+  },
+  "__Save__": {
+    "message": "Enregistrer",
+    "description": "Save button label."
+  },
+  "__ImportExportSettings__": {
+    "message": "Paramètres d'import/export",
+    "description": "Import/Export settings h2 title."
+  },
+  "__ImportExportInstructions__": {
+    "message": "Vous pouvez importer ou exporter vos configurations pour les partager avec votre équipe.",
+    "description": "Import/Export section instructions text."
+  },
+  "__Import__": {
+    "message": "Importer",
+    "description": "Import h3 title."
+  },
+  "__ImportInstructions__": {
+    "message": "Vous pouvez importer à l'aide d'un fichier local ou d'un fichier hébergé.",
+    "description": "Import section instructions text."
+  },
+  "__ImportUsingLocalFile__": {
+    "message": "Importer à l'aide d'un fichier local : ",
+    "description": "Import using a local file instructions text."
+  },
+  "__ImportSuccessMessage__": {
+    "message": "Importation réussie ! Actualisation en cours...",
+    "description": "Import success message."
+  },
+  "__ImportErrorMessage__": {
+    "message": "Une erreur inattendue s'est produite lors de l'importation du fichier.",
+    "description": "Import error message."
+  },
+  "__ImportInvalidJsonMessage__": {
+    "message": "Le fichier de configuration n'est pas valide.",
+    "description": "Import error Json message."
+  },
+  "__ImportHostedFile__": {
+    "message": "Importer un fichier hébergé (http://example.com/my-file.json) : ",
+    "description": "Import a hosted file label message."
+  },
+  "__Loading__": {
+    "message": "Chargement...",
+    "description": "Loading message."
+  },
+  "__URLNotValid__": {
+    "message": "L'URL n'est pas valide.",
+    "description": "The URL is not valid message."
+  },
+  "__AutomaticallyImport__": {
+    "message": "Importer automatiquement en cas de modification du fichier hébergé.",
+    "description": "Automatically import checkbox label message."
+  },
+  "__Export__": {
+    "message": "Exporter",
+    "description": "Export h3 title."
+  },
+  "__ExportInstructions__": {
+    "message": "Cliquez sur le bouton ci-dessous pour exporter vos paramètres actuels.",
+    "description": "Export instructions text."
+  },
+  "__ToggleVisibility__": {
+    "message": "Basculer la visibilité",
+    "description": "Toggle visibility message."
+  },
+  "__ToggleInstructions__": {
+    "message": "Cliquez sur le bouton suivant pour masquer/afficher temporairement l'étiquette :",
+    "description": "Toggle visibility instructions text."
+  },
+  "__ShowLabel__": {
+    "message": "Afficher l'étiquette",
+    "description": "Show Label button text."
+  },
+  "__HideLabel__": {
+    "message": "Masquer l'étiquette",
+    "description": "Hide Label button text."
+  },
+  "__QuickConfiguration__": {
+    "message": "Configuration rapide",
+    "description": "Quick configuration h3 text."
+  },
+  "__Add__": {
+    "message": "Ajouter",
+    "description": "Add button label."
+  },
+  "__GoToConfiguration__": {
+    "message": "ou <a id=\"go-to-options\" href=\"#\">aller à la page de configuration.</a>",
+    "description": "Go to the configuration page text."
+  },
+  "__ToggleNotPossible__": {
+    "message": "Il n'est pas possible de basculer la visibilité pour cette URL car vous ne l'avez pas encore configurée.",
+    "description": "Toggle not possible message."
+  },
+  "__TemporarilyToggle__": {
+    "message": "Cliquez sur le bouton suivant pour masquer/afficher temporairement l'étiquette :",
+    "description": "Temporarily toggle instructions message."
+  },
+  "__EnvMarkerNotAvailableError__": {
+    "message": "Environment Marker n'est pas disponible sur cette page. L'extension ne fonctionne que sur les pages web. Actualisez la page.",
+    "description": "Environment Marker is not available error message."
+  },
+  "__TopRight__": {
+    "message": "Haut-Droite",
+    "description": "Top-Right select option text."
+  },
+  "__TopLeft__": {
+    "message": "Haut-Gauche",
+    "description": "Top-Left select option text."
+  },
+  "__BottomRight__": {
+    "message": "Bas-Droite",
+    "description": "Bottom-Right select option text."
+  },
+  "__BottomLeft__": {
+    "message": "Bas-Gauche",
+    "description": "Bottom-Left select option text."
+  },
+  "__Moldure__": {
+    "message": "Cadre",
+    "description": "Moldure select option text."
+  },
+  "__TeamTitle__": {
+    "message": "Environment Marker pour les équipes"
+  },
+  "__TeamPitch__": {
+    "message": "Gérez les règles d'étiquettes de toute votre équipe au même endroit. Tout le monde voit les mêmes étiquettes, et l'accès prend fin quand quelqu'un part."
+  },
+  "__TeamOptional__": {
+    "message": "Facultatif : sans compte, l'extension continue de fonctionner exactement comme aujourd'hui."
+  },
+  "__TeamLearnMore__": {
+    "message": "Découvrir Environment Marker for Enterprise"
+  },
+  "__TeamConnect__": {
+    "message": "Connecter un compte"
+  },
+  "__TeamNotNow__": {
+    "message": "Pas maintenant"
+  },
+  "__TeamRules__": {
+    "message": "Règles de l'équipe"
+  },
+  "__TeamSyncNow__": {
+    "message": "Synchroniser"
+  },
+  "__TeamSyncing__": {
+    "message": "Synchronisation…"
+  },
+  "__TeamDisconnect__": {
+    "message": "Déconnecter ce navigateur"
+  },
+  "__TeamReconnect__": {
+    "message": "Se reconnecter"
+  },
+  "__TeamOpenWebApp__": {
+    "message": "Ouvrir l'application web"
+  },
+  "__TeamStatusNotConnected__": {
+    "message": "Non connecté à une équipe."
+  },
+  "__TeamStatusActiveOne__": {
+    "message": "1 règle d'équipe active."
+  },
+  "__TeamStatusActiveMany__": {
+    "message": "$COUNT$ règles d'équipe actives.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusExpired__": {
+    "message": "Les règles d'équipe ont expiré. En attente de la prochaine synchronisation."
+  },
+  "__TeamStatusUnavailable__": {
+    "message": "Les règles d'équipe sont indisponibles : $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusLastSyncFailed__": {
+    "message": "La dernière synchronisation a échoué : $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamManagedNote__": {
+    "message": "L'étiquette « $NAME$ » de cette page provient de $ORG$ / $PROJECT$. Les règles d'équipe ne se modifient que dans l'application web.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "org": {
+        "content": "$2"
+      },
+      "project": {
+        "content": "$3"
+      }
+    }
+  },
+  "__AddRule__": {
+    "message": "Ajouter une règle"
+  },
+  "__RemoveRule__": {
+    "message": "Supprimer la règle"
+  },
+  "__OpensInNewTab__": {
+    "message": "(s'ouvre dans un nouvel onglet)"
+  },
+  "__ToggleHint__": {
+    "message": "Affichez ou masquez l'étiquette sur cette page pour le moment."
+  },
+  "__TeamActionFailed__": {
+    "message": "L'extension n'a pas répondu. Réessayez."
+  },
+  "__AccountTitle__": {
+    "message": "Votre compte d'équipe"
+  },
+  "__AccountConnectedAs__": {
+    "message": "Connecté en tant que $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      }
+    }
+  },
+  "__AccountConnectedNoEmail__": {
+    "message": "Connecté à votre compte d'équipe"
+  },
+  "__TabThisBrowser__": {
+    "message": "Ce navigateur"
+  },
+  "__TabTeam__": {
+    "message": "De l'équipe"
+  },
+  "__LocalRulesHint__": {
+    "message": "Uniquement dans ce navigateur. Votre équipe ne les voit pas."
+  },
+  "__TeamRulesTitle__": {
+    "message": "Règles de l'équipe"
+  },
+  "__TeamRulesHint__": {
+    "message": "Configurées par votre équipe dans l'application web. En lecture seule ici."
+  },
+  "__TeamRulesPrecedence__": {
+    "message": "Si une règle d'équipe et une des vôtres correspondent à la même page, celle de l'équipe s'affiche."
+  },
+  "__TeamRulesEmpty__": {
+    "message": "Votre équipe n'a pas encore de règles pour vos projets."
+  },
+  "__TeamEditInApp__": {
+    "message": "Modifier les règles de l'équipe dans l'application web"
+  },
+  "__DisconnectConfirm__": {
+    "message": "Déconnecter ce navigateur ? Les règles de l'équipe ne s'afficheront plus ici. Les vôtres restent."
+  },
+  "__Cancel__": {
+    "message": "Annuler"
+  },
+  "__LastSynced__": {
+    "message": "Dernière synchronisation : $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchUrlContains__": {
+    "message": "L'URL contient $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchHostRegex__": {
+    "message": "L'hôte correspond à $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ColumnLabel__": {
+    "message": "Étiquette"
+  },
+  "__ColumnMatches__": {
+    "message": "Correspond à"
+  },
+  "__SeeTeamRules__": {
+    "message": "Voir toutes les règles de l'équipe"
+  },
+  "__ReadOnly__": {
+    "message": "Lecture seule"
+  },
+  "__ReadOnlyHidden__": {
+    "message": "(lecture seule)"
+  },
+  "__TeamManagedTitle__": {
+    "message": "Gérées par votre équipe dans l'application web"
+  },
+  "__TeamManagedBody__": {
+    "message": "Vous ne pouvez pas modifier ces règles ici. Pour en modifier une, ouvrez son projet dans l'application web."
+  },
+  "__EditProjectInApp__": {
+    "message": "Modifier dans l'application web"
+  }
+}

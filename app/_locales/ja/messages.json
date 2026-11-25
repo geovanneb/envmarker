@@ -1,0 +1,360 @@
+{
+  "appName": {
+    "message": "Environment Marker",
+    "description": "Environment Marker Chrome Extension"
+  },
+  "appDescription": {
+    "message": "Environment Marker 拡張機能を使用して、（プログラミング）環境でのミスを防ぎます。",
+    "description": "Environment Marker Chrome Extension description"
+  },
+  "__Options__": {
+    "message": "オプション",
+    "description": "Options h1 title."
+  },
+  "__MarkerSettings__": {
+    "message": "マーカー設定",
+    "description": "Marker settings h2."
+  },
+  "__Name__": {
+    "message": "名前",
+    "description": "Name column name."
+  },
+  "__URL__": {
+    "message": "URL（ホストを正規表現で一致させるには 'regex:' プレフィックスを使用）",
+    "description": "URL column name."
+  },
+  "__Color__": {
+    "message": "色",
+    "description": "Color column name."
+  },
+  "__FontSize__": {
+    "message": "フォント",
+    "description": "Font Size column name."
+  },
+  "__Position__": {
+    "message": "位置",
+    "description": "Position column name."
+  },
+  "__Preview__": {
+    "message": "プレビュー",
+    "description": "Preview column name."
+  },
+  "__SuccessfullyUpdated__": {
+    "message": "正常に更新されました！",
+    "description": "Successfully updated message."
+  },
+  "__ErrorUpdating__": {
+    "message": "更新に失敗しました！",
+    "description": "Error updating message."
+  },
+  "__Save__": {
+    "message": "保存",
+    "description": "Save button label."
+  },
+  "__ImportExportSettings__": {
+    "message": "インポート/エクスポート設定",
+    "description": "Import/Export settings h2 title."
+  },
+  "__ImportExportInstructions__": {
+    "message": "設定をインポートまたはエクスポートして、チームと共有できます。",
+    "description": "Import/Export section instructions text."
+  },
+  "__Import__": {
+    "message": "インポート",
+    "description": "Import h3 title."
+  },
+  "__ImportInstructions__": {
+    "message": "ローカルファイルまたはホストされたファイルを使用してインポートできます。",
+    "description": "Import section instructions text."
+  },
+  "__ImportUsingLocalFile__": {
+    "message": "ローカルファイルを使用してインポート: ",
+    "description": "Import using a local file instructions text."
+  },
+  "__ImportSuccessMessage__": {
+    "message": "インポートに成功しました！更新中…",
+    "description": "Import success message."
+  },
+  "__ImportErrorMessage__": {
+    "message": "ファイルのインポート中に予期しないエラーが発生しました。",
+    "description": "Import error message."
+  },
+  "__ImportInvalidJsonMessage__": {
+    "message": "設定ファイルが無効です。",
+    "description": "Import error Json message."
+  },
+  "__ImportHostedFile__": {
+    "message": "ホストされたファイルをインポート (http://example.com/my-file.json): ",
+    "description": "Import a hosted file label message."
+  },
+  "__Loading__": {
+    "message": "読み込み中…",
+    "description": "Loading message."
+  },
+  "__URLNotValid__": {
+    "message": "URLが無効です。",
+    "description": "The URL is not valid message."
+  },
+  "__AutomaticallyImport__": {
+    "message": "ホストされたファイルに変更があった場合、自動でインポートします。",
+    "description": "Automatically import checkbox label message."
+  },
+  "__Export__": {
+    "message": "エクスポート",
+    "description": "Export h3 title."
+  },
+  "__ExportInstructions__": {
+    "message": "下のボタンをクリックして、現在の設定をエクスポートします。",
+    "description": "Export instructions text."
+  },
+  "__ToggleVisibility__": {
+    "message": "表示切替",
+    "description": "Toggle visibility message."
+  },
+  "__ToggleInstructions__": {
+    "message": "以下のボタンをクリックして、一時的にラベルの表示/非表示を切り替えます:",
+    "description": "Toggle visibility instructions text."
+  },
+  "__ShowLabel__": {
+    "message": "ラベルを表示",
+    "description": "Show Label button text."
+  },
+  "__HideLabel__": {
+    "message": "ラベルを非表示",
+    "description": "Hide Label button text."
+  },
+  "__QuickConfiguration__": {
+    "message": "クイック設定",
+    "description": "Quick configuration h3 text."
+  },
+  "__Add__": {
+    "message": "追加",
+    "description": "Add button label."
+  },
+  "__GoToConfiguration__": {
+    "message": "または <a id=\"go-to-options\" href=\"#\">設定ページへ移動</a>",
+    "description": "Go to the configuration page text."
+  },
+  "__ToggleNotPossible__": {
+    "message": "このURLはまだ設定されていないため、表示の切り替えはできません。",
+    "description": "Toggle not possible message."
+  },
+  "__TemporarilyToggle__": {
+    "message": "以下のボタンをクリックして、一時的にラベルの表示/非表示を切り替えます:",
+    "description": "Temporarily toggle instructions message."
+  },
+  "__EnvMarkerNotAvailableError__": {
+    "message": "このページでは Environment Marker は利用できません。この拡張機能はウェブページでのみ動作します。ページを更新してください。",
+    "description": "Environment Marker is not available error message."
+  },
+  "__TopRight__": {
+    "message": "右上",
+    "description": "Top-Right select option text."
+  },
+  "__TopLeft__": {
+    "message": "左上",
+    "description": "Top-Left select option text."
+  },
+  "__BottomRight__": {
+    "message": "右下",
+    "description": "Bottom-Right select option text."
+  },
+  "__BottomLeft__": {
+    "message": "左下",
+    "description": "Bottom-Left select option text."
+  },
+  "__Moldure__": {
+    "message": "枠",
+    "description": "Moldure select option text."
+  },
+  "__TeamTitle__": {
+    "message": "チーム向け Environment Marker"
+  },
+  "__TeamPitch__": {
+    "message": "チーム全体のラベルルールを一か所で管理できます。全員が同じラベルを表示し、メンバーが抜けるとアクセスも終了します。"
+  },
+  "__TeamOptional__": {
+    "message": "任意です。アカウントがなくても、拡張機能はこれまでどおり動作します。"
+  },
+  "__TeamLearnMore__": {
+    "message": "Environment Marker for Enterprise について"
+  },
+  "__TeamConnect__": {
+    "message": "アカウントを接続"
+  },
+  "__TeamNotNow__": {
+    "message": "今はしない"
+  },
+  "__TeamRules__": {
+    "message": "チームのルール"
+  },
+  "__TeamSyncNow__": {
+    "message": "今すぐ同期"
+  },
+  "__TeamSyncing__": {
+    "message": "同期中…"
+  },
+  "__TeamDisconnect__": {
+    "message": "このブラウザーの接続を解除"
+  },
+  "__TeamReconnect__": {
+    "message": "再接続"
+  },
+  "__TeamOpenWebApp__": {
+    "message": "Web アプリを開く"
+  },
+  "__TeamStatusNotConnected__": {
+    "message": "チームに接続されていません。"
+  },
+  "__TeamStatusActiveOne__": {
+    "message": "有効なチームのルール：1件"
+  },
+  "__TeamStatusActiveMany__": {
+    "message": "有効なチームのルール：$COUNT$件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusExpired__": {
+    "message": "チームのルールの有効期限が切れました。次の同期を待っています。"
+  },
+  "__TeamStatusUnavailable__": {
+    "message": "チームのルールを利用できません：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusLastSyncFailed__": {
+    "message": "前回の同期に失敗しました：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamManagedNote__": {
+    "message": "このページの「$NAME$」ラベルは $ORG$ / $PROJECT$ のものです。チームのルールは Web アプリでのみ変更できます。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "org": {
+        "content": "$2"
+      },
+      "project": {
+        "content": "$3"
+      }
+    }
+  },
+  "__AddRule__": {
+    "message": "ルールを追加"
+  },
+  "__RemoveRule__": {
+    "message": "ルールを削除"
+  },
+  "__OpensInNewTab__": {
+    "message": "（新しいタブで開きます）"
+  },
+  "__ToggleHint__": {
+    "message": "このページのラベルを一時的に表示・非表示にします。"
+  },
+  "__TeamActionFailed__": {
+    "message": "拡張機能が応答しませんでした。もう一度お試しください。"
+  },
+  "__AccountTitle__": {
+    "message": "チームアカウント"
+  },
+  "__AccountConnectedAs__": {
+    "message": "$EMAIL$ として接続中",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      }
+    }
+  },
+  "__AccountConnectedNoEmail__": {
+    "message": "チームアカウントに接続中"
+  },
+  "__TabThisBrowser__": {
+    "message": "このブラウザー"
+  },
+  "__TabTeam__": {
+    "message": "チーム"
+  },
+  "__LocalRulesHint__": {
+    "message": "このブラウザーだけのルールです。チームには表示されません。"
+  },
+  "__TeamRulesTitle__": {
+    "message": "チームのルール"
+  },
+  "__TeamRulesHint__": {
+    "message": "チームが Web アプリで設定したルールです。ここでは閲覧のみです。"
+  },
+  "__TeamRulesPrecedence__": {
+    "message": "チームのルールと自分のルールが同じページに一致した場合は、チームのルールが表示されます。"
+  },
+  "__TeamRulesEmpty__": {
+    "message": "あなたのプロジェクトにはまだチームのルールがありません。"
+  },
+  "__TeamEditInApp__": {
+    "message": "Web アプリでチームのルールを編集"
+  },
+  "__DisconnectConfirm__": {
+    "message": "このブラウザーの接続を解除しますか？チームのルールはここに表示されなくなります。自分のルールは残ります。"
+  },
+  "__Cancel__": {
+    "message": "キャンセル"
+  },
+  "__LastSynced__": {
+    "message": "最終同期：$TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchUrlContains__": {
+    "message": "URL に $TEXT$ を含む",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchHostRegex__": {
+    "message": "ホスト名が $TEXT$ に一致",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ColumnLabel__": {
+    "message": "ラベル"
+  },
+  "__ColumnMatches__": {
+    "message": "対象"
+  },
+  "__SeeTeamRules__": {
+    "message": "チームのルールをすべて見る"
+  },
+  "__ReadOnly__": {
+    "message": "閲覧のみ"
+  },
+  "__ReadOnlyHidden__": {
+    "message": "（閲覧のみ）"
+  },
+  "__TeamManagedTitle__": {
+    "message": "チームが Web アプリで管理しています"
+  },
+  "__TeamManagedBody__": {
+    "message": "ここではこれらのルールを変更できません。編集するには、Web アプリでプロジェクトを開いてください。"
+  },
+  "__EditProjectInApp__": {
+    "message": "Web アプリで編集"
+  }
+}

@@ -1,0 +1,360 @@
+{
+  "appName": {
+    "message": "Environment Marker",
+    "description": "Environment Marker Chrome Extension"
+  },
+  "appDescription": {
+    "message": "Используйте расширение Environment Marker, чтобы избежать ошибок в (программных) окружениях.",
+    "description": "Environment Marker Chrome Extension description"
+  },
+  "__Options__": {
+    "message": "Опции",
+    "description": "Options h1 title."
+  },
+  "__MarkerSettings__": {
+    "message": "Настройки маркера",
+    "description": "Marker settings h2."
+  },
+  "__Name__": {
+    "message": "Имя",
+    "description": "Name column name."
+  },
+  "__URL__": {
+    "message": "URL (используйте префикс 'regex:' для сопоставления хоста с помощью регулярного выражения)",
+    "description": "URL column name."
+  },
+  "__Color__": {
+    "message": "Цвет",
+    "description": "Color column name."
+  },
+  "__FontSize__": {
+    "message": "Шрифта",
+    "description": "Font Size column name."
+  },
+  "__Position__": {
+    "message": "Позиция",
+    "description": "Position column name."
+  },
+  "__Preview__": {
+    "message": "Предпросмотр",
+    "description": "Preview column name."
+  },
+  "__SuccessfullyUpdated__": {
+    "message": "Успешно обновлено!",
+    "description": "Successfully updated message."
+  },
+  "__ErrorUpdating__": {
+    "message": "Ошибка обновления!",
+    "description": "Error updating message."
+  },
+  "__Save__": {
+    "message": "Сохранить",
+    "description": "Save button label."
+  },
+  "__ImportExportSettings__": {
+    "message": "Настройки импорта/экспорта",
+    "description": "Import/Export settings h2 title."
+  },
+  "__ImportExportInstructions__": {
+    "message": "Вы можете импортировать или экспортировать ваши настройки для обмена ими с командой.",
+    "description": "Import/Export section instructions text."
+  },
+  "__Import__": {
+    "message": "Импортировать",
+    "description": "Import h3 title."
+  },
+  "__ImportInstructions__": {
+    "message": "Вы можете импортировать, используя локальный файл или размещённый файл.",
+    "description": "Import section instructions text."
+  },
+  "__ImportUsingLocalFile__": {
+    "message": "Импортировать с использованием локального файла: ",
+    "description": "Import using a local file instructions text."
+  },
+  "__ImportSuccessMessage__": {
+    "message": "Импорт выполнен успешно! Обновление...",
+    "description": "Import success message."
+  },
+  "__ImportErrorMessage__": {
+    "message": "При импорте файла произошла неожиданная ошибка.",
+    "description": "Import error message."
+  },
+  "__ImportInvalidJsonMessage__": {
+    "message": "Конфигурационный файл недействителен.",
+    "description": "Import error Json message."
+  },
+  "__ImportHostedFile__": {
+    "message": "Импортировать размещённый файл (http://example.com/my-file.json): ",
+    "description": "Import a hosted file label message."
+  },
+  "__Loading__": {
+    "message": "Загрузка...",
+    "description": "Loading message."
+  },
+  "__URLNotValid__": {
+    "message": "URL недействителен.",
+    "description": "The URL is not valid message."
+  },
+  "__AutomaticallyImport__": {
+    "message": "Автоматически импортировать при изменении размещённого файла.",
+    "description": "Automatically import checkbox label message."
+  },
+  "__Export__": {
+    "message": "Экспорт",
+    "description": "Export h3 title."
+  },
+  "__ExportInstructions__": {
+    "message": "Нажмите кнопку ниже, чтобы экспортировать текущие настройки.",
+    "description": "Export instructions text."
+  },
+  "__ToggleVisibility__": {
+    "message": "Переключить видимость",
+    "description": "Toggle visibility message."
+  },
+  "__ToggleInstructions__": {
+    "message": "Нажмите на следующую кнопку, чтобы временно скрыть/показать метку:",
+    "description": "Toggle visibility instructions text."
+  },
+  "__ShowLabel__": {
+    "message": "Показать метку",
+    "description": "Show Label button text."
+  },
+  "__HideLabel__": {
+    "message": "Скрыть метку",
+    "description": "Hide Label button text."
+  },
+  "__QuickConfiguration__": {
+    "message": "Быстрая настройка",
+    "description": "Quick configuration h3 text."
+  },
+  "__Add__": {
+    "message": "Добавить",
+    "description": "Add button label."
+  },
+  "__GoToConfiguration__": {
+    "message": "или <a id=\"go-to-options\" href=\"#\">перейти на страницу настроек.</a>",
+    "description": "Go to the configuration page text."
+  },
+  "__ToggleNotPossible__": {
+    "message": "Невозможно переключить видимость для этого URL, так как он ещё не настроен.",
+    "description": "Toggle not possible message."
+  },
+  "__TemporarilyToggle__": {
+    "message": "Нажмите на следующую кнопку, чтобы временно скрыть/показать метку:",
+    "description": "Temporarily toggle instructions message."
+  },
+  "__EnvMarkerNotAvailableError__": {
+    "message": "Environment Marker недоступен на этой странице. Расширение работает только на веб-страницах. Обновите страницу.",
+    "description": "Environment Marker is not available error message."
+  },
+  "__TopRight__": {
+    "message": "Верхний правый",
+    "description": "Top-Right select option text."
+  },
+  "__TopLeft__": {
+    "message": "Верхний левый",
+    "description": "Top-Left select option text."
+  },
+  "__BottomRight__": {
+    "message": "Нижний правый",
+    "description": "Bottom-Right select option text."
+  },
+  "__BottomLeft__": {
+    "message": "Нижний левый",
+    "description": "Bottom-Left select option text."
+  },
+  "__Moldure__": {
+    "message": "Рамка",
+    "description": "Moldure select option text."
+  },
+  "__TeamTitle__": {
+    "message": "Environment Marker для команд"
+  },
+  "__TeamPitch__": {
+    "message": "Управляйте правилами меток всей команды в одном месте. Все видят одинаковые метки, а доступ прекращается, когда кто-то уходит."
+  },
+  "__TeamOptional__": {
+    "message": "Необязательно: без аккаунта расширение работает точно так же, как сейчас."
+  },
+  "__TeamLearnMore__": {
+    "message": "Узнать об Environment Marker for Enterprise"
+  },
+  "__TeamConnect__": {
+    "message": "Подключить аккаунт"
+  },
+  "__TeamNotNow__": {
+    "message": "Не сейчас"
+  },
+  "__TeamRules__": {
+    "message": "Правила команды"
+  },
+  "__TeamSyncNow__": {
+    "message": "Синхронизировать"
+  },
+  "__TeamSyncing__": {
+    "message": "Синхронизация…"
+  },
+  "__TeamDisconnect__": {
+    "message": "Отключить этот браузер"
+  },
+  "__TeamReconnect__": {
+    "message": "Переподключить"
+  },
+  "__TeamOpenWebApp__": {
+    "message": "Открыть веб-приложение"
+  },
+  "__TeamStatusNotConnected__": {
+    "message": "Нет подключения к команде."
+  },
+  "__TeamStatusActiveOne__": {
+    "message": "Активно правил команды: 1."
+  },
+  "__TeamStatusActiveMany__": {
+    "message": "Активно правил команды: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusExpired__": {
+    "message": "Срок действия правил команды истёк. Ожидание следующей синхронизации."
+  },
+  "__TeamStatusUnavailable__": {
+    "message": "Правила команды недоступны: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusLastSyncFailed__": {
+    "message": "Последняя синхронизация не удалась: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamManagedNote__": {
+    "message": "Метка «$NAME$» на этой странице задана в $ORG$ / $PROJECT$. Правила команды можно изменить только в веб-приложении.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "org": {
+        "content": "$2"
+      },
+      "project": {
+        "content": "$3"
+      }
+    }
+  },
+  "__AddRule__": {
+    "message": "Добавить правило"
+  },
+  "__RemoveRule__": {
+    "message": "Удалить правило"
+  },
+  "__OpensInNewTab__": {
+    "message": "(откроется в новой вкладке)"
+  },
+  "__ToggleHint__": {
+    "message": "Временно показать или скрыть метку на этой странице."
+  },
+  "__TeamActionFailed__": {
+    "message": "Расширение не ответило. Попробуйте ещё раз."
+  },
+  "__AccountTitle__": {
+    "message": "Ваш аккаунт команды"
+  },
+  "__AccountConnectedAs__": {
+    "message": "Подключено как $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      }
+    }
+  },
+  "__AccountConnectedNoEmail__": {
+    "message": "Подключено к аккаунту команды"
+  },
+  "__TabThisBrowser__": {
+    "message": "Этот браузер"
+  },
+  "__TabTeam__": {
+    "message": "Команда"
+  },
+  "__LocalRulesHint__": {
+    "message": "Только в этом браузере. Команда их не видит."
+  },
+  "__TeamRulesTitle__": {
+    "message": "Правила команды"
+  },
+  "__TeamRulesHint__": {
+    "message": "Настроены вашей командой в веб-приложении. Здесь только для чтения."
+  },
+  "__TeamRulesPrecedence__": {
+    "message": "Если правило команды и ваше правило совпадают для одной страницы, показывается правило команды."
+  },
+  "__TeamRulesEmpty__": {
+    "message": "У команды пока нет правил для ваших проектов."
+  },
+  "__TeamEditInApp__": {
+    "message": "Изменить правила команды в веб-приложении"
+  },
+  "__DisconnectConfirm__": {
+    "message": "Отключить этот браузер? Правила команды перестанут отображаться здесь. Ваши правила останутся."
+  },
+  "__Cancel__": {
+    "message": "Отмена"
+  },
+  "__LastSynced__": {
+    "message": "Последняя синхронизация: $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchUrlContains__": {
+    "message": "URL содержит $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchHostRegex__": {
+    "message": "Имя хоста соответствует $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ColumnLabel__": {
+    "message": "Метка"
+  },
+  "__ColumnMatches__": {
+    "message": "Применяется к"
+  },
+  "__SeeTeamRules__": {
+    "message": "Все правила команды"
+  },
+  "__ReadOnly__": {
+    "message": "Только чтение"
+  },
+  "__ReadOnlyHidden__": {
+    "message": "(только чтение)"
+  },
+  "__TeamManagedTitle__": {
+    "message": "Управляются вашей командой в веб-приложении"
+  },
+  "__TeamManagedBody__": {
+    "message": "Здесь эти правила изменить нельзя. Чтобы отредактировать правило, откройте его проект в веб-приложении."
+  },
+  "__EditProjectInApp__": {
+    "message": "Изменить в веб-приложении"
+  }
+}

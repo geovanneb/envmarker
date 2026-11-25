@@ -2,20 +2,44 @@
   "name": "environment-marker",
   "version": "1.1",
   "description": "This extension allows you to flag specified websites by adding a colored label depending on the URL configuration.",
-  "scripts": {},
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "gulp build",
+    "build:firefox": "gulp build:firefox",
+    "package": "gulp package",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=90 --test-coverage-exclude='tests/**' --test-coverage-exclude='node_modules/**' tests/*.test.js",
+    "check:compat": "es-check checkBrowser --checkFeatures 'dist/**/*.js'"
+  },
   "devDependencies": {
-    "del": "^6.0.0",
-    "fancy-log": "^1.3.3",
-    "gulp": "^4.0.2",
-    "gulp-npm-dist": "^1.0.3",
+    "@fontsource/dm-sans": "^5.3.0",
+    "archiver": "^8.0.0",
+    "del": "^9.0.1",
+    "es-check": "^9.9.0",
+    "fancy-log": "^2.0.0",
+    "gulp": "^5.0.1",
+    "gulp-npm-dist": "^1.0.4",
     "gulp-plumber": "^1.2.1",
-    "gulp-sourcemaps": "2.6.0",
-    "gulp-uglify-es": "^0.1.6",
+    "gulp-rename": "^2.1.0",
+    "gulp-replace": "^1.1.4",
+    "gulp-terser": "^2.1.0",
     "gulp-uglifycss": "^1.1.0",
-    "gulp-zip": "^4.2.0"
+    "jsdom": "^31.0.1",
+    "merge-stream": "^2.0.0"
   },
   "dependencies": {
-    "jscolor-picker": "^2.0.4",
+    "@eastdesire/jscolor": "^2.5.2",
+    "firebase": "^13.4.0",
     "textfit": "^2.4.0"
-  }
+  },
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "minimatch@>=7 <11.0.1": "^11.0.9"
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "firefox >= 109"
+  ]
 }
