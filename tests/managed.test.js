@@ -196,12 +196,24 @@ test('the connected account e-mail is kept only when it is a plain e-mail', () =
   dom.window.close();
 });
 
-test('expired configuration stops applying (revocation within 15 minutes)', () => {
+// Decided 26/11/2026: when the server cannot be reached, the last team rules
+// keep showing for 7 days (a vanished label is the mistake the product
+// prevents). Any answer from the server still revokes at once (see sync tests).
+test('last rules keep showing for 7 days without reaching the server, then stop', () => {
   const {w, dom} = page();
-  const state = {status: 'ok', uid: 'u1', config: w.EnvManaged.validatePayload(payload(), 'u1')};
+  const syncedAt = Date.now();
+  const state = {status: 'error', reason: 'unreachable', uid: 'u1', syncedAt, config: w.EnvManaged.validatePayload(payload(), 'u1')};
+  const grace = w.EnvManaged.OFFLINE_GRACE_MS;
+  assert.equal(grace, 7 * 24 * 60 * 60 * 1000);
   assert.equal(w.EnvManaged.rulesFrom(state, Date.now()).length, 1);
-  assert.equal(w.EnvManaged.rulesFrom(state, state.config.expiresAt).length, 0);
-  assert.match(w.EnvManaged.describe(state, state.config.expiresAt).text, /expired/i);
+  assert.equal(w.EnvManaged.rulesFrom(state, state.config.expiresAt + 60 * 60 * 1000).length, 1, 'an outage of an hour keeps the labels');
+  assert.equal(w.EnvManaged.rulesFrom(state, syncedAt + grace - 1).length, 1);
+  assert.equal(w.EnvManaged.rulesFrom(state, syncedAt + grace).length, 0);
+  assert.match(w.EnvManaged.describe(state, syncedAt + grace).text, /unavailable/i);
+  assert.match(w.EnvManaged.describe(state, Date.now()).text, /last sync failed/i);
+  // Without a recorded sync, only the server's own expiry counts.
+  const noSync = {...state, syncedAt: null};
+  assert.equal(w.EnvManaged.rulesFrom(noSync, state.config.expiresAt).length, 0);
   assert.match(w.EnvManaged.describe(null, Date.now()).text, /not connected/i);
   dom.window.close();
 });
@@ -378,7 +390,40 @@ test('sync: revoked access (401/403) drops the cache immediately', async () => {
       previous: {uid: 'u1', config: payload(), syncedAt: 1}, fetchImpl: respond(status, {})});
     assert.equal(state.config, null);
     assert.match(state.lastError, /reconnect/i);
+    assert.equal(state.reason, 'not_connected');
+    assert.equal(w.EnvManaged.needsReconnect(state), false);
   }
+  dom.window.close();
+});
+
+test('sync: the refusal reason says whether the web app can reconnect by itself', async () => {
+  const {w, dom} = worker();
+  for (const [reason, healable] of [['account_changed', true], ['expired', true], ['not_connected', false]]) {
+    const state = await runSync(w, {session: {uid: 'u1', token: 'tok'},
+      previous: {uid: 'u1', config: payload(), syncedAt: 1},
+      fetchImpl: respond(401, {error: 'unauthenticated', reason, message: 'Server says ' + reason})});
+    assert.equal(state.config, null, 'any refusal removes the rules');
+    assert.equal(state.reason, reason);
+    assert.equal(state.lastError, 'Server says ' + reason);
+    assert.equal(w.EnvManaged.needsReconnect(state), healable, reason);
+  }
+  dom.window.close();
+});
+
+test('sync: the session end date follows the server renewal', async () => {
+  const {w, dom} = worker();
+  const renewed = [];
+  const run = (expiresAt) => w.syncManagedConfig({
+    now: () => Date.now(), apiBase: 'https://api.test',
+    getSession: async () => ({uid: 'u1', token: 'tok', expiresAt: 100}),
+    load: async () => null, save: async () => {},
+    renewSession: async (session, value) => { renewed.push([session.token, value]); },
+    fetch: respond(200, {result: payload(), session: expiresAt === undefined ? undefined : {expiresAt}}),
+  });
+  await run(999);
+  await run(100);
+  await run(undefined);
+  assert.equal(JSON.stringify(renewed), JSON.stringify([['tok', 999]]));
   dom.window.close();
 });
 
@@ -388,7 +433,12 @@ test('sync: network failure keeps the last config only for the same account', as
   const kept = await runSync(w, {session: {uid: 'u1', token: 't'},
     previous: {uid: 'u1', config: payload(), syncedAt: 1}, fetchImpl: offline});
   assert.equal(kept.status, 'error');
+  assert.equal(kept.reason, 'unreachable');
   assert.ok(kept.config);
+  const outage = await runSync(w, {session: {uid: 'u1', token: 't'},
+    previous: {uid: 'u1', config: payload(), syncedAt: 1}, fetchImpl: respond(503, {})});
+  assert.equal(outage.reason, 'unreachable');
+  assert.ok(outage.config, 'a server outage keeps the labels too');
   const other = await runSync(w, {session: {uid: 'u2', token: 't'},
     previous: {uid: 'u1', config: payload(), syncedAt: 1}, fetchImpl: offline});
   assert.equal(other.config, null);
@@ -402,6 +452,7 @@ test('sync: an unsupported schema is reported and nothing is applied', async () 
     fetchImpl: respond(200, {result: payload({schemaVersion: 99})})});
   assert.equal(state.config, null);
   assert.match(state.lastError, /update the extension/i);
+  assert.equal(state.reason, 'update_required');
   dom.window.close();
 });
 
@@ -412,6 +463,7 @@ test('sync: an expired session is never used', async () => {
     previous: {uid: 'u1', config: payload()}, fetchImpl: async () => { called = true; }});
   assert.equal(called, false);
   assert.equal(state.config, null);
+  assert.equal(state.reason, 'expired');
   dom.window.close();
 });
 
@@ -421,13 +473,14 @@ const TOKEN = 'emx_' + 'a'.repeat(30) + '_' + 'B'.repeat(43);
 const APP = 'https://app.envmarker.test';
 const APP2 = 'https://envmarker.test';
 
-function bridge(url) {
+function bridge(url, {privateWindow = false} = {}) {
   const dom = new JSDOM('<body></body>', {url, runScripts: 'outside-only'});
   const w = dom.window;
   const sent = [];
   const replies = [];
   w.chrome = {runtime: {getManifest: () => ({version: '9.9'}), lastError: null,
     sendMessage(msg, cb) { sent.push(msg); cb({ok: true, status: 'ok'}); }}};
+  if (privateWindow) w.chrome.extension = {inIncognitoContext: true};
   w.addEventListener('message', (e) => { if (e.data && e.data.source === 'environment-marker-extension') replies.push(e.data); });
   w.eval(read('scripts/env.js'));
   w.eval(`ENVMARKER_ENV = {apiBase: 'https://api.test', appOrigin: '${APP}', appOrigins: ['${APP}', '${APP2}']};`);
@@ -484,19 +537,139 @@ test('bridge: on the app it announces itself and forwards connect', async () => 
 
 test('bridge: answers the app page whether this browser is connected (no token)', async () => {
   const {w, dom, sent, replies, tick, post} = bridge(APP + '/account/extension');
-  w.chrome.runtime.sendMessage = (msg, cb) => { sent.push(msg); cb({ok: true, connected: true, uid: 'u1', sessionId: 's1'}); };
+  w.chrome.runtime.sendMessage = (msg, cb) => { sent.push(msg); cb({ok: true, connected: true, uid: 'u1', sessionId: 's1', email: 'ana@acme.test'}); };
   post({source: 'environment-marker-app', type: 'status'}, 'https://evil.test');
   assert.equal(sent.length, 0);
   post({source: 'environment-marker-app', type: 'status'});
   await tick();
   assert.equal(sent[0].action, 'connectionStatus');
   const reply = replies.find((r) => r.type === 'status');
-  assert.equal(JSON.stringify({c: reply.connected, u: reply.uid, s: reply.sessionId}), JSON.stringify({c: true, u: 'u1', s: 's1'}));
+  assert.equal(JSON.stringify({c: reply.connected, u: reply.uid, s: reply.sessionId, e: reply.email, p: reply.privateWindow}),
+    JSON.stringify({c: true, u: 'u1', s: 's1', e: 'ana@acme.test', p: false}));
   w.chrome.runtime.sendMessage = (msg, cb) => cb(undefined);
   post({source: 'environment-marker-app', type: 'status'});
   await tick();
   assert.equal(replies.filter((r) => r.type === 'status').at(-1).connected, false);
   dom.window.close();
+});
+
+// Profiles and private windows (26/11/2026). Private windows share the
+// profile's connection ("spanning", the default in Chrome, Edge, Firefox and
+// Safari), so connecting from one must not replace the profile's account.
+test('bridge: in a private window it says so and never forwards a connect', async () => {
+  const {w, dom, sent, replies, tick, post} = bridge(APP + '/account/extension', {privateWindow: true});
+  await tick();
+  assert.equal(replies.find((r) => r.type === 'ready').privateWindow, true);
+  post({source: 'environment-marker-app', type: 'connect', token: TOKEN, uid: 'u2', expiresAt: 5});
+  await tick();
+  assert.equal(sent.length, 0, 'the token never reaches the worker');
+  const result = replies.find((r) => r.type === 'connect-result');
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 'private_window');
+  assert.match(result.message, /normal window/);
+  w.chrome.runtime.sendMessage = (msg, cb) => cb({ok: true, connected: true, uid: 'u1', sessionId: 's1', email: null, privateWindow: false});
+  post({source: 'environment-marker-app', type: 'status'});
+  await tick();
+  assert.equal(replies.find((r) => r.type === 'status').privateWindow, true);
+  dom.window.close();
+});
+
+test('bridge: a normal window can still connect, and the worker can flag a private tab', async () => {
+  const {dom, replies, tick, post, w} = bridge(APP + '/account/extension');
+  await tick();
+  assert.equal(replies.find((r) => r.type === 'ready').privateWindow, false);
+  w.chrome.runtime.sendMessage = (msg, cb) => cb({ok: true, connected: false, uid: null, sessionId: null, privateWindow: true});
+  post({source: 'environment-marker-app', type: 'status'});
+  await tick();
+  assert.equal(replies.find((r) => r.type === 'status').privateWindow, true);
+  dom.window.close();
+});
+
+test('worker: connecting from a private window is refused and keeps the profile connection', async () => {
+  const {w, dom} = worker();
+  let saved = null;
+  const revoked = [];
+  const result = await w.connectExtension(
+    {action: 'connectExtension', token: TOKEN, uid: 'u2', expiresAt: 10},
+    {id: 'id', tab: {id: 1, incognito: true}, origin: APP},
+    {isAppOrigin: (o) => o === APP, saveSession: async (s) => { saved = s; },
+      getSession: async () => ({uid: 'u1', token: 'emx_' + 'o'.repeat(30) + '_' + 'C'.repeat(43)}),
+      sync: async () => ({status: 'ok'}), fetch: async (url) => { revoked.push(url); return {ok: true}; }});
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 'private_window');
+  assert.equal(saved, null, 'the profile keeps its account');
+  assert.equal(revoked.length, 0, 'the profile session is not revoked');
+  dom.window.close();
+});
+
+test('worker: status names the connected e-mail only for the same account, and flags private tabs', async () => {
+  const {w, dom} = worker();
+  const sender = {id: 'id', tab: {id: 1}, origin: APP};
+  const base = {isAppOrigin: (o) => o === APP, getSession: async () => ({uid: 'u1', token: TOKEN})};
+  const managed = (uid, email) => async () => ({uid, status: 'ok', config: {account: {email}}});
+  assert.equal((await w.connectionStatus(sender, {...base, loadManaged: managed('u1', 'ana@acme.test')})).email, 'ana@acme.test');
+  assert.equal((await w.connectionStatus(sender, {...base, loadManaged: managed('u9', 'other@acme.test')})).email, null);
+  assert.equal((await w.connectionStatus(sender, {...base, loadManaged: async () => null})).email, null);
+  const incognito = {...sender, tab: {id: 1, incognito: true}};
+  assert.equal((await w.connectionStatus(incognito, {...base, loadManaged: async () => null})).privateWindow, true);
+  const none = await w.connectionStatus(incognito, {...base, getSession: async () => null});
+  assert.equal(none.connected, false);
+  assert.equal(none.privateWindow, true);
+  dom.window.close();
+});
+
+test('worker: status asks the web app to reconnect only for healable refusals of this account', async () => {
+  const {w, dom} = worker();
+  const sender = {id: 'id', tab: {id: 1}, origin: APP};
+  const deps = (session, managed) => ({isAppOrigin: (o) => o === APP, getSession: async () => session, loadManaged: async () => managed});
+  const mine = {uid: 'u1', token: TOKEN};
+  const st = (reason, uid = 'u1') => ({uid, status: 'error', reason, config: null});
+  assert.equal((await w.connectionStatus(sender, deps(mine, st('account_changed')))).needsReconnect, true);
+  assert.equal((await w.connectionStatus(sender, deps(mine, st('expired')))).needsReconnect, true);
+  assert.equal((await w.connectionStatus(sender, deps(mine, st('not_connected')))).needsReconnect, false);
+  assert.equal((await w.connectionStatus(sender, deps(mine, st('unreachable')))).needsReconnect, false);
+  assert.equal((await w.connectionStatus(sender, deps(mine, st('account_changed', 'u9')))).needsReconnect, false);
+  assert.equal((await w.connectionStatus(sender, deps({uid: 'u1', expired: true, token: TOKEN}, null))).needsReconnect, true);
+  dom.window.close();
+});
+
+test('worker: the web app may disconnect this browser, never from a private window or another site', async () => {
+  const {w, dom} = worker();
+  w.chrome.runtime.getURL = (p) => 'chrome-extension://id/' + p;
+  let calls = 0;
+  const deps = {isAppOrigin: (o) => o === APP, disconnect: async () => { calls++; return {status: 'signed_out'}; }};
+  const msg = {action: 'disconnectExtension'};
+  assert.equal(JSON.stringify(await w.routeMessage(msg, {id: 'id', tab: {id: 1}, origin: APP}, deps)), JSON.stringify({ok: true}));
+  assert.equal(calls, 1);
+  const priv = await w.routeMessage(msg, {id: 'id', tab: {id: 1, incognito: true}, origin: APP}, deps);
+  assert.equal(priv.status, 'private_window');
+  assert.equal(calls, 1);
+  assert.equal(w.routeMessage(msg, {id: 'id', tab: {id: 1}, origin: 'https://evil.test'}, deps), null);
+  assert.equal(w.routeMessage(msg, {id: 'other', tab: {id: 1}, origin: APP}, deps), null);
+  const fromPopup = await w.routeMessage(msg, {id: 'id', url: 'chrome-extension://id/html/popup.html'}, deps);
+  assert.equal(fromPopup.state.status, 'signed_out');
+  assert.equal(w.routeMessage({action: 'syncManaged'}, {id: 'id', tab: {id: 1}, origin: APP}, deps), null, 'sites cannot force syncs');
+  dom.window.close();
+});
+
+test('bridge: forwards needsReconnect and the sign-out disconnect, refused in private windows', async () => {
+  const {dom, sent, replies, tick, post, w} = bridge(APP + '/account/extension');
+  w.chrome.runtime.sendMessage = (msg, cb) => { sent.push(msg); cb(msg.action === 'connectionStatus'
+    ? {ok: true, connected: true, uid: 'u1', sessionId: 's1', needsReconnect: true} : {ok: true}); };
+  post({source: 'environment-marker-app', type: 'status'});
+  await tick();
+  assert.equal(replies.find((r) => r.type === 'status').needsReconnect, true);
+  post({source: 'environment-marker-app', type: 'disconnect'});
+  await tick();
+  assert.equal(sent.at(-1).action, 'disconnectExtension');
+  assert.equal(replies.find((r) => r.type === 'disconnect-result').ok, true);
+  dom.window.close();
+  const priv = bridge(APP + '/account/extension', {privateWindow: true});
+  priv.post({source: 'environment-marker-app', type: 'disconnect'});
+  await priv.tick();
+  assert.equal(priv.sent.length, 0);
+  assert.equal(priv.replies.find((r) => r.type === 'disconnect-result').status, 'private_window');
+  priv.dom.window.close();
 });
 
 test('worker: connect accepts only this extension, from a tab on the app origin', async () => {
@@ -553,9 +726,9 @@ test('worker: connecting again revokes the previous session of this browser', as
 
 test('worker: connection status answers only the app tab and never exposes the token', async () => {
   const {w, dom} = worker();
-  const deps = {isAppOrigin: (o) => o === APP, getSession: async () => ({uid: 'u1', token: TOKEN})};
+  const deps = {isAppOrigin: (o) => o === APP, getSession: async () => ({uid: 'u1', token: TOKEN}), loadManaged: async () => null};
   const status = await w.connectionStatus({id: 'id', tab: {id: 1}, origin: APP}, deps);
-  assert.equal(JSON.stringify(status), JSON.stringify({ok: true, connected: true, uid: 'u1', sessionId: 'a'.repeat(30)}));
+  assert.equal(JSON.stringify(status), JSON.stringify({ok: true, connected: true, uid: 'u1', sessionId: 'a'.repeat(30), email: null, privateWindow: false, needsReconnect: false}));
   assert.ok(!JSON.stringify(status).includes('B'.repeat(43)), 'secret never leaves the extension');
   for (const sender of [{id: 'id', tab: {id: 1}, origin: 'https://evil.test'}, {id: 'other', tab: {id: 1}, origin: APP}, {id: 'id', origin: APP}]) {
     assert.equal((await w.connectionStatus(sender, deps)).ok, false);

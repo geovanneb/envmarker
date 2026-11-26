@@ -356,5 +356,8 @@
   },
   "__EditProjectInApp__": {
     "message": "Modifier dans l'application web"
+  },
+  "__HelpLink__": {
+    "message": "Aide et documentation"
   }
 }

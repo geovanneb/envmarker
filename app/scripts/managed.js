@@ -7,6 +7,17 @@
 var EnvManaged = (function () {
 	var MANAGED_KEY = 'managed_state';
 	var SUPPORTED_SCHEMA = 1;
+	/**
+	 * How long the last team rules keep showing when the server cannot be
+	 * reached (offline, outage, a sleeping laptop whose alarms did not run).
+	 * Decided 26/11/2026: a label that vanishes during an outage is exactly
+	 * the production mistake this product prevents. Revocation still applies
+	 * at the first answer from the server: a 200 replaces the rules, a 401
+	 * or 403 removes them.
+	 */
+	var OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+	/** Refusals the web app repairs by itself once the person signs in. */
+	var HEALABLE = ['expired', 'account_changed'];
 	var EMAIL = /^[^\s@\u0000-\u001f\u007f]+@[^\s@\u0000-\u001f\u007f]+$/;
 	// Same marker contract as the web app (functions/src/domain/markerStyle):
 	// "rrggbb" or "rrggbbaa", corners 1-4 or 5 for a frame, font size in
@@ -80,15 +91,27 @@ var EnvManaged = (function () {
 		};
 	}
 
-	/** True while the cached configuration may still be applied. */
+	/**
+	 * True while the cached configuration may still be applied: until the
+	 * server's own expiry, or for OFFLINE_GRACE_MS after the last successful
+	 * sync (local clock, so server clock skew does not matter).
+	 */
 	function isFresh(state, now) {
-		return !!(state && state.config && typeof state.config.expiresAt === 'number' && now < state.config.expiresAt);
+		if (!state || !state.config || typeof state.config.expiresAt !== 'number') return false;
+		var lastGood = typeof state.syncedAt === 'number' ? state.syncedAt + OFFLINE_GRACE_MS : 0;
+		return now < Math.max(state.config.expiresAt, lastGood);
+	}
+
+	/** The server refused this browser for a reason signing in again repairs. */
+	function needsReconnect(state) {
+		return !!(state && state.status === 'error' && HEALABLE.indexOf(state.reason) > -1);
 	}
 
 	/**
-	 * Rules ready for EnvMatcher.compile, in server order. Expired or
-	 * missing configuration yields none: a revoked member must not keep
-	 * seeing team rules indefinitely (EXT-01).
+	 * Rules ready for EnvMatcher.compile, in server order. Missing or
+	 * expired configuration yields none: a revoked member loses the rules at
+	 * the first server answer, and nobody keeps them for more than
+	 * OFFLINE_GRACE_MS without one (EXT-01).
 	 */
 	function rulesFrom(state, now) {
 		if (!isFresh(state, now)) return [];
@@ -209,6 +232,8 @@ var EnvManaged = (function () {
 		disconnectHere: disconnectHere,
 		MANAGED_KEY: MANAGED_KEY,
 		SUPPORTED_SCHEMA: SUPPORTED_SCHEMA,
+		OFFLINE_GRACE_MS: OFFLINE_GRACE_MS,
+		needsReconnect: needsReconnect,
 		validatePayload: validatePayload,
 		isFresh: isFresh,
 		rulesFrom: rulesFrom,

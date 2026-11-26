@@ -455,7 +455,8 @@ test('options: an empty team and expired team rules are explained, not silent', 
   assert.match(page.$('count-team').textContent, /\(0\)/);
   page.dom.window.close();
 
-  const expired = CONNECTED({config: TEAM_CONFIG({expiresAt: Date.now() - 1})});
+  // Past the server's expiry AND the 7-day offline grace since the last sync.
+  const expired = CONNECTED({config: TEAM_CONFIG({expiresAt: Date.now() - 1}), syncedAt: Date.now() - 8 * 24 * 60 * 60 * 1000});
   page = openPage('html/options.html', OPTIONS, fakeChrome({local: {managed_state: expired}}));
   await flush();
   assert.match(page.$('team-rules-status').textContent, /expired/i);
@@ -860,4 +861,22 @@ test('popup: when the service worker does not answer, disconnect still works fro
   assert.equal(revoked[0][1], 'Bearer emx_tok');
   assert.equal($('disconnect').disabled, false);
   dom.window.close();
+});
+
+// Help (27/11/2026): popup and options lead to the site's help center, which
+// suggests answers from the docs before offering the contact form.
+test('help: popup and options link to the help center in a new tab, in every language', () => {
+  for (const page of ['html/popup.html', 'html/options.html']) {
+    const doc = new JSDOM(fs.readFileSync(path.join(APP, page), 'utf8')).window.document;
+    const link = doc.getElementById('help-link');
+    assert.ok(link, `${page} has a help link`);
+    assert.equal(link.getAttribute('href'), 'https://environmentmarker.io/help?from=extension');
+    assert.equal(link.getAttribute('target'), '_blank');
+    assert.match(link.getAttribute('rel'), /noopener/);
+    assert.ok(link.querySelector('.visually-hidden'), `${page}: says it opens a new tab`);
+  }
+  for (const locale of fs.readdirSync(path.join(APP, '_locales'))) {
+    const messages = JSON.parse(fs.readFileSync(path.join(APP, '_locales', locale, 'messages.json'), 'utf8'));
+    assert.ok(messages.__HelpLink__ && messages.__HelpLink__.message, `${locale} translates __HelpLink__`);
+  }
 });

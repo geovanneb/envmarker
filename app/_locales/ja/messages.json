@@ -356,5 +356,8 @@
   },
   "__EditProjectInApp__": {
     "message": "Web アプリで編集"
+  },
+  "__HelpLink__": {
+    "message": "ヘルプとドキュメント"
   }
 }

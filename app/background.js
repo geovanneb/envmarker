@@ -106,11 +106,16 @@ async function syncManagedConfig(deps) {
 	var getSession = deps.getSession || _getSession;
 	var load = deps.load || function() { return _localGet(EnvManaged.MANAGED_KEY); };
 	var save = deps.save || function(state) { return _localSet(EnvManaged.MANAGED_KEY, state); };
+	// The server renews the session at each check-in (90 days without use,
+	// 26/11/2026); keep this browser's copy of the end date in step.
+	var renew = deps.renewSession || function(session, expiresAt) {
+		return _localSet(SESSION_KEY, {token: session.token, uid: session.uid, expiresAt: expiresAt});
+	};
 	var apiBase = deps.apiBase || ENVMARKER_ENV.apiBase;
 
 	var session = await getSession(now);
 	if (!session) {
-		var cleared = {status: 'signed_out', uid: null, config: null, syncedAt: null, lastError: null};
+		var cleared = {status: 'signed_out', uid: null, config: null, syncedAt: null, lastError: null, reason: null};
 		await save(cleared);
 		return cleared;
 	}
@@ -121,7 +126,7 @@ async function syncManagedConfig(deps) {
 	var state;
 	if (session.expired) {
 		state = {status: 'error', uid: session.uid, config: null, syncedAt: previous && previous.syncedAt,
-			lastError: 'Session expired. Reconnect the extension'};
+			lastError: 'Session expired. Reconnect the extension', reason: 'expired'};
 		await save(state);
 		return state;
 	}
@@ -132,23 +137,36 @@ async function syncManagedConfig(deps) {
 			cache: 'no-store'
 		});
 		if (response.status === 401 || response.status === 403) {
+			// An answer from the server: the rules go now. The reason says
+			// whether signing in to the web app reconnects by itself.
+			var refusal = await response.json().catch(function() { return null; });
+			var reason = refusal && typeof refusal.reason === 'string' ? refusal.reason : 'not_connected';
 			state = {status: 'error', uid: session.uid, config: null, syncedAt: previous && previous.syncedAt,
-				lastError: 'Access was revoked or the session expired. Reconnect the extension'};
+				lastError: (refusal && typeof refusal.message === 'string' && refusal.message) ||
+					'Access was revoked or the session expired. Reconnect the extension',
+				reason: reason};
 		} else if (!response.ok) {
 			throw new Error('Server error (' + response.status + ')');
 		} else {
 			var body = await response.json();
 			var config = EnvManaged.validatePayload(body && body.result, session.uid);
-			state = {status: 'ok', uid: session.uid, config: config, syncedAt: now, lastError: null};
+			state = {status: 'ok', uid: session.uid, config: config, syncedAt: now, lastError: null, reason: null};
+			var renewed = body && body.session && body.session.expiresAt;
+			if (typeof renewed === 'number' && renewed !== session.expiresAt) {
+				await renew(session, renewed);
+			}
 		}
 	} catch (error) {
-		var keep = error && error.code !== 'unsupported_schema' && error.code !== 'wrong_account' && previous;
+		var code = error && error.code;
+		var keep = code !== 'unsupported_schema' && code !== 'wrong_account' && previous;
 		state = {
 			status: 'error',
 			uid: session.uid,
+			// Unreachable server: the last rules stay (EnvManaged.isFresh decides for how long).
 			config: keep ? previous.config : null,
 			syncedAt: keep ? previous.syncedAt : null,
-			lastError: (error && error.message) || 'Network error'
+			lastError: (error && error.message) || 'Network error',
+			reason: code === 'unsupported_schema' ? 'update_required' : code === 'wrong_account' ? 'not_connected' : 'unreachable'
 		};
 	}
 	await save(state);
@@ -201,6 +219,20 @@ function _fromAppTab(sender, isAppOrigin) {
 	return !!(sender && sender.id === chrome.runtime.id && sender.tab && isAppOrigin(origin));
 }
 
+/**
+ * True for a tab in a private window (Chrome/Edge incognito, Firefox and
+ * Safari private browsing). The manifest keeps the default "spanning" mode
+ * in every browser: private windows share this profile's storage and
+ * connection, so team labels show there too, but connecting from one would
+ * replace the connection of the whole profile. Browsers that do not report
+ * `incognito` are also covered by the check in connect-bridge.js.
+ */
+function _fromPrivateTab(sender) {
+	return !!(sender && sender.tab && sender.tab.incognito === true);
+}
+
+var PRIVATE_WINDOW_MESSAGE = 'Connect from a normal window. Team labels also show in private windows when the extension is allowed there.';
+
 /** The non-secret session id inside an `emx_<sessionId>_<secret>` token. */
 function _sessionIdOf(token) {
 	var match = /^emx_([A-Za-z0-9]{20,40})_/.exec(token || '');
@@ -220,6 +252,9 @@ async function connectExtension(request, sender, deps) {
 	var sync = deps.sync || syncManagedConfig;
 	if (!_fromAppTab(sender, isAppOrigin)) {
 		return {ok: false, message: 'Connection refused: unexpected sender.'};
+	}
+	if (_fromPrivateTab(sender)) {
+		return {ok: false, status: 'private_window', message: PRIVATE_WINDOW_MESSAGE};
 	}
 	if (!request || typeof request.token !== 'string' || !TOKEN_FORMAT.test(request.token) ||
 			typeof request.uid !== 'string' || !request.uid) {
@@ -243,17 +278,34 @@ async function connectExtension(request, sender, deps) {
 
 /**
  * Whether this browser is connected, for the app page only. Returns the
- * account and the non-secret session id so the page can mark "This
- * browser"; the token never leaves the extension.
+ * account (uid and the e-mail the popup already shows) and the non-secret
+ * session id, so the page can mark "This browser" and warn before another
+ * account takes over this profile. The token never leaves the extension.
  */
 async function connectionStatus(sender, deps) {
 	deps = deps || {};
 	if (!_fromAppTab(sender, deps.isAppOrigin || envmarkerIsAppOrigin)) {
 		return {ok: false, message: 'Refused: unexpected sender.'};
 	}
+	var privateWindow = _fromPrivateTab(sender);
 	var session = await (deps.getSession || _getSession)((deps.now || Date.now)());
-	if (!session || !session.token) return {ok: true, connected: false, uid: null, sessionId: null};
-	return {ok: true, connected: true, uid: session.uid, sessionId: _sessionIdOf(session.token)};
+	if (!session || !session.token) {
+		return {ok: true, connected: false, uid: null, sessionId: null, email: null, privateWindow: privateWindow};
+	}
+	var managed = await (deps.loadManaged || function() { return _localGet(EnvManaged.MANAGED_KEY); })();
+	var mine = managed && managed.uid === session.uid ? managed : null;
+	var account = mine && mine.config && mine.config.account;
+	return {
+		ok: true,
+		connected: true,
+		uid: session.uid,
+		sessionId: _sessionIdOf(session.token),
+		email: (account && typeof account.email === 'string') ? account.email : null,
+		privateWindow: privateWindow,
+		// The server refused this session for a reason the web app repairs
+		// once this same account is signed in there (26/11/2026).
+		needsReconnect: !!(session.expired || EnvManaged.needsReconnect(mine))
+	};
 }
 
 /** Revokes this browser's session on the server (best effort) and wipes. */
@@ -269,22 +321,40 @@ async function disconnectExtension(deps) {
 	return syncManagedConfig(deps.syncDeps);
 }
 
-chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
-	if (!request || sender.id !== chrome.runtime.id) return false;
-	var work = null;
-	// Manual "Sync now" and "Disconnect" come from this extension's own pages
-	// (the popup, also when opened in a tab), never from a content script on
-	// a website; connect comes from the bridge on the app's tab.
+/**
+ * Which work a message may start, by sender. Manual "Sync now" and
+ * "Disconnect" come from this extension's own pages (the popup, also when
+ * opened in a tab); connect, status and "sign out and disconnect" come from
+ * the bridge on the app's tab; nothing comes from other websites.
+ * Returns null for anything else.
+ */
+function routeMessage(request, sender, deps) {
+	deps = deps || {};
+	if (!request || !sender || sender.id !== chrome.runtime.id) return null;
+	var isAppOrigin = deps.isAppOrigin || envmarkerIsAppOrigin;
+	var disconnect = deps.disconnect || disconnectExtension;
 	var fromExtensionPage = _fromExtensionPage(sender);
 	if (request.action === 'syncManaged' && fromExtensionPage) {
-		work = syncManagedConfig().then(function(state) { return {state: state}; });
-	} else if (request.action === 'disconnectExtension' && fromExtensionPage) {
-		work = disconnectExtension().then(function(state) { return {state: state}; });
-	} else if (request.action === 'connectExtension') {
-		work = connectExtension(request, sender);
-	} else if (request.action === 'connectionStatus') {
-		work = connectionStatus(sender);
+		return (deps.sync || syncManagedConfig)().then(function(state) { return {state: state}; });
 	}
+	if (request.action === 'disconnectExtension' && fromExtensionPage) {
+		return disconnect().then(function(state) { return {state: state}; });
+	}
+	if (request.action === 'disconnectExtension' && _fromAppTab(sender, isAppOrigin)) {
+		// Not from a private window: it would end the whole profile's
+		// connection, the same reason connecting is refused there.
+		if (_fromPrivateTab(sender)) {
+			return Promise.resolve({ok: false, status: 'private_window', message: PRIVATE_WINDOW_MESSAGE});
+		}
+		return disconnect().then(function() { return {ok: true}; });
+	}
+	if (request.action === 'connectExtension') return connectExtension(request, sender, deps.connectDeps);
+	if (request.action === 'connectionStatus') return connectionStatus(sender, deps.statusDeps);
+	return null;
+}
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+	var work = routeMessage(request, sender);
 	if (!work) return false;
 	work.then(sendResponse, function(error) {
 		sendResponse({ok: false, message: (error && error.message) || 'Unexpected error'});

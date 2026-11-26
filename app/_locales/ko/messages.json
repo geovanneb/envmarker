@@ -356,5 +356,8 @@
   },
   "__EditProjectInApp__": {
     "message": "웹 앱에서 편집"
+  },
+  "__HelpLink__": {
+    "message": "도움말 및 문서"
   }
 }

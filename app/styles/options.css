@@ -26,7 +26,8 @@ body#options {
   margin: 0 auto;
   padding: var(--s6) var(--s5) 48px;
 }
-.options-header { margin: 0 0 var(--s5); line-height: 0; }
+.options-header { margin: 0 0 var(--s5); line-height: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s3, 12px); }
+.options-help { line-height: 1.4; font-size: 14px; }
 .options-title { margin: 0 0 var(--s5); }
 #notifications-container { margin: 0 0 var(--s5); }
 #notifications-container:empty { display: none; }

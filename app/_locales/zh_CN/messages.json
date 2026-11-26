@@ -356,5 +356,8 @@
   },
   "__EditProjectInApp__": {
     "message": "在网页应用中编辑"
+  },
+  "__HelpLink__": {
+    "message": "帮助和文档"
   }
 }

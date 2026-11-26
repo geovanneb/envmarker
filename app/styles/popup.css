@@ -52,3 +52,4 @@ body {
 #quick-configuration .row.mt-5 { margin-top: 4px; }
 #quick-configuration input.form-input, #quick-configuration select { padding-top: .3rem; padding-bottom: .3rem; }
 .team-status .account-email { margin: 0 0 4px; font-weight: 600; color: var(--em-heading); }
+.popup-help { margin: 4px 0 8px; font-size: 13px; text-align: right; }
