@@ -8,7 +8,9 @@
 var ENVMARKER_ENV = {
 	apiBase: 'https://us-central1-environment-marker-app.cloudfunctions.net',
 	appOrigin: 'https://app.environmentmarker.io',
-	appOrigins: ['https://app.environmentmarker.io', 'https://environmentmarker.io']
+	// Only the web app may hand a connection to the extension. environmentmarker.io
+	// is the marketing site (third-party scripts, no sign-in) since 26/11/2026.
+	appOrigins: ['https://app.environmentmarker.io']
 };
 
 /** True when `origin` may connect the extension (exact match only). */

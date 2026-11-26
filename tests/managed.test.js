@@ -439,14 +439,14 @@ function bridge(url) {
   return {w, dom, sent, replies, tick, post};
 }
 
-test('env: production defaults allow both app domains, exact match only', () => {
+test('env: production defaults allow only the web app, exact match only', () => {
   const dom = new JSDOM('', {runScripts: 'outside-only'});
   dom.window.eval(read('scripts/env.js'));
   const ok = dom.window.envmarkerIsAppOrigin;
   assert.equal(dom.window.eval('ENVMARKER_ENV.appOrigin'), 'https://app.environmentmarker.io');
   assert.equal(ok('https://app.environmentmarker.io'), true);
-  assert.equal(ok('https://environmentmarker.io'), true);
-  for (const bad of ['https://www.environmentmarker.io', 'http://environmentmarker.io',
+  // The marketing site must never connect a browser (security review, 26/11/2026).
+  for (const bad of ['https://environmentmarker.io', 'https://www.environmentmarker.io', 'http://environmentmarker.io',
     'https://environmentmarker.io.evil.com', 'https://evil.com', null]) assert.equal(ok(bad), false, String(bad));
   dom.window.close();
 });
