@@ -62,19 +62,20 @@ are off.
 
 ### Team rules backend
 
-Builds talk to the production Functions by default and accept connections
-from https://app.environmentmarker.io and https://environmentmarker.io. To
-point a build at another backend, such as your own Firebase project (`ENVMARKER_APP_ORIGIN` takes a
-comma-separated list; the first is where "Connect" opens):
+Builds talk to the production Functions by default, and only
+https://app.environmentmarker.io can connect a browser. To point a build at
+another backend, such as your own Firebase project (`ENVMARKER_APP_ORIGIN`
+takes a comma-separated list; the first is where "Connect" opens):
 
 ```sh
 ENVMARKER_API_BASE=https://us-central1-<your-firebase-project>.cloudfunctions.net \
 ENVMARKER_APP_ORIGIN=https://<your-firebase-project>.web.app npm run build
 ```
 
-Team rules are read-only in the extension, stored in `chrome.storage.local`,
-and stop applying 15 minutes after the last successful sync. Requires
-Chrome 111 or newer. Team rules are not wired for the Firefox build yet.
+Release builds of the official extension get `app/config/firebase-config.json`
+from the build machine, never from this repository. The values in it are a
+Firebase web config (public by design, and visible in any published
+extension); access is controlled by the backend, not by hiding them.
 
 ---
 
@@ -198,6 +199,36 @@ This will run the default build and then start watching your files.
 
 ---
 
+## Team rules (Environment Marker for teams)
+
+The extension stays free and works on its own. Teams can also manage their
+labels centrally at [environmentmarker.io](https://environmentmarker.io)
+(paid plans: Team, Pro and Enterprise):
+
+- **Connect once:** sign in at app.environmentmarker.io and choose
+  **Connect this browser**. The extension gets a token for that browser only;
+  no password is stored.
+- **Team labels next to your own:** your team's rules apply on top of your
+  personal ones. They are read-only in the extension and change when an
+  owner or admin edits them in the web app.
+- **Projects and roles:** each person gets the labels of the projects they
+  are assigned to. Owners and admins get every project.
+- **Stays in sync:** the extension checks in about every 5 minutes. If the
+  server can't be reached, the last rules keep working for up to 7 days.
+  When someone leaves the team or their access is turned off, the labels
+  disappear at the next check-in.
+- **Admin control:** owners and admins see which browsers are connected and
+  can turn a team's labels off for one person.
+- **Privacy:** the extension downloads rules and reports only that the
+  browser is connected and when. It never sends the pages you visit. See
+  [What we collect and why](https://environmentmarker.io/docs/privacy-and-data).
+
+Help and docs: [environmentmarker.io/help](https://environmentmarker.io/help).
+Team rules are tested on Chrome 111 or newer; the Firefox build includes
+them but has not been tested on a real Firefox yet.
+
+---
+
 ## How to Use the Extension
 
 1. **Installation:**  
@@ -213,7 +244,7 @@ This will run the default build and then start watching your files.
 
 ## Contributing
 
-Contributions, bug reports, and feature requests are welcome. Please open an issue or submit a pull request on [GitHub](https://github.com/geovanneb/envmarker).
+Contributions, bug reports, and feature requests for the extension's code are welcome. Please open an issue or submit a pull request on [GitHub](https://github.com/geovanneb/envmarker). For help with a team account or billing, use [environmentmarker.io/help](https://environmentmarker.io/help) instead: issues here are public.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "environment-marker",
-  "version": "1.1",
+  "version": "1.2.1",
   "description": "This extension allows you to flag specified websites by adding a colored label depending on the URL configuration.",
   "scripts": {
     "test": "node --test tests/*.test.js",
