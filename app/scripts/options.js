@@ -27,12 +27,12 @@ function save_options() {
 	var hosted_file = document.getElementById("hosted-file") && document.getElementById("hosted-file").value;
 	var auto_import = document.getElementById("auto-import") && document.getElementById("auto-import").checked ? 1 : 0;
 
-	chrome.storage.sync.set({current_state: {
+	EnvState.write({
 		last_update: new Date().getTime(),
 		env_settings: configs_array,
 		hosted_file: hosted_file,
 		auto_import: auto_import
-	}}, function() {
+	}, function() {
     // Update status to let user know options were saved.
     var status = document.getElementById('status');
     status.classList.add('success');
@@ -48,9 +48,10 @@ function restore_options() {
 
 	_i18n();
 
-	chrome.storage.sync.get(
-	  {current_state: envmarkerDefaultState()},
-	  function (data) {
+	EnvState.read(
+	  envmarkerDefaultState(),
+	  function (state) {
+		var data = {current_state: state};
 		var items = data.current_state;
   
 		var body = document.getElementById('tbody');
@@ -198,10 +199,8 @@ function createRuleRow(rule) {
 
 // download the current settings as json
 function exportSettings() {
-	chrome.storage.sync.get({current_state: {
-		env_settings: []
-	}}, function(data) {
-		var items = data.current_state;
+	EnvState.read({env_settings: []}, function(state) {
+		var items = state;
 		var a = document.createElement('a');
 		a.setAttribute('href', 'data:text/plain;charset=utf-8,'+encodeURIComponent(JSON.stringify(items.env_settings)));
 		a.setAttribute('download', 'envmarker.json');
@@ -222,8 +221,8 @@ function importSettings(e) {
 				// Try to parse the JSON first to validate it
 				const parsedConfig = JSON.parse(newconfig);
 				
-				chrome.storage.sync.get({current_state: envmarkerDefaultState()}, function(data) {
-					var ENV_SETTINGS = data.current_state.env_settings;
+				EnvState.read(envmarkerDefaultState(), function(state) {
+					var ENV_SETTINGS = state.env_settings;
 					var HOSTED_FILE = document.getElementById('hosted-file').value;
 					// Stored as 1/0 like everywhere else (the checkbox gives a boolean).
 					var AUTO_IMPORT = document.getElementById('auto-import').checked ? 1 : 0;
@@ -276,8 +275,8 @@ function importHostedFile() {
 		fetch(url)
 		.then(res => { if (!res.ok) throw new Error('Download failed.'); return res.json(); })
 		.then((out) => {
-		  	chrome.storage.sync.get({current_state: envmarkerDefaultState()}, function(data) {
-				var ENV_SETTINGS = data.current_state.env_settings;
+		  	EnvState.read(envmarkerDefaultState(), function(state) {
+				var ENV_SETTINGS = state.env_settings;
 				var HOSTED_FILE = document.getElementById('hosted-file').value;
 				var AUTO_IMPORT = document.getElementById("auto-import") && document.getElementById("auto-import").checked ? 1 : 0;
 
@@ -445,7 +444,7 @@ function render_team_rules(state) {
 				var regex = rule.address.indexOf('regex:') === 0;
 				var target = regex ? rule.address.slice(6) : rule.address;
 				row.appendChild(_el('td', null, regex ?
-					_t('__MatchHostRegex__', 'Hostname matches ' + target, [target]) :
+					_t('__MatchHostRegex__', 'Hostname or URL matches ' + target, [target]) :
 					_t('__MatchUrlContains__', 'URL contains ' + target, [target])));
 				var corner = CORNER_KEYS[rule.position] || CORNER_KEYS[1];
 				var where = _t(corner[0], corner[1]);

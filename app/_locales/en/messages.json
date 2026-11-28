@@ -20,7 +20,7 @@
     "description": "Name column name."
   },
   "__URL__": {
-    "message": "URL (use 'regex:' prefix to match a host by RegEx)",
+    "message": "URL (use 'regex:' prefix to match the host or URL by RegEx)",
     "description": "URL column name."
   },
   "__Color__": {
@@ -326,7 +326,7 @@
     }
   },
   "__MatchHostRegex__": {
-    "message": "Hostname matches $TEXT$",
+    "message": "Hostname or URL matches $TEXT$",
     "placeholders": {
       "text": {
         "content": "$1"

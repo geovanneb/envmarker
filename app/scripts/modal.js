@@ -49,8 +49,8 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 });
 
 function _readState(callback) {
-	chrome.storage.sync.get({current_state: DEFAULT_STATE}, function(data) {
-		var syncState = (data && data.current_state) || DEFAULT_STATE;
+	EnvState.read(DEFAULT_STATE, function(syncState) {
+		syncState = syncState || DEFAULT_STATE;
 		if (!chrome.storage.local) { callback(syncState, null); return; }
 		chrome.storage.local.get(EnvManaged.MANAGED_KEY, function(local) {
 			callback(syncState, local ? local[EnvManaged.MANAGED_KEY] : null);
@@ -107,7 +107,7 @@ var FRAME_POSITION = '5';
 
 var RIBBON_CSS =
 	':host{all:initial}' +
-	'.ribbon{box-sizing:border-box;width:100%;height:100%;color:#fff;' +
+	'.ribbon{box-sizing:border-box;width:100%;height:100%;color:#fff;transition:opacity .15s;' +
 	'box-shadow:7px 0 9px #000;overflow:hidden;font:16px/55px Arial,sans-serif;' +
 	'text-align:center;text-shadow:-1px -1px 0 #555,1px -1px 0 #555,-1px 1px 0 #555,1px 1px 0 #555}' +
 	'.text{margin:0 45px;height:100%;width:calc(100% - 90px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}' +
@@ -126,11 +126,41 @@ function _safeColor(value) {
 	return '#000000';
 }
 
+// Issue #22: the ribbon can hide part of the page. It never takes clicks
+// (pointer-events: none), so CSS :hover cannot fire; instead the pointer
+// position is checked at most once per frame and the ribbon turns almost
+// transparent while the pointer is over it. The page frame (position 5)
+// surrounds the whole page and is left alone.
+var HOVER_OPACITY = '0.15';
+var HOVER_TARGET = null; // {host, ribbon} of the current ribbon
+var HOVER_PENDING = false;
+var HOVER_EVENT = null;
+
+function _checkHover() {
+	HOVER_PENDING = false;
+	var target = HOVER_TARGET;
+	if (!target || !HOVER_EVENT || !target.host.isConnected) return;
+	var box = target.host.getBoundingClientRect();
+	var x = HOVER_EVENT.clientX;
+	var y = HOVER_EVENT.clientY;
+	var inside = x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+	target.ribbon.style.opacity = inside ? HOVER_OPACITY : '';
+}
+
+document.addEventListener('mousemove', function(event) {
+	if (!HOVER_TARGET) return;
+	HOVER_EVENT = event;
+	if (HOVER_PENDING) return;
+	HOVER_PENDING = true;
+	(window.requestAnimationFrame || setTimeout)(_checkHover);
+}, {passive: true});
+
 function _render(match) {
 	var key = match ? [match.uuid, match.name, match.color, match.position, match.fontSize].join('|') : null;
 	var existing = document.getElementById(MARKER_ID);
 	if (key && key === RENDERED_KEY && existing && existing.isConnected) return;
 	if (existing) existing.remove();
+	HOVER_TARGET = null;
 	RENDERED_KEY = key;
 	if (!match) return;
 
@@ -181,6 +211,7 @@ function _render(match) {
 		if (fixedSize) text.style.fontSize = fixedSize;
 		ribbon.appendChild(text);
 		root.appendChild(ribbon);
+		HOVER_TARGET = {host: host, ribbon: ribbon};
 	}
 
 	(document.body || document.documentElement).appendChild(host);
@@ -196,12 +227,12 @@ function _setConfig(config) {
 	var next = EnvMatcher.upsertLocalRule(ENV_SETTINGS, config);
 	if (!next) return false;
 	ENV_SETTINGS = next;
-	chrome.storage.sync.set({current_state: {
+	EnvState.write({
 		last_update: new Date().getTime(),
 		env_settings: ENV_SETTINGS,
 		hosted_file: HOSTED_FILE,
 		auto_import: AUTO_IMPORT
-	}}, function() {
+	}, function() {
 		_addEnvironmentLabel();
 	});
 	return true;

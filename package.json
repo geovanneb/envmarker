@@ -7,6 +7,7 @@
     "build": "gulp build",
     "build:firefox": "gulp build:firefox",
     "package": "gulp package",
+    "package:firefox": "gulp package:firefox",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=90 --test-coverage-exclude='tests/**' --test-coverage-exclude='node_modules/**' tests/*.test.js",
     "check:compat": "es-check checkBrowser --checkFeatures 'dist/**/*.js'"
   },

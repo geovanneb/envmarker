@@ -20,7 +20,7 @@
     "description": "Name column name."
   },
   "__URL__": {
-    "message": "URL (use o prefixo 'regex:' para corresponder a um host usando expressão regular)",
+    "message": "URL (use o prefixo 'regex:' para corresponder ao host ou à URL usando expressão regular)",
     "description": "URL column name."
   },
   "__Color__": {

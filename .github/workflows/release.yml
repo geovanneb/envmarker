@@ -1,0 +1,99 @@
+name: Release
+
+# Push a tag like v1.3.0 (the same version as app/manifest.json) to build,
+# test and package the extension and attach the zips to a GitHub release.
+# Publishing to the Chrome Web Store waits for a maintainer to approve the
+# "chrome-web-store" environment, which holds the store credentials.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   FIREBASE_CONFIG_JSON   Firebase web config for remote alert messages
+#                          (public by design, kept out of the repository).
+# Environment "chrome-web-store" secrets:
+#   CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN
+#   (Chrome Web Store API: developer.chrome.com/docs/webstore/using-api)
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the GitHub release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Tag matches the manifest version
+        run: |
+          version="$(node -p "require('./app/manifest.json').version")"
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} != manifest ${version}"; exit 1; }
+      - run: npm ci
+      - run: npm run test:coverage
+      - name: Firebase config for remote alert messages
+        env:
+          FIREBASE_CONFIG_JSON: ${{ secrets.FIREBASE_CONFIG_JSON }}
+        run: |
+          if [ -n "$FIREBASE_CONFIG_JSON" ]; then
+            printf '%s' "$FIREBASE_CONFIG_JSON" > app/config/firebase-config.json
+          else
+            echo "::warning::FIREBASE_CONFIG_JSON not set: building without remote alert messages."
+          fi
+      - run: npm run package
+      - run: npm run check:compat
+      - run: npm run package:firefox
+      - uses: actions/upload-artifact@v6
+        with:
+          name: packages
+          path: package/*.zip
+          retention-days: 90
+      - name: GitHub release with the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" package/*.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+
+  chrome-web-store:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: chrome-web-store # required reviewer approves before this runs
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: packages
+          path: package
+      - name: Upload and publish
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          zip=""
+          for f in package/*.zip; do case "$f" in *firefox*) ;; *) zip="$f" ;; esac; done
+          test -n "$zip"
+          token="$(curl -fsS https://oauth2.googleapis.com/token \
+            --data-urlencode "client_id=${CLIENT_ID}" \
+            --data-urlencode "client_secret=${CLIENT_SECRET}" \
+            --data-urlencode "refresh_token=${REFRESH_TOKEN}" \
+            --data-urlencode "grant_type=refresh_token" | jq -r .access_token)"
+          echo "::add-mask::${token}"
+          curl -fsS -X PUT -H "Authorization: Bearer ${token}" -H "x-goog-api-version: 2" \
+            -T "$zip" "https://www.googleapis.com/upload/chromewebstore/v1.1/items/${EXTENSION_ID}" | tee upload.json
+          jq -e '.uploadState == "SUCCESS"' upload.json
+          curl -fsS -X POST -H "Authorization: Bearer ${token}" -H "x-goog-api-version: 2" -H "Content-Length: 0" \
+            "https://www.googleapis.com/chromewebstore/v1.1/items/${EXTENSION_ID}/publish" | tee publish.json
+          jq -e '.status | index("OK")' publish.json

@@ -43,10 +43,10 @@ function loadScript(src) {
   }
   
   function _importHostedFile() {
-	chrome.storage.sync.get({current_state: envmarkerDefaultState()}, function(data) {
-	  ENV_SETTINGS = data.current_state.env_settings;
-	  HOSTED_FILE = data.current_state.hosted_file;
-	  AUTO_IMPORT = data.current_state.auto_import;
+	EnvState.read(envmarkerDefaultState(), function(state) {
+	  ENV_SETTINGS = state.env_settings;
+	  HOSTED_FILE = state.hosted_file;
+	  AUTO_IMPORT = state.auto_import;
 	  _requestFile();
 	});
   }

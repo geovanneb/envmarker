@@ -1,8 +1,11 @@
 // Rule matching shared by the content script and tests. Classic script
 // (content scripts are not modules): everything hangs off EnvMatcher.
 //
-// Semantics (RULE-01, kept from the original extension):
-// - `regex:<expr>` is tested against the hostname only (no port or path).
+// Semantics (RULE-01):
+// - `regex:<expr>` matches when it matches the hostname or the full URL.
+//   Before 28/11/2026 only the hostname was tested, so a regex could never
+//   tell SaaS environments apart by the id in their path (GitHub issue #31);
+//   rules written for the hostname still match as before.
 // - anything else is a plain substring of the full URL.
 // Precedence (EXT-01, revised 27/11/2026):
 // 1. A team rule always wins over the user's own rules. Local rules are never
@@ -13,9 +16,11 @@
 //    server's order (team, project, rule name, id), so the result never
 //    depends on timing. Before, the first rule in alphabetical order won,
 //    so a broad rule in one project could hide a precise one in another.
-// 3. If no team rule matches, local rules behave exactly as in the published
-//    extension (v1.2.1): the first matching URL rule wins, otherwise the
-//    first matching regex rule.
+// 3. If no team rule matches, the most specific local URL rule wins (the
+//    longest address; ties keep the user's order), otherwise the first
+//    matching regex rule. Before 28/11/2026 the first matching URL rule won,
+//    so "host.com" listed before "dev.host.com" labeled the dev site as the
+//    production one (GitHub issue #1).
 //
 // Local rules belong to the user who wrote them and keep working as they
 // did without an account: the slow-regex guard and the size limit apply
@@ -23,6 +28,8 @@
 var EnvMatcher = (function () {
 	var MAX_ADDRESS = 500;
 	var MAX_HOSTNAME = 253;
+	// Regexes only ever see this much of the URL (pathological pages).
+	var MAX_URL = 2048;
 
 	// Rejects shapes that make backtracking explode: backreferences, repeated
 	// groups holding a quantifier (including ?) or an alternation, e.g. (a+)+,
@@ -113,7 +120,10 @@ var EnvMatcher = (function () {
 	}
 
 	function matches(rule, href, hostname) {
-		if (rule.regex) return rule.regex.test(String(hostname).slice(0, MAX_HOSTNAME));
+		if (rule.regex) {
+			return rule.regex.test(String(hostname).slice(0, MAX_HOSTNAME)) ||
+				rule.regex.test(String(href).slice(0, MAX_URL));
+		}
 		return String(href).indexOf(rule.substring) > -1;
 	}
 
@@ -132,9 +142,12 @@ var EnvMatcher = (function () {
 			}
 		}
 		if (best) return best;
+		var bestLocal = null;
 		for (var j = 0; j < local.length; j++) {
-			if (!local[j].regex && matches(local[j], href, hostname)) return local[j];
+			if (local[j].regex || !matches(local[j], href, hostname)) continue;
+			if (!bestLocal || local[j].substring.length > bestLocal.substring.length) bestLocal = local[j];
 		}
+		if (bestLocal) return bestLocal;
 		for (var k = 0; k < local.length; k++) {
 			if (local[k].regex && matches(local[k], href, hostname)) return local[k];
 		}

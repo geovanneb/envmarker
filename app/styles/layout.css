@@ -181,7 +181,6 @@ body {
   }
 
   h2 {
-    line-height: 35px;
     font-size: 1.625rem;
     line-height: 40px;
     font-weight: 700;
@@ -282,7 +281,6 @@ input[type="checkbox"] {
   text-align: center;
   text-decoration: none;
   vertical-align: middle;
-  cursor: pointer;
   user-select: none;
   border-radius: 0.25rem;
   transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;

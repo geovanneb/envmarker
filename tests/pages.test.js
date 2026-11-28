@@ -391,7 +391,7 @@ test('options with an account: who is connected, and two tabs that say who owns 
   assert.deepEqual(JSON.parse(JSON.stringify(groups)), ['Acme · Web']);
   const rows = [...w.document.querySelectorAll('.team-rules-table tbody tr')].map((r) => r.textContent);
   assert.match(rows[0], /PROD.*URL contains app\.acme\.test/);
-  assert.match(rows[1], /QA.*Hostname matches \^qa/);
+  assert.match(rows[1], /QA.*Hostname or URL matches \^qa/);
   assert.equal($('panel-team').querySelector('input, select, button.delete'), null, 'nothing editable');
   assert.equal($('team-rules-empty').hidden, true);
 

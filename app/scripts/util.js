@@ -54,7 +54,9 @@ function _normalizeSettings(settings) {
 				(item.fontSize !== undefined && !RULE_FONT_SIZE.test(String(item.fontSize)))) {
 			throw new Error('Invalid environment rule.');
 		}
-		if (item.address.startsWith('regex:')) new RegExp(item.address.slice(6));
+		if (item.address.startsWith('regex:') && !isCompilableRegex(item.address.slice(6))) {
+			throw new Error('Invalid environment rule.');
+		}
 		var id = item.uuid || uuidv4();
 		if (typeof id !== 'string' || ids.has(id)) throw new Error('Invalid or duplicate rule ID.');
 		ids.add(id);
@@ -96,17 +98,14 @@ function _mergeSettings(newconfig, env_settings, hosted_file, auto_import, callb
 	}
 	
 	// Set configuration.
-	chrome.storage.sync.set({current_state: {
+	// Large lists go to chrome.storage.local (issues #32, #15; see EnvState).
+	EnvState.write({
 		last_update: new Date().getTime(),
 		env_settings: config,
 		hosted_file: hosted_file,
 		auto_import: auto_import
-	}}, function() {
-		if (chrome.runtime.lastError) {
-			callback(new Error(chrome.runtime.lastError.message));
-			return;
-		}
-		callback();
+	}, function(error) {
+		callback(error || undefined);
 	});
 
 }
@@ -230,3 +229,12 @@ function hexToRgba(hex) {
   
 	return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
+
+/** True when the text compiles as a regular expression (imports refuse a broken one). */
+function isCompilableRegex(source) {
+	try {
+		return RegExp(source) instanceof RegExp;
+	} catch (e) {
+		return false;
+	}
+}

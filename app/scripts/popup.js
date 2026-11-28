@@ -45,8 +45,8 @@ function current_tab(callback) {
 }
 
 function read_rules(callback) {
-	chrome.storage.sync.get({current_state: envmarkerDefaultState()}, function(data) {
-		var syncState = (data && data.current_state) || envmarkerDefaultState();
+	EnvState.read(envmarkerDefaultState(), function(syncState) {
+		syncState = syncState || envmarkerDefaultState();
 		chrome.storage.local.get(EnvManaged.MANAGED_KEY, function(local) {
 			callback(syncState, local ? local[EnvManaged.MANAGED_KEY] : null);
 		});
@@ -113,13 +113,13 @@ function saveData(event) {
 	read_rules(function(syncState) {
 		var next = EnvMatcher.upsertLocalRule(syncState.env_settings, config);
 		if (!next) return;
-		chrome.storage.sync.set({current_state: {
+		EnvState.write({
 			last_update: new Date().getTime(),
 			env_settings: next,
 			hosted_file: syncState.hosted_file || '',
 			auto_import: syncState.auto_import || 0
-		}}, function() {
-			if (chrome.runtime.lastError) return;
+		}, function(error) {
+			if (error) return;
 			window.close();
 		});
 	});
