@@ -4,11 +4,18 @@
 // Semantics (RULE-01, kept from the original extension):
 // - `regex:<expr>` is tested against the hostname only (no port or path).
 // - anything else is a plain substring of the full URL.
-// Precedence (EXT-01): managed rules from the team come first and the first
-// managed match wins, in the order the server sends them. If no managed
-// rule matches, local rules behave exactly as in the published extension
-// (v1.2.1): the first matching URL rule wins, otherwise the first matching
-// regex rule.
+// Precedence (EXT-01, revised 27/11/2026):
+// 1. A team rule always wins over the user's own rules. Local rules are never
+//    changed or deleted; they apply again as soon as no team rule matches.
+// 2. Among team rules (possibly from several projects or teams), the most
+//    specific wins: a URL rule beats a regex rule, and a longer URL beats a
+//    shorter one ("staging.example.com" over "example.com"). Ties keep the
+//    server's order (team, project, rule name, id), so the result never
+//    depends on timing. Before, the first rule in alphabetical order won,
+//    so a broad rule in one project could hide a precise one in another.
+// 3. If no team rule matches, local rules behave exactly as in the published
+//    extension (v1.2.1): the first matching URL rule wins, otherwise the
+//    first matching regex rule.
 //
 // Local rules belong to the user who wrote them and keep working as they
 // did without an account: the slow-regex guard and the size limit apply
@@ -112,9 +119,19 @@ var EnvMatcher = (function () {
 
 	/** Returns the rule to display for this page, or null. */
 	function findMatch(managed, local, href, hostname) {
+		var best = null;
+		var bestRank = null;
 		for (var i = 0; i < managed.length; i++) {
-			if (matches(managed[i], href, hostname)) return managed[i];
+			if (!matches(managed[i], href, hostname)) continue;
+			// [is regex, -address length]: smaller is more specific. The strict
+			// comparison keeps the earlier rule on a tie (server order).
+			var rank = managed[i].regex ? [1, 0] : [0, -managed[i].substring.length];
+			if (!bestRank || rank[0] < bestRank[0] || (rank[0] === bestRank[0] && rank[1] < bestRank[1])) {
+				best = managed[i];
+				bestRank = rank;
+			}
 		}
+		if (best) return best;
 		for (var j = 0; j < local.length; j++) {
 			if (!local[j].regex && matches(local[j], href, hostname)) return local[j];
 		}
@@ -124,10 +141,24 @@ var EnvMatcher = (function () {
 		return null;
 	}
 
+	/**
+	 * Adds or replaces one local rule (by uuid, else by address for legacy
+	 * files) and returns the new list. Team rules are never stored locally.
+	 */
+	function upsertLocalRule(settings, config) {
+		if (!config || (typeof config.uuid === 'string' && config.uuid.indexOf('managed:') === 0)) return null;
+		var list = Array.isArray(settings) ? settings.slice() : [];
+		var index = list.findIndex(function (r) { return r && r.uuid == config.uuid; });
+		if (index === -1) index = list.findIndex(function (r) { return r && r.address === config.address; });
+		if (index === -1) list.push(config); else list[index] = config;
+		return list;
+	}
+
 	return {
 		isSafeRegexSource: isSafeRegexSource,
 		compile: compile,
 		findMatch: findMatch,
+		upsertLocalRule: upsertLocalRule,
 		MAX_ADDRESS: MAX_ADDRESS,
 	};
 })();

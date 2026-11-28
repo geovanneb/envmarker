@@ -75,6 +75,49 @@ test('regex safety: typical hostname patterns pass, catastrophic shapes are refu
   dom.window.close();
 });
 
+// Feedback 27/11/2026 (5.1): after the extension reloads, the script left in
+// an open tab threw "Extension context invalidated" on every SPA navigation.
+test('an orphaned page script stops quietly instead of throwing on navigation', () => {
+  const {w, dom, load} = page();
+  load('scripts/modal.js');
+  let calls = 0;
+  w.chrome.storage.sync.get = () => { calls++; throw new Error('Extension context invalidated.'); };
+  assert.doesNotThrow(() => w.dispatchEvent(new w.Event('envmarker:locationchange')));
+  assert.equal(calls, 1);
+  // Detached: further navigations no longer touch chrome.*.
+  w.dispatchEvent(new w.Event('popstate'));
+  w.dispatchEvent(new w.HashChangeEvent('hashchange'));
+  assert.equal(calls, 1);
+  dom.window.close();
+});
+
+test('team rules: the most specific match wins across projects, ties keep server order', () => {
+  const {w, dom} = page();
+  const M = w.EnvMatcher;
+  // Server order: project "A" (broad) before project "B" (precise).
+  const managed = M.compile([
+    {uuid: 'a-broad', name: 'A BROAD', address: 'example.com'},
+    {uuid: 'a-regex', name: 'A REGEX', address: 'regex:^staging\\.'},
+    {uuid: 'b-precise', name: 'B PRECISE', address: 'staging.example.com'},
+    {uuid: 'c-same', name: 'C SAME LENGTH', address: 'staging.example.org'},
+  ], 'managed');
+  const local = M.compile([{uuid: 'l1', name: 'LOCAL', address: 'staging.example.com/admin'}], 'local');
+  // Longer URL beats shorter, URL beats regex, team beats a longer local rule.
+  assert.equal(M.findMatch(managed, local, 'https://staging.example.com/admin', 'staging.example.com').uuid, 'b-precise');
+  assert.equal(M.findMatch(managed, [], 'https://www.example.com/', 'www.example.com').uuid, 'a-broad');
+  // Only the regex matches: it is used.
+  assert.equal(M.findMatch(managed, [], 'https://staging.other.net/', 'staging.other.net').uuid, 'a-regex');
+  // Same length: the earlier rule in server order wins, every time.
+  const tie = M.compile([
+    {uuid: 'first', name: 'FIRST', address: 'app.example.com'},
+    {uuid: 'second', name: 'SECOND', address: 'app.example.com'},
+  ], 'managed');
+  for (let i = 0; i < 3; i++) {
+    assert.equal(M.findMatch(tie, [], 'https://app.example.com/', 'app.example.com').uuid, 'first');
+  }
+  dom.window.close();
+});
+
 test('managed rules win and the first managed match is used', () => {
   const {w, dom} = page();
   const M = w.EnvMatcher;
@@ -582,6 +625,23 @@ test('bridge: a normal window can still connect, and the worker can flag a priva
   post({source: 'environment-marker-app', type: 'status'});
   await tick();
   assert.equal(replies.find((r) => r.type === 'status').privateWindow, true);
+  dom.window.close();
+});
+
+// Feedback 27/11/2026 (5.3): rules must arrive when connecting, not at the
+// next 5-minute cycle, and the user's own rules must stay as they were.
+test('worker: connecting syncs the team rules before answering and leaves local rules alone', async () => {
+  const {w, dom} = worker();
+  const order = [];
+  const result = await w.connectExtension(
+    {action: 'connectExtension', token: TOKEN, uid: 'u1', expiresAt: 10},
+    {id: 'id', tab: {id: 1}, origin: APP},
+    {isAppOrigin: (o) => o === APP, getSession: async () => null,
+      saveSession: async () => { order.push('save'); },
+      sync: async () => { order.push('sync'); return {status: 'ok'}; }});
+  order.push('answer');
+  assert.deepEqual(order, ['save', 'sync', 'answer']);
+  assert.equal(result.ok, true);
   dom.window.close();
 });
 

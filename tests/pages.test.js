@@ -36,7 +36,7 @@ function fakeChrome(over = {}) {
       getURL: (p) => 'chrome-extension://ext/' + p,
     },
     tabs: {
-      query(q, cb) { cb(over.noTab ? [] : [{id: 7}]); },
+      query(q, cb) { cb(over.noTab ? [] : [{id: 7, url: over.tabUrl || 'https://app.example.com/'}]); },
       sendMessage(id, message, cb) {
         calls.tabs.push(message);
         if (over.tabError) { chrome.runtime.lastError = {message: 'no receiver'}; cb && cb(undefined); chrome.runtime.lastError = undefined; return; }
@@ -75,29 +75,33 @@ function openPage(htmlFile, scripts, fake, {beforeScripts} = {}) {
   return {w, dom, $: (id) => w.document.getElementById(id)};
 }
 
-const POPUP = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/popup.js'];
+const POPUP = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/matcher.js', 'scripts/managed.js', 'scripts/popup.js'];
 const OPTIONS = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/options.js'];
 
 // --- popup ---------------------------------------------------------------------
 
 test('popup: a page with a local rule fills the quick configuration for editing', async () => {
   const fake = fakeChrome({messages: {__Save__: 'Save', __HideLabel__: 'Hide Label', __ToggleHint__: 'Show or hide.'},
-    tabReplies: {isDisabled: {isDisabled: false}, getConfig: {currentConfig: {...RULE, fontSize: '20px', position: '5'}}}});
+    sync: {current_state: {env_settings: [{...RULE, fontSize: '20px', position: '5'}], hosted_file: '', auto_import: 0}},
+    tabReplies: {isDisabled: {isDisabled: false}}});
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
   // _i18n runs inside set_initial_config: the async tab reply lands after it.
   w.set_initial_config();
   assert.equal($('name').value, 'PRODUCTION');
   assert.equal($('fontSize').value, '20px');
   assert.equal($('position').value, '5');
+  assert.equal($('add').value, 'Save');
   assert.equal($('popup-button').style.display, 'block');
   assert.equal($('popup-text').innerText, 'Show or hide.');
   assert.equal(w.document.querySelector('.preview-box').getAttribute('data-position'), '5');
   assert.equal(w.jscolor.installed, 1);
+  // The page script is never asked for the rule any more.
+  assert.equal(fake.calls.tabs.some((m) => m.action === 'getConfig'), false);
   dom.window.close();
 });
 
 test('popup: a page without a rule suggests one from the domain', () => {
-  const fake = fakeChrome({tabReplies: {isDisabled: {isDisabled: 'notSet'}, getConfig: {}, getDomain: {domain: 'qa.example.com'}},
+  const fake = fakeChrome({tabUrl: 'https://qa.example.com/login', tabReplies: {isDisabled: {isDisabled: 'notSet'}},
     messages: {__ToggleNotPossible__: 'Not configured.'}});
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
   w.set_button_label();
@@ -111,27 +115,48 @@ test('popup: a page without a rule suggests one from the domain', () => {
   dom.window.close();
 });
 
-test('popup: saving sends the rule to the page, toggling flips the button label', () => {
+// Feedback 27/11/2026 (5.2): opening the popup while the page was still
+// loading showed only the account block; reopening showed Quick Setup. The
+// page script is injected when the page finishes loading, and the popup
+// depended on it.
+test('popup: Quick Setup is there on the first open even before the page script answers', () => {
+  const fake = fakeChrome({tabUrl: 'https://new.example.net/', tabError: true,
+    local: {managed_state: CONNECTED()}, messages: {__ToggleNotPossible__: 'Not configured.'}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_initial_config();
+  assert.notEqual($('quick-configuration').style.display, 'none');
+  assert.equal($('quick-configuration').hidden, false);
+  assert.equal($('address').value, 'new.example.net');
+  assert.equal($('error-message').innerText || '', '');
+  // Only hiding the label needs the page script.
+  assert.equal($('popup-button').style.display, 'none');
+  assert.equal($('team-section').hidden, false);
+  dom.window.close();
+});
+
+test('popup: saving writes the rule to storage and keeps the others; toggling flips the button label', async () => {
   let hidden = false;
   const fake = fakeChrome({messages: {__ShowLabel__: 'Show Label', __HideLabel__: 'Hide Label'},
-    tabReplies: {isDisabled: () => ({isDisabled: hidden}), toggle: () => { hidden = !hidden; return true; }, setConfig: {success: true}}});
+    tabReplies: {isDisabled: () => ({isDisabled: hidden}), toggle: () => { hidden = !hidden; return true; }}});
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
   $('uuid').value = 'u9'; $('name').value = 'QA'; $('address').value = 'qa.test'; $('color').value = 'rgba(1, 2, 3, 1)';
   $('fontSize').value = '30px'; $('position').value = '2';
   w.saveData();
-  assert.deepEqual(JSON.parse(JSON.stringify(fake.calls.tabs.at(-1))), {action: 'setConfig', parameter: {uuid: 'u9', name: 'QA', address: 'qa.test', color: 'rgba(1, 2, 3, 1)', fontSize: '30px', position: '2'}});
+  const saved = fake.calls.syncSet.at(-1).current_state.env_settings;
+  assert.deepEqual(saved.map((r) => r.uuid), ['r1', 'u9']);
+  assert.deepEqual(JSON.parse(JSON.stringify(saved[1])), {uuid: 'u9', name: 'QA', address: 'qa.test', color: 'rgba(1, 2, 3, 1)', fontSize: '30px', position: '2'});
+  assert.equal(w.closed, true);
   w.toggle_label();
   assert.equal($('popup-button').innerText, 'Show Label');
   dom.window.close();
 });
 
 test('popup: pages the extension cannot reach show one clear message', () => {
-  for (const over of [{noTab: true}, {tabError: true}]) {
-    const fake = fakeChrome({...over, messages: {__EnvMarkerNotAvailableError__: 'Not available on this page.'}});
+  for (const over of [{noTab: true}, {tabUrl: 'chrome://extensions/'}, {tabUrl: 'chrome-extension://abc/page.html'}]) {
+    const fake = fakeChrome({...over, tabError: true, messages: {__EnvMarkerNotAvailableError__: 'Not available on this page.'}});
     const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
     w.set_button_label();
     w.set_default_values();
-    w.saveData();
     w.toggle_label();
     assert.equal($('error-message').innerText, 'Not available on this page.');
     assert.equal($('quick-configuration').style.display, 'none');
@@ -777,12 +802,14 @@ test('content script: toggle without a marker, domain and local rule updates', (
 });
 
 test('popup: a page labeled by a team rule explains where it comes from and hides local editing', () => {
-  const fake = fakeChrome({messages: {__TeamManagedNote__: 'From $1.'},
-    tabReplies: {getConfig: {managed: {name: 'TEAM PROD', orgName: 'Acme', projectName: 'Web'}}}});
+  // A local rule for the same page exists: the team rule still wins.
+  const fake = fakeChrome({messages: {__TeamManagedNote__: 'From $1.'}, tabUrl: 'https://app.acme.test/',
+    sync: {current_state: {env_settings: [{...RULE, address: 'app.acme.test'}], hosted_file: '', auto_import: 0}},
+    local: {managed_state: CONNECTED()}});
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
   w.set_default_values();
   assert.equal($('managed-note').hidden, false);
-  assert.equal($('managed-note').textContent, 'From TEAM PROD.');
+  assert.equal($('managed-note').textContent, 'From PROD.');
   assert.equal($('quick-configuration').hidden, true);
   dom.window.close();
 });

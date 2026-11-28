@@ -1,4 +1,4 @@
-// Marketing page for the team/enterprise product (opens in a new tab).
+// Marketing page for the team/business product (opens in a new tab).
 var ENVMARKER_MARKETING_URL = 'https://environmentmarker.io';
 
 // Translated text with an English fallback (keys missing in older builds).

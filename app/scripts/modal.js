@@ -58,8 +58,31 @@ function _readState(callback) {
 	});
 }
 
+// After the extension is reloaded or updated, scripts already running in
+// open tabs are orphaned: any chrome.* call throws "Extension context
+// invalidated" and Chrome logs it against this file (feedback 27/11/2026,
+// 5.1). The label stays as drawn; the tab stops listening until reloaded,
+// when the new version takes over.
+var ORPHANED = false;
+
+function _detach() {
+	ORPHANED = true;
+	window.removeEventListener('hashchange', _addEnvironmentLabel);
+	window.removeEventListener('popstate', _addEnvironmentLabel);
+	window.removeEventListener('envmarker:locationchange', _addEnvironmentLabel);
+}
+
 // Verify settings and add the label if this page matches.
 function _addEnvironmentLabel() {
+	if (ORPHANED) return;
+	try {
+		_readLabelState();
+	} catch (e) {
+		_detach();
+	}
+}
+
+function _readLabelState() {
 	_readState(function(syncState, managedState) {
 		ENV_SETTINGS = Array.isArray(syncState.env_settings) ? syncState.env_settings : [];
 		HOSTED_FILE = syncState.hosted_file || '';
@@ -170,18 +193,9 @@ function _render(match) {
 }
 
 function _setConfig(config) {
-	if (!config || (typeof config.uuid === 'string' && config.uuid.indexOf('managed:') === 0)) return false;
-	// Find the index of the object based on uuid
-	var obj_index = ENV_SETTINGS.findIndex(function(obj){ return obj.uuid == config.uuid; });
-	if (obj_index === -1) {
-		// Last try, might be a legacy config file.
-		obj_index = ENV_SETTINGS.findIndex(function(obj){ return obj.address === config.address; });
-	}
-	if (obj_index !== -1) {
-		ENV_SETTINGS[obj_index] = config;
-	} else {
-		ENV_SETTINGS.push(config);
-	}
+	var next = EnvMatcher.upsertLocalRule(ENV_SETTINGS, config);
+	if (!next) return false;
+	ENV_SETTINGS = next;
 	chrome.storage.sync.set({current_state: {
 		last_update: new Date().getTime(),
 		env_settings: ENV_SETTINGS,

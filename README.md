@@ -12,7 +12,7 @@ Maintainer: [Bertonha](https://github.com/geovanneb)
 The Environment Marker is available for the most popular web browsers.
 ![Browsers](browsers.png)
   - [Chrome Web Store](https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk)
-  - [Safari App Store](https://apps.apple.com/jp/app/environment-marker-extension/id6742322010)
+  - [Safari App Store](https://apps.apple.com/app/environment-marker-extension/id6742322010)
   - [Edge Add-ons Store](https://microsoftedge.microsoft.com/addons/detail/environment-marker/ncocphkcmlnbndlopcjclpogloanoija)
   - [Firefox Add-ons Store](https://addons.mozilla.org/firefox/addon/environment-marker-extension/)
 
@@ -203,7 +203,7 @@ This will run the default build and then start watching your files.
 
 The extension stays free and works on its own. Teams can also manage their
 labels centrally at [environmentmarker.io](https://environmentmarker.io)
-(paid plans: Team, Pro and Enterprise):
+(paid plans: Team, Pro and Business):
 
 - **Connect once:** sign in at app.environmentmarker.io and choose
   **Connect this browser**. The extension gets a token for that browser only;

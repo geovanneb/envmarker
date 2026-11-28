@@ -8,8 +8,10 @@ function set_button_label() {
 		
 		chrome.tabs.sendMessage(tabs[0].id, {action: 'isDisabled'}, function(response) {
 			if (chrome.runtime.lastError) {
-				console.log(chrome.runtime.lastError);
-				handleInvalidTab();
+				// The page script is not there yet (page still loading) or
+				// cannot run (browser pages). Only hiding the label needs it.
+				document.getElementById('popup-text').innerText = chrome.i18n.getMessage('__ToggleNotPossible__');
+				document.getElementById('popup-button').style.display = 'none';
 				return;
 			}
 			if(!response || response.isDisabled === 'notSet') {
@@ -24,61 +26,82 @@ function set_button_label() {
 	});
 } 
 
-//Set initial quick config values
-function set_default_values() {
+//Set initial quick config values. Reads the rules and the tab address
+// directly: the page script is injected only when the page finishes loading,
+// so asking it made the Quick Setup vanish on the first open (27/11/2026).
+function isConfigurablePage(url) {
+	return /^https?:\/\//.test(String(url || ''));
+}
+
+function current_tab(callback) {
 	chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-		if (!tabs[0]) {
+		var tab = tabs && tabs[0];
+		if (!tab || !isConfigurablePage(tab.url)) {
 			handleInvalidTab();
 			return;
 		}
+		callback(tab, new URL(tab.url));
+	});
+}
 
-		chrome.tabs.sendMessage(tabs[0].id, {action: 'getConfig'}, function(response) {
-			if (chrome.runtime.lastError) {
-				handleInvalidTab();
-				return;
-			}
-			if(response && response.managed) {
+function read_rules(callback) {
+	chrome.storage.sync.get({current_state: envmarkerDefaultState()}, function(data) {
+		var syncState = (data && data.current_state) || envmarkerDefaultState();
+		chrome.storage.local.get(EnvManaged.MANAGED_KEY, function(local) {
+			callback(syncState, local ? local[EnvManaged.MANAGED_KEY] : null);
+		});
+	});
+}
+
+function show_managed_note(rule) {
+	var note = document.getElementById('managed-note');
+	note.textContent = _t('__TeamManagedNote__',
+		'The "' + rule.name + '" label on this page comes from ' +
+		rule.managed.orgName + ' / ' + rule.managed.projectName +
+		'. Team rules can only be changed in the web app.',
+		[rule.name, rule.managed.orgName, rule.managed.projectName]);
+	note.hidden = false;
+	document.getElementById('quick-configuration').hidden = true;
+}
+
+function set_default_values() {
+	current_tab(function(tab, url) {
+		read_rules(function(syncState, managedState) {
+			var managed = EnvMatcher.compile(EnvManaged.rulesFrom(managedState, Date.now()), 'managed');
+			var local = EnvMatcher.compile(Array.isArray(syncState.env_settings) ? syncState.env_settings : [], 'local');
+			var match = EnvMatcher.findMatch(managed, local, url.href, url.hostname);
+			if (match && match.origin === 'managed') {
 				// Team rules are edited in the web app, never copied into local rules.
-				var note = document.getElementById('managed-note');
-				note.textContent = _t('__TeamManagedNote__',
-					'The "' + response.managed.name + '" label on this page comes from ' +
-					response.managed.orgName + ' / ' + response.managed.projectName +
-					'. Team rules can only be changed in the web app.',
-					[response.managed.name, response.managed.orgName, response.managed.projectName]);
-				note.hidden = false;
-				document.getElementById('quick-configuration').hidden = true;
+				show_managed_note(match);
 				return;
 			}
-			if(response && response.currentConfig) {
-				document.getElementById('uuid').value = response.currentConfig.uuid || uuidv4();
-				document.getElementById('name').value = response.currentConfig.name;
-				document.getElementById('address').value = response.currentConfig.address;
-				document.getElementById('color').value = response.currentConfig.color.toString();
-				document.getElementById('color').dispatchEvent(new Event('change'));
-				document.getElementById('fontSize').value = response.currentConfig.fontSize || 'auto';
-				document.getElementById('position').value = response.currentConfig.position;
-				document.getElementById('position').dispatchEvent(new Event('change'));
+			if (match) {
+				document.getElementById('uuid').value = match.uuid || uuidv4();
+				document.getElementById('name').value = match.name;
+				document.getElementById('address').value = match.address;
+				document.getElementById('color').value = String(match.color);
+				document.getElementById('fontSize').value = match.fontSize || 'auto';
+				document.getElementById('position').value = match.position;
 				document.getElementById('add').value = chrome.i18n.getMessage('__Save__');
 			} else {
 				document.getElementById('uuid').value = uuidv4();
-				chrome.tabs.sendMessage(tabs[0].id, {action: 'getDomain'}, function(response) {
-					if(response && response.domain) {
-						document.getElementById('address').value = response.domain;
-						document.getElementById('name').value = response.domain.replace(/\./g, '').toUpperCase();
-					}
-				});
+				document.getElementById('address').value = url.hostname;
+				document.getElementById('name').value = url.hostname.replace(/\./g, '').toUpperCase();
 				document.getElementById('color').value = randomRuleColor();
 				document.getElementById('position').value = '1';
-				document.getElementById('position').dispatchEvent(new Event('change'));
-				document.getElementById('color').dispatchEvent(new Event('change'));
 				document.getElementById('fontSize').value = 'auto';
 			}
+			document.getElementById('position').dispatchEvent(new Event('change'));
+			document.getElementById('color').dispatchEvent(new Event('change'));
 			add_colorpicker(document.getElementById('color'));
 		});
 	});
 }
 
-function saveData() {
+// Saves straight to storage; open pages redraw through storage.onChanged,
+// and a page still loading picks the rule up when its script starts.
+function saveData(event) {
+	if (event) event.preventDefault();
 	var config = {
 		uuid: document.getElementById('uuid').value,
 		name: document.getElementById('name').value,
@@ -87,19 +110,17 @@ function saveData() {
 		fontSize: document.getElementById('fontSize').value,
 		position: document.getElementById('position').value
 	};
-
-	chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-		if (!tabs[0]) {
-			handleInvalidTab();
-			return;
-		}
-
-		chrome.tabs.sendMessage(tabs[0].id, {action: 'setConfig', parameter: config}, function(response) {
-			if (chrome.runtime.lastError) {
-				handleInvalidTab();
-				return;
-			}
-			// Result handling if needed
+	read_rules(function(syncState) {
+		var next = EnvMatcher.upsertLocalRule(syncState.env_settings, config);
+		if (!next) return;
+		chrome.storage.sync.set({current_state: {
+			last_update: new Date().getTime(),
+			env_settings: next,
+			hosted_file: syncState.hosted_file || '',
+			auto_import: syncState.auto_import || 0
+		}}, function() {
+			if (chrome.runtime.lastError) return;
+			window.close();
 		});
 	});
 }

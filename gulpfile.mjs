@@ -51,6 +51,12 @@ gulp.task('env', gulp.series(async () => {
   const apiBase = process.env.ENVMARKER_API_BASE;
   const appOrigin = process.env.ENVMARKER_APP_ORIGIN;
   const env = resolveEnv(apiBase, appOrigin);
+  const site = siteUrl();
+  if (site !== SITE_URL) {
+    const util = `${DIST}/scripts/util.js`;
+    await fs.writeFile(util, (await fs.readFile(util, 'utf8')).split(SITE_URL).join(site));
+    log('Site: ' + site);
+  }
   if (!env) return;
   // Keep the helper from app/scripts/env.js, replace only the values.
   const source = await fs.readFile('app/scripts/env.js', 'utf8');
@@ -83,11 +89,23 @@ gulp.task('process-firebase-config', gulp.series(async () => {
 }));
 
 // Copy html files into build for every update
+// Links to the marketing site (help, docs, "Learn about…"). Production
+// keeps https://environmentmarker.io; a DEV build sets ENVMARKER_SITE_URL to
+// the protected dev copy so DEV points to DEV (27/11/2026).
+const SITE_URL = 'https://environmentmarker.io';
+function siteUrl() {
+  const value = (process.env.ENVMARKER_SITE_URL || '').replace(/\/+$/, '');
+  if (!value) return SITE_URL;
+  if (!/^https:\/\/[a-z0-9.-]+$/.test(value)) throw new Error('ENVMARKER_SITE_URL must be https://host');
+  return value;
+}
+
 gulp.task('copy-html', gulp.series(() => {
   log('Gulp copy-html task executing');
   return gulp
     .src('app/html/*')
     .pipe(plumber({ errorHandler: onError }))
+    .pipe(replace(SITE_URL, siteUrl()))
     .pipe(gulp.dest(`${DIST}/html`));
 }));
 
