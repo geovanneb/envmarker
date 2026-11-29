@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
 
-function setup() {
-  const dom = new JSDOM('<body><table><tbody id="tbody"></tbody></table>' +
+function setup(optionsPage = false) {
+  const dom = new JSDOM(optionsPage ? fs.readFileSync(path.join(__dirname, '../app/html/options.html'), 'utf8') : '<body><table><tbody id="tbody"></tbody></table>' +
     ['hosted-file', 'auto-import', 'save', 'more', 'export', 'import', 'btn-import', 'import-status', 'local-import-status', 'notifications-container', 'team-connect', 'team-learn', 'team-status', 'team-optional', 'account-open-app', 'team-rules-edit', 'account-sync', 'account-disconnect', 'account-confirm-no', 'account-confirm-yes', 'tab-local', 'tab-team'].map(id => `<input id="${id}">`).join(''),
     {url: 'https://example.com/#production', runScripts: 'outside-only'});
   const w = dom.window;
@@ -64,7 +64,8 @@ test('v1.2 rules (rgba color, font size, frame) are accepted on import', () => {
   dom.window.close();
 });
 test('options renders imported markup as literal input values', () => {
-  const {w, dom, load} = setup();
+  const {w, dom, load} = setup(true);
+  load('scripts/managed.js');
   load('scripts/options.js');
   const malicious = '"><img src=x onerror=alert(1)>';
   const row = w.createRuleRow({...rule, name: malicious, address: malicious, uuid: malicious});
@@ -77,7 +78,8 @@ test('options renders imported markup as literal input values', () => {
   dom.window.close();
 });
 test('failed hosted import restores controls and reports an error', async () => {
-  const {w, dom, load, writes} = setup();
+  const {w, dom, load, writes} = setup(true);
+  load('scripts/managed.js');
   load('scripts/options.js');
   w.document.getElementById('hosted-file').value = 'https://example.com/rules';
   w.fetch = async () => ({ok: true, json: async () => ({invalid: true})});

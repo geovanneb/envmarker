@@ -814,32 +814,26 @@ test('popup: a page labeled by a team rule explains where it comes from and hide
   dom.window.close();
 });
 
-test('worker (Firefox): without importScripts, scripts load as tags and Firebase errors are contained', async () => {
+test('Firefox installs its listeners with their dependencies ready before the first event', async () => {
   const fake = fakeChrome();
   const dom = new JSDOM('<head></head>', {url: 'moz-extension://ext/', runScripts: 'outside-only'});
   const w = dom.window;
   w.chrome = fake.chrome;
   const errors = [];
-  w.console.error = (...a) => errors.push(a.map(String).join(' '));
-  // Simulate the background page loading each tag: shared scripts succeed,
-  // the vendored Firebase library is missing.
-  const append = w.document.head.appendChild.bind(w.document.head);
+  w.console.error = (...args) => errors.push(args.map(String).join(' '));
+  // Optional Firebase scripts may fail independently of browser startup.
   w.document.head.appendChild = (el) => {
-    append(el);
-    const file = el.src.replace('moz-extension://ext/', '');
-    setTimeout(() => {
-      if (file.includes('/libs/')) return el.onerror(new Error('missing ' + file));
-      w.eval(source(file));
-      el.onload();
-    }, 0);
+    setTimeout(() => el.onerror(new Error('missing optional library')), 0);
     return el;
   };
-  w.eval(source('background.js').replaceAll('%%FIREBASE_CONFIG%%', 'null'));
-  await flush(12);
-  const loaded = [...w.document.head.querySelectorAll('script')].map((s) => s.src.replace('moz-extension://ext/', ''));
-  assert.equal(JSON.stringify(loaded.filter((f) => !f.includes('/libs/'))), JSON.stringify(['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js']));
-  assert.equal(typeof w.envmarkerDefaultState, 'function');
-  assert.ok(errors.some((e) => /Firebase/.test(e)));
+  const manifest = JSON.parse(fs.readFileSync(path.join(APP, 'manifest_firefox.json'), 'utf8'));
+  for (const file of manifest.background.scripts) {
+    w.eval(source(file).replaceAll('%%FIREBASE_CONFIG%%', 'null'));
+  }
+  fake.listeners.installed();
+  await flush();
+  assert.equal(fake.calls.localSet.at(-1).managed_state.status, 'signed_out');
+  assert.ok(errors.some((message) => /Firebase/.test(message)));
   dom.window.close();
 });
 

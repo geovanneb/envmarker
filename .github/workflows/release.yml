@@ -8,6 +8,7 @@ name: Release
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   FIREBASE_CONFIG_JSON   Firebase web config for remote alert messages
 #                          (public by design, kept out of the repository).
+# Environment "chrome-web-store" variable: CWS_PUBLISHER_ID (Developer Dashboard).
 # Environment "chrome-web-store" secrets:
 #   CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN
 #   (Chrome Web Store API: developer.chrome.com/docs/webstore/using-api)
@@ -76,12 +77,14 @@ jobs:
           path: package
       - name: Upload and publish
         env:
+          PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
           EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
           CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
+          : "${PUBLISHER_ID:?Set CWS_PUBLISHER_ID in the chrome-web-store environment}"
           zip=""
           for f in package/*.zip; do case "$f" in *firefox*) ;; *) zip="$f" ;; esac; done
           test -n "$zip"
@@ -89,11 +92,19 @@ jobs:
             --data-urlencode "client_id=${CLIENT_ID}" \
             --data-urlencode "client_secret=${CLIENT_SECRET}" \
             --data-urlencode "refresh_token=${REFRESH_TOKEN}" \
-            --data-urlencode "grant_type=refresh_token" | jq -r .access_token)"
+            --data-urlencode "grant_type=refresh_token" | jq -er .access_token)"
           echo "::add-mask::${token}"
-          curl -fsS -X PUT -H "Authorization: Bearer ${token}" -H "x-goog-api-version: 2" \
-            -T "$zip" "https://www.googleapis.com/upload/chromewebstore/v1.1/items/${EXTENSION_ID}" | tee upload.json
-          jq -e '.uploadState == "SUCCESS"' upload.json
-          curl -fsS -X POST -H "Authorization: Bearer ${token}" -H "x-goog-api-version: 2" -H "Content-Length: 0" \
-            "https://www.googleapis.com/chromewebstore/v1.1/items/${EXTENSION_ID}/publish" | tee publish.json
-          jq -e '.status | index("OK")' publish.json
+          api="https://chromewebstore.googleapis.com"
+          item="v2/publishers/${PUBLISHER_ID}/items/${EXTENSION_ID}"
+          auth="Authorization: Bearer ${token}"
+          state=$(curl -fsS -X POST -H "$auth" -H 'Content-Type: application/zip' \
+            -T "$zip" "${api}/upload/${item}:upload" | jq -er '.uploadState')
+          for ((i=0; i<60; i++)); do
+            [[ "$state" == IN_PROGRESS ]] || break
+            sleep 5
+            state=$(curl -fsS -H "$auth" "${api}/${item}:fetchStatus" | jq -er '.lastAsyncUploadState')
+          done
+          [[ "$state" == SUCCEEDED ]] || { echo "::error::Upload state: $state"; exit 1; }
+          curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
+            -d '{}' "${api}/${item}:publish" | tee publish.json
+          jq -e '.state == "PENDING_REVIEW" or .state == "PUBLISHED" or .state == "STAGED" or .state == "PUBLISHED_TO_TESTERS"' publish.json

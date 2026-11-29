@@ -11,19 +11,11 @@ function loadScript(src) {
 	});
   }
   
-  // Load util.js: use importScripts if available; otherwise, dynamically load.
-  if (typeof importScripts === 'function') {
-	importScripts("scripts/defaults.js", "scripts/util.js", "scripts/env.js", "scripts/managed.js");
-  } else {
-	loadScript("scripts/defaults.js")
-	  .then(() => loadScript("scripts/util.js"))
-	  .then(() => loadScript("scripts/env.js"))
-	  .then(() => loadScript("scripts/managed.js"))
-	  .catch(err => {
-		console.error("Error loading background scripts:", err);
-	  });
-  }
-  
+// The Firefox manifest loads these scripts in order before this page runs.
+if (typeof importScripts === 'function') {
+  importScripts("scripts/defaults.js", "scripts/util.js", "scripts/env.js", "scripts/managed.js");
+}
+
   var ENV_SETTINGS = [];
   var HOSTED_FILE = "";
   var AUTO_IMPORT = 0;
@@ -58,8 +50,7 @@ function loadScript(src) {
 
 var MANAGED_SYNC_ALARM = 'managed_sync';
 var MANAGED_SYNC_MINUTES = 5;
-// Same key as EnvManaged.SESSION_KEY (a literal: Firefox loads managed.js later).
-var SESSION_KEY = 'connection';
+var SESSION_KEY = EnvManaged.SESSION_KEY;
 
 function _localGet(key) {
 	return new Promise(function(resolve) {
