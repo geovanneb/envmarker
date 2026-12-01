@@ -3,12 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
+const {unrefIntervals} = require('./jsdom-timers');
 
 function setup(optionsPage = false) {
   const dom = new JSDOM(optionsPage ? fs.readFileSync(path.join(__dirname, '../app/html/options.html'), 'utf8') : '<body><table><tbody id="tbody"></tbody></table>' +
     ['hosted-file', 'auto-import', 'save', 'more', 'export', 'import', 'btn-import', 'import-status', 'local-import-status', 'notifications-container', 'team-connect', 'team-learn', 'team-status', 'team-optional', 'account-open-app', 'team-rules-edit', 'account-sync', 'account-disconnect', 'account-confirm-no', 'account-confirm-yes', 'tab-local', 'tab-team'].map(id => `<input id="${id}">`).join(''),
     {url: 'https://example.com/#production', runScripts: 'outside-only'});
-  const w = dom.window;
+  const w = unrefIntervals(dom.window);
   const writes = [];
   const state = {env_settings: [], last_update: 1};
   const local = {};

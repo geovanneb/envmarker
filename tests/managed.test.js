@@ -4,6 +4,7 @@
 // are still required before release (see docs/MVP-PLAN.md, M4).
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const {unrefIntervals} = require('./jsdom-timers');
 const fs = require('node:fs');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
@@ -18,7 +19,7 @@ const read = (file) => {
 
 function page(url = 'https://app.example.com/home') {
   const dom = new JSDOM('<body></body>', {url, runScripts: 'outside-only'});
-  const w = dom.window;
+  const w = unrefIntervals(dom.window);
   const sync = {current_state: {env_settings: [], last_update: 1}};
   const local = {};
   const listeners = {};
@@ -370,6 +371,95 @@ test('hiding from the popup survives SPA navigation in the same tab', () => {
   ask('toggle');
   w.history.pushState({}, '', '/b');
   assert.equal(w.document.getElementById('chrome-envmarker').style.display, 'none');
+  dom.window.close();
+});
+
+// Safari runs no "world": "MAIN" content script and the Firefox manifest
+// does not load history-hook.js: the label only followed pushState there
+// after a reload. Without the hook, the page script notices the new address.
+function withTimers(w) {
+  const ticks = [];
+  w.setInterval = (fn) => { ticks.push(fn); return ticks.length; };
+  w.clearInterval = (id) => { ticks[id - 1] = null; };
+  return () => ticks.forEach((fn) => fn && fn());
+}
+
+test('without the page hook, the label follows pushState on the next check', () => {
+  const {w, dom, sync, load} = page('https://app.example.com/');
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'ADMIN', address: '/admin', color: 'ff0000', position: 1}];
+  const tick = withTimers(w);
+  load('scripts/modal.js');
+  w.history.pushState({}, '', '/admin/users');
+  assert.equal(w.document.getElementById('chrome-envmarker'), null, 'not seen before the check');
+  tick();
+  assert.equal(w.document.querySelectorAll('#chrome-envmarker').length, 1);
+  tick();
+  assert.equal(w.document.querySelectorAll('#chrome-envmarker').length, 1, 'same address: no redraw');
+  w.history.pushState({}, '', '/home');
+  tick();
+  assert.equal(w.document.getElementById('chrome-envmarker'), null);
+  dom.window.close();
+});
+
+test('with the Navigation API, pushState is seen without polling', () => {
+  const {w, dom, sync, load} = page('https://app.example.com/');
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'ADMIN', address: '/admin', color: 'ff0000', position: 1}];
+  let polls = 0;
+  w.setInterval = () => { polls++; return 1; };
+  w.navigation = new w.EventTarget();
+  load('scripts/modal.js');
+  assert.equal(polls, 0);
+  w.history.pushState({}, '', '/admin');
+  w.navigation.dispatchEvent(new w.Event('currententrychange'));
+  assert.equal(w.document.querySelectorAll('#chrome-envmarker').length, 1);
+  dom.window.close();
+});
+
+test('a hidden tab is not polled and catches up when shown', () => {
+  const {w, dom, sync, load} = page('https://app.example.com/');
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'ADMIN', address: '/admin', color: 'ff0000', position: 1}];
+  const tick = withTimers(w);
+  let state = 'hidden';
+  Object.defineProperty(w.document, 'visibilityState', {get: () => state});
+  load('scripts/modal.js');
+  w.history.pushState({}, '', '/admin');
+  tick();
+  assert.equal(w.document.getElementById('chrome-envmarker'), null);
+  state = 'visible';
+  w.document.dispatchEvent(new w.Event('visibilitychange'));
+  assert.equal(w.document.querySelectorAll('#chrome-envmarker').length, 1);
+  dom.window.close();
+});
+
+test('the page hook and the address check never draw the label twice', () => {
+  const {w, dom, sync, load} = page('https://app.example.com/');
+  sync.current_state.env_settings = [{uuid: 'l1', name: 'ADMIN', address: '/admin', color: 'ff0000', position: 1}];
+  const tick = withTimers(w);
+  load('scripts/modal.js');
+  load('scripts/history-hook.js');
+  let reads = 0;
+  const get = w.chrome.storage.sync.get;
+  w.chrome.storage.sync.get = (d, cb) => { reads++; get(d, cb); };
+  w.history.pushState({}, '', '/admin');
+  tick();
+  assert.equal(reads, 1, 'the check sees the address the hook already handled');
+  assert.equal(w.document.querySelectorAll('#chrome-envmarker').length, 1);
+  dom.window.close();
+});
+
+test('an orphaned page script stops checking the address', () => {
+  const {w, dom, load} = page();
+  const tick = withTimers(w);
+  load('scripts/modal.js');
+  let calls = 0;
+  w.chrome.storage.sync.get = () => { calls++; throw new Error('Extension context invalidated.'); };
+  w.history.pushState({}, '', '/elsewhere');
+  tick();
+  assert.equal(calls, 1);
+  w.history.pushState({}, '', '/again');
+  tick();
+  w.document.dispatchEvent(new w.Event('visibilitychange'));
+  assert.equal(calls, 1);
   dom.window.close();
 });
 

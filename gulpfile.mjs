@@ -13,7 +13,10 @@ import replace from 'gulp-replace';
 import rename from 'gulp-rename'; // For renaming files
 import { resolveEnv } from './build/envConfig.mjs';
 
-let isFirefoxBuild = false;
+// Store the package is for: chrome, edge, opera (same Chromium MV3 build)
+// or firefox (manifest_firefox.json). Safari is converted from the Chromium
+// build on macOS by build/package-safari.sh.
+let packageTarget = 'chrome';
 
 // Output folder. The e2e suite builds into its own folder so it never
 // overwrites the dist/ loaded in a developer's browser.
@@ -271,9 +274,7 @@ gulp.task('zip', gulp.series(async () => {
   const manifestContent = await fs.readFile(`${DIST}/manifest.json`, 'utf8');
   const manifest = JSON.parse(manifestContent);
 
-  const zipFileName = isFirefoxBuild 
-    ? `Environment Marker-${manifest.version}-firefox.zip` 
-    : `Environment Marker-${manifest.version}.zip`;
+  const zipFileName = `Environment Marker-${manifest.version}-${packageTarget}.zip`;
 
   // Ensure the package directory exists
   await fs.mkdir('package', { recursive: true });
@@ -330,30 +331,15 @@ gulp.task('build:firefox', gulp.series(
   'verify-build'
 ));
 
-// Package task for default build
-gulp.task('package', gulp.series(
-  'build',
-  'zip',
-  (done) => { 
-    done(); // Signal completion
-  }
-));
+const target = (name) => Object.assign((done) => { packageTarget = name; done(); }, {displayName: `target:${name}`});
 
-// Task to set the Firefox build flag
-gulp.task('set-firefox', (done) => {
-  isFirefoxBuild = true;
-  done();
-});
-
-// Package task for Firefox build
-gulp.task('package:firefox', gulp.series(
-  'set-firefox',
-  'build:firefox',
-  'zip',
-  (done) => { 
-    done(); // Signal completion
-  }
-));
+// One zip per store. Chrome, Edge and Opera take the same Chromium build;
+// each gets its own file so a release lists one package per store.
+gulp.task('package', gulp.series(target('chrome'), 'build', 'zip'));
+gulp.task('package:edge', gulp.series(target('edge'), 'build', 'zip'));
+gulp.task('package:opera', gulp.series(target('opera'), 'build', 'zip'));
+gulp.task('package:firefox', gulp.series(target('firefox'), 'build:firefox', 'zip'));
+gulp.task('package:all', gulp.series('package', 'package:edge', 'package:opera', 'package:firefox'));
 
 // Default task: build and then watch files
 gulp.task('default', gulp.series(

@@ -3,6 +3,7 @@
 // hosted-file import, alarms and remote alert messages.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const {unrefIntervals} = require('./jsdom-timers');
 const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
@@ -783,7 +784,7 @@ test('worker: remote alert messages are fetched only when the build has a Fireba
 test('content script: toggle without a marker, domain and local rule updates', () => {
   const fake = fakeChrome({sync: {current_state: {env_settings: [{uuid: 'a', name: 'A', address: 'nomatch.test', color: 'ff0000', position: 1}], last_update: 1}}});
   const dom = new JSDOM('<body></body>', {url: 'https://shop.example.com/x', runScripts: 'outside-only'});
-  const w = dom.window;
+  const w = unrefIntervals(dom.window);
   w.chrome = fake.chrome;
   w.textFit = () => {};
   ['scripts/defaults.js', 'scripts/matcher.js', 'scripts/managed.js', 'scripts/modal.js'].forEach((f) => w.eval(source(f)));

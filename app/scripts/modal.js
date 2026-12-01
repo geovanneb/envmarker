@@ -69,9 +69,14 @@ var ORPHANED = false;
 
 function _detach() {
 	ORPHANED = true;
-	window.removeEventListener('hashchange', _addEnvironmentLabel);
-	window.removeEventListener('popstate', _addEnvironmentLabel);
-	window.removeEventListener('envmarker:locationchange', _addEnvironmentLabel);
+	window.removeEventListener('hashchange', _onLocationChange);
+	window.removeEventListener('popstate', _onLocationChange);
+	window.removeEventListener('envmarker:locationchange', _onLocationChange);
+	document.removeEventListener('visibilitychange', _checkLocation);
+	if (window.navigation && typeof window.navigation.removeEventListener === 'function') {
+		window.navigation.removeEventListener('currententrychange', _checkLocation);
+	}
+	if (URL_POLL) clearInterval(URL_POLL);
 	if (WATCHER) WATCHER.disconnect();
 	if (DIALOG_WATCHER) DIALOG_WATCHER.disconnect();
 }
@@ -338,9 +343,37 @@ _addEnvironmentLabel();
 
 // SPA navigation: hash changes, back/forward, and pushState/replaceState
 // (reported by scripts/history-hook.js, which runs in the page's world).
-window.addEventListener('hashchange', _addEnvironmentLabel);
-window.addEventListener('popstate', _addEnvironmentLabel);
-window.addEventListener('envmarker:locationchange', _addEnvironmentLabel);
+var LAST_HREF = window.location.href;
+var URL_POLL_MS = 1000;
+var URL_POLL = null;
+
+function _onLocationChange() {
+	LAST_HREF = window.location.href;
+	_addEnvironmentLabel();
+}
+
+/** Redraws only when the address really changed since the last redraw. */
+function _checkLocation() {
+	if (window.location.href !== LAST_HREF) _onLocationChange();
+}
+
+window.addEventListener('hashchange', _onLocationChange);
+window.addEventListener('popstate', _onLocationChange);
+window.addEventListener('envmarker:locationchange', _onLocationChange);
+
+// Safari has no "world": "MAIN" content scripts and the Firefox manifest does
+// not load the hook, so pushState there was only seen on reload. The
+// Navigation API reports it to this isolated script too; without it, the
+// address is compared once a second while the tab is visible (a string
+// compare, nothing read from the page).
+if (window.navigation && typeof window.navigation.addEventListener === 'function') {
+	window.navigation.addEventListener('currententrychange', _checkLocation);
+} else {
+	URL_POLL = setInterval(function() {
+		if (document.visibilityState !== 'hidden') _checkLocation();
+	}, URL_POLL_MS);
+}
+document.addEventListener('visibilitychange', _checkLocation);
 
 // Rules edited in the options page or refreshed by a team sync.
 if (chrome.storage.onChanged) {

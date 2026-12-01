@@ -2,6 +2,7 @@
 // each reproducing what the reporter described. Reviewed 28/11/2026.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const {unrefIntervals} = require('./jsdom-timers');
 const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
@@ -66,7 +67,7 @@ function chromeWithQuota(initial = {}) {
 /** A page with the content script running on `url`. */
 function contentScript(url, fake, {textFit} = {}) {
   const dom = new JSDOM('<!doctype html><body></body>', {url, runScripts: 'outside-only'});
-  const w = dom.window;
+  const w = unrefIntervals(dom.window);
   w.chrome = fake.chrome;
   if (textFit) w.textFit = textFit;
   ['scripts/defaults.js', 'scripts/matcher.js', 'scripts/managed.js', 'scripts/modal.js'].forEach((f) => w.eval(source(f)));

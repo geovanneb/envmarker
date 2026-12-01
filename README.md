@@ -55,6 +55,8 @@ npm run check:compat   # built JS must run on the browserslist minimum (Chrome 1
 npm run build          # Chrome build in dist/, production
 npm run build:dev      # Chrome build in dist/, every URL on DEV (backend, web app, site)
 npm run build:firefox  # Firefox build in dist/
+npm run package:all    # one zip per store in package/: chrome, edge, opera, firefox
+npm run package:safari # Xcode project for Safari (macOS with Xcode only)
 ```
 
 `app/config/firebase-config.json` (not versioned, see the template) enables the
@@ -82,9 +84,13 @@ pages or scripts (QA 01/12/2026: a DEV build sent "Help and docs" to
 production). `npm run build:dev` sets all three for DEV.
 
 Release builds of the official extension get `app/config/firebase-config.json`
-from the build machine, never from this repository. The values in it are a
-Firebase web config (public by design, and visible in any published
-extension); access is controlled by the backend, not by hiding them.
+from the `FIREBASE_CONFIG_JSON` repository variable in the release workflow,
+never from this repository, and the release fails without it. The values in
+it are a Firebase web config (public by design, and visible in any published
+extension); access is controlled by API key restrictions and the backend, not
+by hiding them. To try remote messages in your own build, copy
+`app/config/firebase-config.template.json` to `firebase-config.json` and fill
+it with a web config from your own Firebase project.
 
 ---
 
@@ -132,7 +138,7 @@ This project uses [Gulp](https://gulpjs.com/) to automate build tasks. Here’s 
   Watches source files (CSS, HTML, images, manifests, locales, and JavaScript) and automatically runs the corresponding tasks upon changes.
 
 - **zip**  
-  Packages the entire `dist` folder into a ZIP file. The ZIP is named based on the extension version from the manifest (e.g., `Environment Marker-<version>.zip`) and saved in the `package` folder.
+  Packages the entire `dist` folder into a ZIP file. The ZIP is named based on the extension version from the manifest and target store (e.g., `Environment Marker-<version>-chrome.zip`) and saved in the `package` folder.
 
 - **build**  
   Runs a full build for the default (Chrome) version:
@@ -147,8 +153,14 @@ This project uses [Gulp](https://gulpjs.com/) to automate build tasks. Here’s 
 - **package**  
   Runs the default build followed by the ZIP packaging task for Chrome.
 
+- **package:edge** / **package:opera**  
+  The same Chromium build as Chrome, zipped under the store's name.
+
 - **package:firefox**  
   Runs the Firefox build followed by the ZIP packaging task for Firefox.
+
+- **package:all**  
+  Chrome, Edge, Opera and Firefox zips in one run.
 
 - **default**  
   Runs the default build and starts the file watcher.
@@ -180,21 +192,25 @@ gulp build:firefox
 
 ### Packaging the Extension
 
-After building the extension, package it into a ZIP file for distribution.
+One package per store, in the `package` folder, named after the manifest
+version and the store:
 
-For the default (Chrome) build:
+| Store | Command | File |
+| --- | --- | --- |
+| Chrome Web Store | `npm run package` | `Environment Marker-<version>-chrome.zip` |
+| Edge Add-ons | `npm run package:edge` | `Environment Marker-<version>-edge.zip` |
+| Opera add-ons | `npm run package:opera` | `Environment Marker-<version>-opera.zip` |
+| Firefox Add-ons | `npm run package:firefox` | `Environment Marker-<version>-firefox.zip` |
+| Safari (Mac App Store) | `npm run package:safari` | `Environment Marker-<version>-safari-xcode.zip` |
 
-```bash
-gulp package
-```
+Chrome, Edge and Opera take the same Chromium build. `npm run package:all`
+makes those four zips. Safari needs macOS with Xcode: the script converts the
+Chromium build with `safari-web-extension-converter`, compiles the app
+unsigned to prove it builds, and zips the Xcode project. Signing and the App
+Store upload are done in Xcode with the Apple Developer team.
 
-For the Firefox build:
-
-```bash
-gulp package:firefox
-```
-
-The resulting ZIP file will be located in the `package` folder and will be named according to the version specified in the manifest (e.g., `Environment Marker-1.0.0.zip`).
+Pushing a tag `v<version>` runs the release workflow, which builds all five
+packages and attaches them to a GitHub release.
 
 ### Running the Watcher
 

@@ -1,8 +1,9 @@
 name: Validate extension
 
 # Every pull request and every push to the main branches: the full test
-# suite with coverage thresholds, the Chrome and Firefox packages, browser
-# compatibility of the shipped JavaScript and a dependency audit. The
+# suite with coverage thresholds, the Chrome, Edge, Opera, Firefox and Safari
+# packages, browser compatibility of the shipped JavaScript and a dependency
+# audit. The
 # "regression" job is the required status check of the master ruleset.
 on:
   pull_request:
@@ -34,6 +35,8 @@ jobs:
       - run: npm run package
       # Shipped JS must keep working on the minimum browsers (browserslist).
       - run: npm run check:compat
+      - run: npm run package:edge
+      - run: npm run package:opera
       - run: npm run package:firefox
       - run: npm audit --audit-level=high
       - uses: actions/upload-artifact@v6
@@ -41,3 +44,20 @@ jobs:
           name: packages
           path: package/*.zip
           retention-days: 14
+
+  # The Safari conversion breaks on manifest keys the converter rejects; catch
+  # it on the pull request instead of on the release tag. Builds without the
+  # Firebase config, like any fork.
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npm run package:safari
