@@ -611,7 +611,7 @@ function bridge(url, {privateWindow = false} = {}) {
   const w = dom.window;
   const sent = [];
   const replies = [];
-  w.chrome = {runtime: {getManifest: () => ({version: '9.9'}), lastError: null,
+  w.chrome = {runtime: {id: 'ext-id', getManifest: () => ({version: '9.9'}), lastError: null,
     sendMessage(msg, cb) { sent.push(msg); cb({ok: true, status: 'ok'}); }}};
   if (privateWindow) w.chrome.extension = {inIncognitoContext: true};
   w.addEventListener('message', (e) => { if (e.data && e.data.source === 'environment-marker-extension') replies.push(e.data); });
@@ -683,6 +683,61 @@ test('bridge: answers the app page whether this browser is connected (no token)'
   post({source: 'environment-marker-app', type: 'status'});
   await tick();
   assert.equal(replies.filter((r) => r.type === 'status').at(-1).connected, false);
+  dom.window.close();
+});
+
+// QA 01/12/2026: after the extension was reloaded with the app open, the
+// script left in the tab threw "Uncaught Error: Extension context
+// invalidated" (connect-bridge.js) and the page waited for an answer that
+// never came. Orphaned, it tells the page to reload and stays silent.
+test('bridge: orphaned by an extension reload, it never throws and asks for a page reload', async () => {
+  const {w, dom, sent, replies, tick, post} = bridge(APP + '/orgs/acme/members');
+  const errors = [];
+  w.addEventListener('error', (e) => errors.push(e.message));
+  w.chrome.runtime.sendMessage = () => { throw new Error('Extension context invalidated.'); };
+  post({source: 'environment-marker-app', type: 'connect', token: TOKEN, uid: 'u1', expiresAt: 5});
+  await tick();
+  assert.deepEqual(errors, []);
+  const result = replies.find((r) => r.type === 'connect-result');
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 'extension_reloaded');
+  assert.equal(w.document.documentElement.getAttribute('data-envmarker-extension'), null, 'the page no longer sees an extension');
+  // Detached: later requests get no answer, like a missing extension.
+  const before = replies.length;
+  post({source: 'environment-marker-app', type: 'ping'});
+  post({source: 'environment-marker-app', type: 'status'});
+  await tick();
+  assert.equal(replies.length, before);
+  assert.equal(sent.length, 0);
+  dom.window.close();
+});
+
+test('bridge: a context already gone answers disconnect and ignores ping and status', async () => {
+  const {w, dom, sent, replies, tick, post} = bridge(APP + '/account/extension');
+  delete w.chrome.runtime.id; // what Chrome shows an orphaned content script
+  post({source: 'environment-marker-app', type: 'disconnect'});
+  await tick();
+  const result = replies.find((r) => r.type === 'disconnect-result');
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 'extension_reloaded');
+  const before = replies.length;
+  post({source: 'environment-marker-app', type: 'ping'});
+  post({source: 'environment-marker-app', type: 'status'});
+  await tick();
+  assert.equal(replies.length, before);
+  assert.equal(sent.length, 0);
+  dom.window.close();
+});
+
+test('bridge: ping on an orphaned page gets no answer', async () => {
+  const {w, dom, replies, tick, post} = bridge(APP + '/account/extension');
+  await tick();
+  const before = replies.length;
+  delete w.chrome.runtime.id;
+  post({source: 'environment-marker-app', type: 'ping'});
+  await tick();
+  assert.equal(replies.length, before);
+  assert.equal(w.document.documentElement.getAttribute('data-envmarker-extension'), null);
   dom.window.close();
 });
 

@@ -24,17 +24,49 @@
 		window.postMessage(message, window.location.origin);
 	}
 
+	// After the extension is reloaded or updated, this script stays in open
+	// app tabs, orphaned: chrome.runtime.sendMessage throws "Extension context
+	// invalidated" (logged against this file) and the page waited for an
+	// answer that never came. Orphaned, it tells a connect or disconnect to
+	// reload the page and otherwise stays silent, like a missing extension.
+	var orphaned = false;
+
+	function orphan() {
+		orphaned = true;
+		window.removeEventListener('message', onMessage);
+		document.documentElement.removeAttribute('data-envmarker-extension');
+	}
+
+	/** Sends to the service worker; false when this script is orphaned. */
+	function send(message, callback) {
+		if (orphaned) return false;
+		try {
+			if (!chrome.runtime || !chrome.runtime.id) { orphan(); return false; }
+			chrome.runtime.sendMessage(message, callback);
+			return true;
+		} catch (e) {
+			orphan();
+			return false;
+		}
+	}
+
+	var RELOADED = 'extension_reloaded';
+
 	document.documentElement.setAttribute('data-envmarker-extension', version);
 	reply({type: 'ready', version: version, privateWindow: privateWindow});
 
-	window.addEventListener('message', function (event) {
+	function onMessage(event) {
 		if (event.source !== window || event.origin !== window.location.origin) return;
 		var data = event.data;
 		if (!data || data.source !== APP) return;
-		if (data.type === 'ping') { reply({type: 'ready', version: version, privateWindow: privateWindow}); return; }
+		if (data.type === 'ping') {
+			if (!chrome.runtime || !chrome.runtime.id) { orphan(); return; }
+			reply({type: 'ready', version: version, privateWindow: privateWindow});
+			return;
+		}
 		if (data.type === 'status') {
 			// Lets the app mark "This browser"; never includes the token.
-			chrome.runtime.sendMessage({action: 'connectionStatus'}, function (response) {
+			send({action: 'connectionStatus'}, function (response) {
 				var ok = !chrome.runtime.lastError && response && response.ok;
 				reply({
 					type: 'status',
@@ -53,11 +85,11 @@
 				reply({type: 'disconnect-result', ok: false, status: 'private_window', message: PRIVATE_WINDOW_MESSAGE});
 				return;
 			}
-			chrome.runtime.sendMessage({action: 'disconnectExtension'}, function (response) {
+			if (!send({action: 'disconnectExtension'}, function (response) {
 				var failed = chrome.runtime.lastError || !response || !response.ok;
 				reply({type: 'disconnect-result', ok: !failed,
 					message: failed ? ((response && response.message) || 'The extension did not respond.') : null});
-			});
+			})) reply({type: 'disconnect-result', ok: false, status: RELOADED, message: null});
 			return;
 		}
 		if (data.type !== 'connect') return;
@@ -65,7 +97,7 @@
 			reply({type: 'connect-result', ok: false, status: 'private_window', message: PRIVATE_WINDOW_MESSAGE});
 			return;
 		}
-		chrome.runtime.sendMessage({
+		if (!send({
 			action: 'connectExtension',
 			token: data.token,
 			uid: data.uid,
@@ -78,6 +110,8 @@
 				status: response && response.status,
 				message: failed ? ((response && response.message) || 'The extension did not respond.') : null
 			});
-		});
-	});
+		})) reply({type: 'connect-result', ok: false, status: RELOADED, message: null});
+	}
+
+	window.addEventListener('message', onMessage);
 })();
