@@ -50,7 +50,16 @@ body {
 #quick-configuration label { margin-bottom: 2px; }
 #quick-configuration input.form-input, #quick-configuration select { padding-top: .3rem; padding-bottom: .3rem; }
 .position-container { display: flex; align-items: center; gap: 10px; }
-.container-md .position-container select.position { flex: 1; width: auto; float: none; }
+/* QA 01/12/2026 (Edge, pt-BR): a flex item never shrinks below its longest
+   option ("Superior Esquerdo"), so the select overflowed its column and the
+   preview landed on the Font select (pt-BR, es, it, ru, vi). The select
+   shrinks and cuts its text; the 30px preview keeps its size. */
+.container-md .position-container select.position { flex: 1; width: auto; min-width: 0; float: none; text-overflow: ellipsis; }
+.position-container .position-preview { flex: none; }
+/* The Font select only shows "Auto" or "60px": Position takes the room its
+   longest label needs (164px in pt-BR and vi). */
+#quick-configuration .col-position { width: 60%; }
+#quick-configuration .col-font { width: 40%; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
 
 /* Team rules (connected, EXT-01): secondary, compact. Disconnecting is rare
