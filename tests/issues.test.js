@@ -213,3 +213,21 @@ test('#22: the ribbon turns almost transparent while the pointer is over it', as
   await flush();
   assert.equal(ribbon.style.opacity, '');
 });
+
+// Chrome Web Store support, 11/01/2025: the popup header read "Enrivonment
+// Marker Extension". The header is the logo now; no text may bring it back.
+test('support: no misspelling of "Environment" in any language or page', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const app = path.join(__dirname, '../app');
+  const files = [
+    ...fs.readdirSync(path.join(app, '_locales')).map((l) => path.join(app, '_locales', l, 'messages.json')),
+    ...fs.readdirSync(path.join(app, 'html')).map((f) => path.join(app, 'html', f)),
+  ];
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const typo of [/Enrivonment/i, /Envrionment/i, /Enviroment/i, /Enviornment/i, /Environmnet/i]) {
+      assert.doesNotMatch(text, typo, `${path.relative(app, file)}: ${typo}`);
+    }
+  }
+});

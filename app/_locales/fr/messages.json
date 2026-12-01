@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "Aide et documentation"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Coin sur mon écran"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Utiliser le coin de l’équipe"
+  },
+  "__CornerNotSaved__": {
+    "message": "Le coin n’a pas été enregistré. Réessayez."
+  },
+  "__CornerForYou__": {
+    "message": "Pour vous seul, dans tous vos navigateurs. Le nom et la couleur restent ceux de l’équipe."
+  },
+  "__CornerSaving__": {
+    "message": "Enregistrement…"
+  },
+  "__CornerOf__": {
+    "message": "Coin de $NAME$ sur mon écran",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Coin de l’équipe ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

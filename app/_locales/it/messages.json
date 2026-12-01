@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "Guida e documentazione"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Angolo sul mio schermo"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Usa l’angolo del team"
+  },
+  "__CornerNotSaved__": {
+    "message": "L’angolo non è stato salvato. Riprova."
+  },
+  "__CornerForYou__": {
+    "message": "Solo per te, in tutti i tuoi browser. Nome e colore restano quelli del team."
+  },
+  "__CornerSaving__": {
+    "message": "Salvataggio…"
+  },
+  "__CornerOf__": {
+    "message": "Angolo di $NAME$ sul mio schermo",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Angolo del team ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

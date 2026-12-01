@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "Справка и документация"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Угол на моём экране"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Как у команды"
+  },
+  "__CornerNotSaved__": {
+    "message": "Угол не сохранён. Попробуйте ещё раз."
+  },
+  "__CornerForYou__": {
+    "message": "Только для вас, во всех ваших браузерах. Название и цвет остаются командными."
+  },
+  "__CornerSaving__": {
+    "message": "Сохранение…"
+  },
+  "__CornerOf__": {
+    "message": "Угол $NAME$ на моём экране",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Угол команды ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

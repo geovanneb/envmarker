@@ -78,6 +78,14 @@ function _get_index(uuid, config) {
 	return i;
 }
 
+/** True for the first-run example rule exactly as installed (defaults.js). */
+function _isPristineExample(rule) {
+	var example = envmarkerDefaultState().env_settings[0];
+	return !!rule && rule.uuid === example.uuid && rule.name === example.name &&
+		rule.address === example.address && String(rule.position) === String(example.position) &&
+		String(rule.color).replace(/\s/g, '') === example.color.replace(/\s/g, '');
+}
+
 // Merges imported settings with current one
 function _mergeSettings(newconfig, env_settings, hosted_file, auto_import, callback) {
 	newconfig = _normalizeSettings(newconfig);
@@ -85,11 +93,16 @@ function _mergeSettings(newconfig, env_settings, hosted_file, auto_import, callb
 
 	for(var i = 0; i<env_settings.length; i++) {
 		var exists = false;
+		// The untouched first-run example is not a choice the person made.
+		// Its id is the same in every install, so a file exported from an
+		// edited example carries it too (Web Store support, 04/09/2026: an
+		// imported frame came back as the example's ribbon).
+		var pristine = _isPristineExample(env_settings[i]);
 		for(var j = 0; j<newconfig.length; j++) {
 			if(env_settings[i].uuid && env_settings[i].uuid == newconfig[j].uuid) {
 				exists = true;
 				// Keep position set locally
-				config[_get_index(env_settings[i].uuid, config)].position = env_settings[i].position;
+				if (!pristine) config[_get_index(env_settings[i].uuid, config)].position = env_settings[i].position;
 			}
 		}
 		if(!exists) {

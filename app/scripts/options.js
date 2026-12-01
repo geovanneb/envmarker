@@ -383,6 +383,77 @@ function _el(tag, className, text) {
 	return el;
 }
 
+/**
+ * Corner column of a team rule. A ribbon gets a picker: each person may
+ * move it to another corner of their screen (saved to their account, so
+ * the web app and their other browsers follow). The rest of the label is
+ * the team's; a frame cannot move.
+ */
+// The last corner message, kept across the redraw the sync triggers.
+var CORNER_NOTE = null;
+
+function _teamCornerCell(org, project, rule) {
+	var key = org.orgId + '/' + project.projectId + '/' + rule.ruleId;
+	var cell = _el('td');
+	var team = CORNER_KEYS[rule.position] || CORNER_KEYS[1];
+	var teamText = _t(team[0], team[1]);
+	var size = rule.fontSize && rule.position !== 5 ? ' · ' + rule.fontSize + 'px' : '';
+	if (!EnvManaged.isRibbon(rule.position)) {
+		cell.textContent = teamText + size;
+		return cell;
+	}
+	var select = _el('select', 'team-corner-picker');
+	select.setAttribute('aria-label', _t('__CornerOf__', 'Corner of ' + rule.name + ' on my screen', [rule.name]));
+	var teamOption = _el('option', null, _t('__CornerTeamOption__', 'Team’s corner (' + teamText + ')', [teamText]));
+	teamOption.value = '';
+	select.appendChild(teamOption);
+	[2, 1, 4, 3].forEach(function(corner) {
+		if (corner === rule.position) return;
+		var option = _el('option', null, _t(CORNER_KEYS[corner][0], CORNER_KEYS[corner][1]));
+		option.value = String(corner);
+		select.appendChild(option);
+	});
+	select.value = rule.myPosition ? String(rule.myPosition) : '';
+	cell.appendChild(select);
+	if (size) cell.appendChild(_el('span', 'ui-text-meta', size));
+	var status = _el('p', 'ui-text-meta team-corner-status');
+	status.setAttribute('role', 'status');
+	if (CORNER_NOTE && CORNER_NOTE.key === key) {
+		status.className = CORNER_NOTE.className;
+		status.textContent = CORNER_NOTE.text;
+	}
+	cell.appendChild(status);
+	// Writes to this rule's status, also after the table was redrawn.
+	var note = function(className, text) {
+		CORNER_NOTE = {key: key, className: className, text: text};
+		[].forEach.call(document.querySelectorAll('.team-corner-status'), function(el) {
+			if (el.getAttribute('data-rule') === key) { el.className = className; el.textContent = text; }
+		});
+	};
+	status.setAttribute('data-rule', key);
+	select.addEventListener('change', function() {
+		var previous = rule.myPosition ? String(rule.myPosition) : '';
+		var corner = select.value ? Number(select.value) : null;
+		select.disabled = true;
+		note('ui-text-meta team-corner-status', _t('__CornerSaving__', 'Saving…'));
+		EnvManaged.setCorner({
+			position: rule.position,
+			teamPosition: rule.position,
+			managed: {orgId: org.orgId, projectId: project.projectId, ruleId: rule.ruleId}
+		}, corner).then(function() {
+			// The sync that follows re-renders this table with the new corner.
+			note('ui-text-meta team-corner-status', _t('__CornerForYou__', 'Only for you, in all your browsers. The name and color stay your team’s.'));
+		}, function(error) {
+			select.value = previous;
+			note('status-danger team-corner-status', _t('__CornerNotSaved__', 'The corner was not saved. Try again.') +
+				(error && error.message ? ' ' + error.message : ''));
+		}).then(function() {
+			select.disabled = false;
+		});
+	});
+	return cell;
+}
+
 function _teamRuleCount(state) {
 	var orgs = state && state.config && state.config.organizations || [];
 	return orgs.reduce(function(sum, org) {
@@ -446,11 +517,7 @@ function render_team_rules(state) {
 				row.appendChild(_el('td', null, regex ?
 					_t('__MatchHostRegex__', 'Hostname or URL matches ' + target, [target]) :
 					_t('__MatchUrlContains__', 'URL contains ' + target, [target])));
-				var corner = CORNER_KEYS[rule.position] || CORNER_KEYS[1];
-				var where = _t(corner[0], corner[1]);
-				// Same details as the local table: position, then a fixed font size.
-				if (rule.fontSize && rule.position !== 5) where += ' · ' + rule.fontSize + 'px';
-				row.appendChild(_el('td', null, where));
+				row.appendChild(_teamCornerCell(org, project, rule));
 				body.appendChild(row);
 			});
 			table.appendChild(body);

@@ -7,14 +7,12 @@ function set_button_label() {
 		}
 		
 		chrome.tabs.sendMessage(tabs[0].id, {action: 'isDisabled'}, function(response) {
-			if (chrome.runtime.lastError) {
-				// The page script is not there yet (page still loading) or
-				// cannot run (browser pages). Only hiding the label needs it.
-				document.getElementById('popup-text').innerText = chrome.i18n.getMessage('__ToggleNotPossible__');
-				document.getElementById('popup-button').style.display = 'none';
-				return;
-			}
-			if(!response || response.isDisabled === 'notSet') {
+			// No label to hide (no rule, page still loading, browser page):
+			// the row stays hidden, so the first thing in the popup is
+			// Quick configuration and not a "you can't" message (01/12/2026).
+			var nothingToToggle = chrome.runtime.lastError || !response || response.isDisabled === 'notSet';
+			document.getElementById('hide-show').hidden = !!nothingToToggle;
+			if (nothingToToggle) {
 				document.getElementById('popup-text').innerText = chrome.i18n.getMessage('__ToggleNotPossible__');
 				document.getElementById('popup-button').style.display = 'none';
 			} else {
@@ -53,14 +51,54 @@ function read_rules(callback) {
 	});
 }
 
+var TEAM_RULE = null;  // the team rule labeling this page, your corner applied
+
+function show_team_corner(rule) {
+	var box = document.getElementById('team-corner');
+	var teamPosition = rule.teamPosition !== undefined ? rule.teamPosition : rule.position;
+	box.hidden = !EnvManaged.isRibbon(teamPosition);
+	if (box.hidden) return;
+	document.getElementById('team-corner-select').value = String(rule.position);
+	document.getElementById('team-corner-reset').hidden = !rule.cornerOverride;
+}
+
+function save_team_corner(corner) {
+	if (!TEAM_RULE) return;
+	var hint = document.getElementById('team-corner-hint');
+	var select = document.getElementById('team-corner-select');
+	var previous = String(TEAM_RULE.position);
+	select.disabled = true;
+	hint.className = 'ui-text-meta';
+	hint.textContent = _t('__CornerSaving__', 'Saving…');
+	// Saved to the account (also in the web app); the sync that follows
+	// moves the label on every open page.
+	EnvManaged.setCorner(TEAM_RULE, corner).then(function() {
+		var base = TEAM_RULE;
+		var moved = corner !== null && String(corner) !== String(base.teamPosition);
+		TEAM_RULE = Object.assign({}, base, {position: moved ? Number(corner) : base.teamPosition, cornerOverride: moved});
+		show_team_corner(TEAM_RULE);
+		hint.className = 'ui-text-meta';
+		hint.textContent = _t('__CornerForYou__', 'Only for you, in all your browsers. The name and color stay your team’s.');
+	}, function(error) {
+		select.value = previous;
+		hint.className = 'status-danger';
+		hint.textContent = _t('__CornerNotSaved__', 'The corner was not saved. Try again.') +
+			(error && error.message ? ' ' + error.message : '');
+	}).then(function() {
+		select.disabled = false;
+	});
+}
+
 function show_managed_note(rule) {
+	TEAM_RULE = rule;
+	document.getElementById('managed-card').hidden = false;
+	show_team_corner(rule);
 	var note = document.getElementById('managed-note');
 	note.textContent = _t('__TeamManagedNote__',
 		'The "' + rule.name + '" label on this page comes from ' +
 		rule.managed.orgName + ' / ' + rule.managed.projectName +
 		'. Team rules can only be changed in the web app.',
 		[rule.name, rule.managed.orgName, rule.managed.projectName]);
-	note.hidden = false;
 	document.getElementById('quick-configuration').hidden = true;
 }
 
@@ -239,27 +277,6 @@ function dismiss_promo() {
 	document.getElementById('team-cta-learn').focus();
 }
 
-function disconnect_team() {
-	var button = document.getElementById('disconnect');
-	button.disabled = true;
-	chrome.runtime.sendMessage({action: 'disconnectExtension'}, function(response) {
-		var error = chrome.runtime.lastError;
-		if (!error && response && response.state) {
-			button.disabled = false;
-			return render_team_status(response.state);
-		}
-		// The service worker did not answer: unlink from here instead, so
-		// disconnecting never depends on it (found 25/11/2026).
-		EnvManaged.disconnectHere().then(function(state) {
-			button.disabled = false;
-			render_team_status(state);
-		}, function() {
-			button.disabled = false;
-			show_team_error();
-		});
-	});
-}
-
 function load_team_status() {
 	chrome.storage.local.get([EnvManaged.MANAGED_KEY, PROMO_DISMISSED_KEY], function(data) {
 		data = data || {};
@@ -315,9 +332,13 @@ document.getElementById('position').addEventListener('change', updatePreview);
 document.getElementById('color').addEventListener('change', updatePreview);
 document.getElementById('sync-now').addEventListener('click', sync_now);
 document.getElementById('connect').addEventListener('click', connect_team);
-document.getElementById('disconnect').addEventListener('click', disconnect_team);
 document.getElementById('team-cta-link').addEventListener('click', connect_team);
 document.getElementById('team-promo-connect').addEventListener('click', connect_team);
 document.getElementById('team-promo-dismiss').addEventListener('click', dismiss_promo);
 document.getElementById('open-web-app').addEventListener('click', open_web_app);
 document.getElementById('see-team-rules').addEventListener('click', see_team_rules);
+document.getElementById('team-corner-select').addEventListener('change', function(event) { save_team_corner(event.target.value); });
+document.getElementById('team-corner-reset').addEventListener('click', function() {
+	save_team_corner(null);
+	document.getElementById('team-corner-select').focus();
+});

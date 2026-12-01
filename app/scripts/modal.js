@@ -13,6 +13,7 @@ var AUTO_IMPORT = 0;
 // Hiding from the popup lasts for this tab, across SPA navigations.
 var MARKER_HIDDEN = false;
 var RENDERED_KEY = null;
+var HOST_REF = null; // the label drawn on this page, attached or not
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 	var marker = document.getElementById(MARKER_ID);
@@ -24,6 +25,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 			if (!marker) { sendResponse(false); break; }
 			MARKER_HIDDEN = marker.style.display !== 'none';
 			marker.style.display = MARKER_HIDDEN ? 'none' : 'block';
+			if (!MARKER_HIDDEN) _raise(marker);
 			sendResponse(true);
 			break;
 		case 'getConfig':
@@ -70,6 +72,8 @@ function _detach() {
 	window.removeEventListener('hashchange', _addEnvironmentLabel);
 	window.removeEventListener('popstate', _addEnvironmentLabel);
 	window.removeEventListener('envmarker:locationchange', _addEnvironmentLabel);
+	if (WATCHER) WATCHER.disconnect();
+	if (DIALOG_WATCHER) DIALOG_WATCHER.disconnect();
 }
 
 // Verify settings and add the label if this page matches.
@@ -88,7 +92,9 @@ function _readLabelState() {
 		HOSTED_FILE = syncState.hosted_file || '';
 		AUTO_IMPORT = syncState.auto_import || 0;
 		CURRENT_DOMAIN = window.location.hostname;
-		var managed = EnvMatcher.compile(EnvManaged.rulesFrom(managedState, Date.now()), 'managed');
+		// The person's own corner is already applied (EnvManaged.rulesFrom).
+		var teamRules = EnvManaged.rulesFrom(managedState, Date.now());
+		var managed = EnvMatcher.compile(teamRules, 'managed');
 		var local = EnvMatcher.compile(ENV_SETTINGS, 'local');
 		var match = EnvMatcher.findMatch(managed, local, window.location.href, window.location.hostname);
 		CURRENT_CONFIG = match || undefined;
@@ -160,6 +166,8 @@ function _render(match) {
 	var existing = document.getElementById(MARKER_ID);
 	if (key && key === RENDERED_KEY && existing && existing.isConnected) return;
 	if (existing) existing.remove();
+	if (HOST_REF && HOST_REF !== existing) HOST_REF.remove();
+	HOST_REF = null;
 	HOVER_TARGET = null;
 	RENDERED_KEY = key;
 	if (!match) return;
@@ -174,6 +182,7 @@ function _render(match) {
 	// a closed shadow root the page cannot restyle or read (S11).
 	var host = document.createElement('div');
 	host.id = MARKER_ID;
+	HOST_REF = host;
 	var hostStyle = {
 		position: 'fixed', margin: '0', padding: '0',
 		'z-index': '2147483647', 'pointer-events': 'none', 'user-select': 'none',
@@ -214,12 +223,99 @@ function _render(match) {
 		HOVER_TARGET = {host: host, ribbon: ribbon};
 	}
 
-	(document.body || document.documentElement).appendChild(host);
+	_attach(host);
 	if (text && !text.style.fontSize && typeof textFit === 'function') {
 		try {
 			textFit(text, {minFontSize: 15, maxFontSize: 45, detectMultiLine: true, alignVert: true,
 				alignHoriz: true, multiLine: false, reProcess: true});
 		} catch (e) { /* keep default size */ }
+	}
+}
+
+// Support reports (Web Store, 2018 to 2026):
+// - "The marker disappears once I am logged in": apps that rebuild the page
+//   after sign-in (body.innerHTML = ..., document.write, a new <body>)
+//   removed the label, and nothing put it back until a reload.
+// - A frameset page has no <body>: the label went into <frameset> and was
+//   never drawn. It now goes on <html>.
+// - A modal <dialog> (or another top-layer element) covered the label
+//   whatever its z-index. Where the browser has popovers (Chrome 114+), the
+//   label is a manual popover in the top layer, raised again when a modal
+//   opens.
+// The watch is cheap (direct children only, plus the `open` attribute) and
+// gives up for this page after REATTACH_LIMIT re-adds in REATTACH_WINDOW_MS,
+// so a page that keeps removing the label never ends in a tug of war.
+var REATTACH_LIMIT = 20;
+var REATTACH_WINDOW_MS = 10000;
+var REATTACHES = [];
+var WATCHER = null;
+var SUPPORTS_POPOVER = typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.showPopover === 'function';
+
+function _container() {
+	var body = document.body;
+	return body && body.tagName !== 'FRAMESET' ? body : document.documentElement;
+}
+
+function _raise(host) {
+	if (!SUPPORTS_POPOVER || !host.isConnected || host.style.display === 'none') return;
+	try {
+		if (host.matches(':popover-open')) host.hidePopover();
+		host.showPopover();
+	} catch (e) { /* not in the top layer: the z-index still applies */ }
+}
+
+function _attach(host) {
+	if (SUPPORTS_POPOVER) {
+		host.setAttribute('popover', 'manual');
+		// The browser's popover style must not frame or move the label.
+		['border:0', 'background:transparent', 'overflow:visible', 'color:inherit'].forEach(function(rule) {
+			var pair = rule.split(':');
+			host.style.setProperty(pair[0], pair[1], 'important');
+		});
+	}
+	_container().appendChild(host);
+	_raise(host);
+	_watch();
+}
+
+function _reattach() {
+	var host = HOST_REF;
+	if (!host || !RENDERED_KEY || host.isConnected || ORPHANED) return;
+	var now = Date.now();
+	REATTACHES = REATTACHES.filter(function(t) { return now - t < REATTACH_WINDOW_MS; });
+	if (REATTACHES.length >= REATTACH_LIMIT) return;
+	REATTACHES.push(now);
+	_container().appendChild(host);
+	_raise(host);
+}
+
+var WATCHED = [];
+var DIALOG_WATCHER = null;
+
+// Direct children of the document, <html> and <body> only: a removed label
+// or a new <body>. Never the whole subtree.
+function _watch() {
+	if (typeof MutationObserver !== 'function') return;
+	if (!WATCHER) {
+		WATCHER = new MutationObserver(function() {
+			if (HOST_REF && !HOST_REF.isConnected) _reattach();
+			_watch();
+		});
+	}
+	var targets = [document, document.documentElement, document.body].filter(Boolean);
+	var same = targets.length === WATCHED.length && targets.every(function(t, i) { return t === WATCHED[i]; });
+	if (!same) {
+		WATCHER.disconnect();
+		WATCHED = targets;
+		targets.forEach(function(t) { WATCHER.observe(t, {childList: true}); });
+	}
+	// Modal dialogs anywhere in the page: only their `open` attribute.
+	if (SUPPORTS_POPOVER && !DIALOG_WATCHER && document.documentElement) {
+		DIALOG_WATCHER = new MutationObserver(function(mutations) {
+			var opened = mutations.some(function(m) { return m.target.tagName === 'DIALOG' && m.target.hasAttribute('open'); });
+			if (opened && HOST_REF) _raise(HOST_REF);
+		});
+		DIALOG_WATCHER.observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
 	}
 }
 

@@ -1,55 +1,78 @@
-/* Popup. Tokens, typography and buttons come from design.css. */
+/* Popup. Tokens, typography and buttons come from design.css.
+ *
+ * Size (01/12/2026): Chrome and Firefox clamp popups to 800x600 and scroll
+ * past that. The popup is 440px wide (two form columns without cutting
+ * an rgba() color or a host name) and every state (no account, connected,
+ * team rule on the page) stays under 600px high, so "Add/Save" is never
+ * below the fold. Order: what concerns this page first (hide/show, Quick
+ * configuration or the team rule note), then the account, then help. */
 body {
   padding: 0px;
   margin: 0px;
-  min-width: 470px;
+  width: 440px;
 }
 
 /* The popup grows with its content; the shared min-height is for full pages. */
 .container-md { min-height: 0; }
 
-.brand { margin: 2px 0 8px; line-height: 0; }
+.popup-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.brand { margin: 0; line-height: 0; }
 .auth-logo { display: block; }
 
 #popup-text { display: block; }
-#add { min-width: 100px; }
-#notifications-container { margin: 0 0 10px; width: 100%; }
+#add { width: auto; min-width: 96px; margin: 0; }
+#notifications-container { margin: 0; width: 100%; }
+/* Remote notices are secondary here: compact, so they never push the form down. */
+#notifications-container .alert { margin: 0 0 6px; padding: 6px 10px; font-size: 13px; }
+#error-message:empty { display: none; }
 
 /* Section titles: h2 in the outline, subsection size (16px) as in the web app. */
-.ui-title-sub { margin: 10px 0 4px; }
+.ui-title-sub { margin: 6px 0 4px; }
 
-/* Hide/show: one compact row. */
-.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px !important; padding-bottom: 10px !important; }
-.toggle-row #popup-text { flex: 1; }
+/* Hide/show: one compact row, only when the page has a label. */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0; padding-top: 6px !important; padding-bottom: 6px !important; }
+.toggle-row #popup-text { flex: 1; font-size: 13px; }
 .toggle-row .btn-design { flex: none; margin: 0; }
 
-.position-container { display: flex; align-items: center; gap: 10px; }
-.position-container select { flex: 1; }
+/* A team rule labels this page: the note takes the Quick configuration slot. */
+.managed-card { margin: 0 0 4px; }
+.managed-card .managed-note { margin: 0; color: var(--em-heading); }
+.team-corner { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--em-border); }
+.team-corner label { margin-bottom: 2px; }
+.team-corner-row { display: flex; align-items: center; gap: 12px; }
+.container-md .team-corner-row select { flex: 1; width: auto; }
+.team-corner-row .btn-link { flex: none; min-height: 32px; padding: 0; border: 0; background: none; color: var(--em-primary); text-decoration: underline; cursor: pointer; font: inherit; }
+.team-corner p { margin: 4px 0 0; font-size: 13px; }
 
+/* Quick configuration: two equal columns without the legacy grid offsets. */
+#quick-configuration .row.mt-5 { margin-top: 4px; }
+#quick-configuration .col-6 { width: 50%; padding-right: calc(var(--bs-gutter-x) * .5); }
+#quick-configuration label { margin-bottom: 2px; }
+#quick-configuration input.form-input, #quick-configuration select { padding-top: .3rem; padding-bottom: .3rem; }
+.position-container { display: flex; align-items: center; gap: 10px; }
+.container-md .position-container select.position { flex: 1; width: auto; float: none; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
+
+/* Team rules (connected, EXT-01): secondary, compact. Disconnecting is rare
+   and destructive: it lives on the options page ("See all team rules"),
+   with its confirmation. */
 .team-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .team-actions .btn-design { margin: 0; }
-
-/* Team rules (connected, EXT-01). */
-.team-status p { margin: 0 0 10px; }
-#managed-note { color: var(--em-heading); }
-.team-danger-zone { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--em-border); }
-.team-danger-zone .btn-link-danger { font-size: 13px; }
+.team-status .ui-title-sub { margin: 0 0 2px; font-size: 14px; }
+.team-status { margin-top: 6px; }
+.team-status p { margin: 0 0 6px; }
+.team-status .account-email { margin: 0 0 2px; font-size: 13px; color: var(--em-text-muted); overflow-wrap: anywhere; }
 
 /* Environment Marker for teams (optional, dismissible). */
-.team-promo { position: relative; margin: 12px 0 4px; padding: 10px 14px; border: 1px solid var(--em-border); border-radius: var(--em-radius-card); background: #f8f9fc; }
+.team-promo { position: relative; margin: 10px 0 4px; padding: 10px 14px; border: 1px solid var(--em-border); border-radius: var(--em-radius-card); background: #f8f9fc; }
 .team-promo .ui-title-sub { margin: 0 28px 4px 0; font-size: 14px; }
 .team-promo p { margin: 0 0 6px; font-size: 13px; color: var(--em-heading); }
 .team-promo .team-learn { font-weight: 600; }
 .team-promo-close { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--em-radius); background: none; color: var(--em-text-muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .team-promo-close:hover { background: var(--em-card-border); }
-.team-cta { margin: 12px 0 10px; font-size: 13px; color: var(--em-text-muted); }
+.team-cta { margin: 10px 0 6px; font-size: 13px; color: var(--em-text-muted); }
 
 [hidden] { display: none !important; }
 
-/* Compact rhythm: everything, including the team card, fits the 600px popup. */
 .p-15 { padding: 12px 14px; }
-#quick-configuration label { margin-bottom: 2px; }
-#quick-configuration .row.mt-5 { margin-top: 4px; }
-#quick-configuration input.form-input, #quick-configuration select { padding-top: .3rem; padding-bottom: .3rem; }
-.team-status .account-email { margin: 0 0 4px; font-weight: 600; color: var(--em-heading); }
-.popup-help { margin: 4px 0 8px; font-size: 13px; text-align: right; }
+.popup-help { font-size: 13px; }

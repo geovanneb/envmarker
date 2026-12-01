@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "帮助和文档"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "我屏幕上的角落"
+  },
+  "__CornerTeamDefault__": {
+    "message": "使用团队的角落"
+  },
+  "__CornerNotSaved__": {
+    "message": "角落未保存。请重试。"
+  },
+  "__CornerForYou__": {
+    "message": "仅对你生效，适用于你的所有浏览器。名称和颜色仍由团队设定。"
+  },
+  "__CornerSaving__": {
+    "message": "正在保存…"
+  },
+  "__CornerOf__": {
+    "message": "$NAME$ 在我屏幕上的位置",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "团队的位置（$CORNER$）",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

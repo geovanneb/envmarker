@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "도움말 및 문서"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "내 화면의 모서리"
+  },
+  "__CornerTeamDefault__": {
+    "message": "팀 모서리 사용"
+  },
+  "__CornerNotSaved__": {
+    "message": "모서리를 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "__CornerForYou__": {
+    "message": "나에게만, 내 모든 브라우저에 적용됩니다. 이름과 색상은 팀 설정 그대로입니다."
+  },
+  "__CornerSaving__": {
+    "message": "저장 중…"
+  },
+  "__CornerOf__": {
+    "message": "내 화면에서 $NAME$의 위치",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "팀 위치($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

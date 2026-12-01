@@ -11,8 +11,10 @@
 <body class="p-10">
 	<div class="container-md">
 		<div class="row">
-			<header class="col-12">
+			<header class="col-12 popup-header">
 				<h1 class="brand"><img src="/images/logo.svg" height="34" alt="Environment Marker" class="auth-logo"></h1>
+				<!-- Docs and the help center on the site (27/11/2026); in the header since 01/12/2026. -->
+				<a class="text-link popup-help" id="help-link" href="https://environmentmarker.io/help?from=extension" target="_blank" rel="noopener noreferrer"><span data-i18n="__HelpLink__">Help and docs</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a>
 			</header>
 		</div>
 		<div class="row">
@@ -28,7 +30,8 @@
 		</div>
 		<div class="row">
 			<div class="col-12">
-				<form id="hide-show" class="hide-show" autocomplete="off" novalidate="">
+				<!-- Only shown when this page has a label to hide or show. -->
+				<form id="hide-show" class="hide-show" autocomplete="off" novalidate="" hidden>
 					<h2 class="visually-hidden" data-i18n="__ToggleVisibility__">Toggle visibility</h2>
 					<div class="border p-15 toggle-row">
 						<span id="popup-text" data-i18n="__ToggleHint__">Show or hide the label on this page for now.</span>
@@ -39,24 +42,24 @@
 		</div>
 		<div class="row">
 			<div class="col-12">
-				<!-- Only shown once this browser is connected to an account (opt-in). -->
-				<section class="team-status" id="team-section" aria-labelledby="team-status-title" hidden>
-					<h2 id="team-status-title" class="ui-title-sub" data-i18n="__TeamRules__">Team rules</h2>
-					<div class="border p-15">
-						<p class="account-email" id="account-email" hidden></p>
-						<p id="team-status" role="status">Checking…</p>
-						<p id="managed-note" hidden></p>
-						<div class="team-actions">
-							<button type="button" class="btn-design" id="sync-now" data-i18n="__TeamSyncNow__">Sync now</button>
-							<button type="button" class="btn-design" id="connect" hidden data-i18n="__TeamReconnect__">Reconnect</button>
-							<a href="#" id="see-team-rules" class="text-link" data-i18n="__SeeTeamRules__">See all team rules</a>
-							<a href="#" id="open-web-app" class="text-link" data-i18n="__TeamOpenWebApp__">Open the web app</a>
+				<!-- This page is labeled by a team rule: shown in place of Quick configuration. -->
+				<div class="border p-15 managed-card" id="managed-card" hidden>
+					<p class="managed-note" id="managed-note" role="note"></p>
+					<!-- Team ribbons only: the corner is this person's choice, kept in this browser (01/12/2026). -->
+					<div class="team-corner" id="team-corner" hidden>
+						<label for="team-corner-select" data-i18n="__CornerOnMyScreen__">Corner on my screen</label>
+						<div class="team-corner-row">
+							<select id="team-corner-select" aria-describedby="team-corner-hint">
+								<option value="1" data-i18n="__TopRight__">Top-right</option>
+								<option value="2" data-i18n="__TopLeft__">Top-left</option>
+								<option value="3" data-i18n="__BottomRight__">Bottom-right</option>
+								<option value="4" data-i18n="__BottomLeft__">Bottom-left</option>
+							</select>
+							<button type="button" class="btn-link" id="team-corner-reset" data-i18n="__CornerTeamDefault__" hidden>Use the team’s corner</button>
 						</div>
-						<div class="team-danger-zone">
-							<button type="button" class="btn-link-danger" id="disconnect" data-i18n="__TeamDisconnect__">Disconnect this browser</button>
-						</div>
+						<p class="ui-text-meta" id="team-corner-hint" role="status" data-i18n="__CornerForYou__">Only for you, in all your browsers. The name and color stay your team’s.</p>
 					</div>
-				</section>
+				</div>
 			</div>
 		</div>
 		<div class="row">
@@ -64,15 +67,15 @@
 				<form id="quick-configuration" class="quick-configuration" autocomplete="off">
 					<h2 class="ui-title-sub" data-i18n="__QuickConfiguration__">Quick configuration</h2>
 					<div class="border p-15">
+						<input id="uuid" name="uuid" type="hidden" value="" />
 						<div class="row">
-							<div class="col-12">
-								<input id="uuid" name="uuid" type="hidden" value="" />
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-12">
+							<div class="col-6">
 								<label for="name" data-i18n="__Name__">Name</label>
 								<input type="text" name="name" id="name" class="name form-input" value="" required />
+							</div>
+							<div class="col-6">
+								<label for="color" data-i18n="__Color__">Color</label>
+								<input type="text" name="color" id="color" class="color form-input" data-jscolor="" value="" required />
 							</div>
 						</div>
 						<div class="row mt-5">
@@ -83,8 +86,22 @@
 						</div>
 						<div class="row mt-5">
 							<div class="col-6">
-								<label for="color" data-i18n="__Color__">Color</label>
-								<input type="text" name="color" id="color" class="color form-input" data-jscolor="" value="" required />
+								<label for="position" data-i18n="__Position__">Position</label>
+								<div class="position-container">
+									<select id="position" name="position" class="position">
+										<option selected="selected"  data-i18n="__TopRight__" value="1">Top-right</option>
+										<option value="2" data-i18n="__TopLeft__">Top-left</option>
+										<option value="3" data-i18n="__BottomRight__">Bottom-right</option>
+										<option value="4" data-i18n="__BottomLeft__">Bottom-left</option>
+										<option value="5" data-i18n="__Moldure__">Frame</option>
+									</select>
+									<div class="position-preview">
+										<div class="preview-box">
+											<div class="preview-ribbon"></div>
+											<div class="preview-moldure"></div>
+										</div>
+									</div>
+								</div>
 							</div>
 							<div class="col-6">
 								<label for="fontSize" data-i18n="__FontSize__">Font Size</label>
@@ -105,37 +122,30 @@
 								</select>
 							</div>
 						</div>
-						<div class="row mt-5">
-							<div class="col-12">
-								<label for="position" data-i18n="__Position__">Position</label>
-								<div class="position-container">
-									<select id="position" name="position" class="position">
-										<option selected="selected"  data-i18n="__TopRight__" value="1">Top-right</option>
-										<option value="2" data-i18n="__TopLeft__">Top-left</option>
-										<option value="3" data-i18n="__BottomRight__">Bottom-right</option>
-										<option value="4" data-i18n="__BottomLeft__">Bottom-left</option>
-										<option value="5" data-i18n="__Moldure__">Frame</option>
-									</select>
-									
-									<div class="position-preview">
-										<div class="preview-box">
-											<div class="preview-ribbon"></div>
-											<div class="preview-moldure"></div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>	
-						<div class="row mt-5">
-							<div class="col-3">
-								<input class="btn-save btn-design mt-10" type="submit" value="Add" data-i18n="__Add__" id="add"/>
-							</div>
-							<div class="col-8 mt-15" data-i18n="__GoToConfiguration__">
-								or <a id="go-to-options" href="#">go to configuration page.</a>
-							</div>
+						<div class="form-actions">
+							<input class="btn-save btn-design" type="submit" value="Add" data-i18n="__Add__" id="add"/>
+							<span data-i18n="__GoToConfiguration__">or <a id="go-to-options" href="#">go to configuration page.</a></span>
 						</div>
 					</div>
 				</form>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-12">
+				<!-- Only shown once this browser is connected to an account (opt-in). -->
+				<section class="team-status" id="team-section" aria-labelledby="team-status-title" hidden>
+					<div class="border p-15">
+						<h2 id="team-status-title" class="ui-title-sub" data-i18n="__TeamRules__">Team rules</h2>
+						<p class="account-email" id="account-email" hidden></p>
+						<p id="team-status" role="status">Checking…</p>
+						<div class="team-actions">
+							<button type="button" class="btn-design" id="sync-now" data-i18n="__TeamSyncNow__">Sync now</button>
+							<button type="button" class="btn-design" id="connect" hidden data-i18n="__TeamReconnect__">Reconnect</button>
+							<a href="#" id="see-team-rules" class="text-link" data-i18n="__SeeTeamRules__">See all team rules</a>
+							<a href="#" id="open-web-app" class="text-link" data-i18n="__TeamOpenWebApp__">Open the web app</a>
+						</div>
+					</div>
+				</section>
 			</div>
 		</div>
 		<div class="row">
@@ -155,8 +165,6 @@
 					<span aria-hidden="true">·</span>
 					<a href="#" class="text-link" id="team-cta-link" data-i18n="__TeamConnect__">Connect an account</a>
 				</p>
-				<!-- Docs and the help center on the site (27/11/2026). -->
-				<p class="popup-help"><a class="text-link" id="help-link" href="https://environmentmarker.io/help?from=extension" target="_blank" rel="noopener noreferrer"><span data-i18n="__HelpLink__">Help and docs</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a></p>
 			</div>
 		</div>
 	</div>

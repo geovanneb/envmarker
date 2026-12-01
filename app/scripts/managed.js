@@ -69,9 +69,16 @@ var EnvManaged = (function () {
 								MARKER_COLOR.test(rule.color) && POSITIONS.indexOf(rule.position) > -1;
 						}).map(function (rule) {
 							// An unknown size fits the ribbon; it never drops the rule.
-							return {ruleId: rule.ruleId, name: rule.name, address: rule.address,
+							var out = {ruleId: rule.ruleId, name: rule.name, address: rule.address,
 								color: rule.color.toLowerCase(), position: rule.position,
 								fontSize: fontSizeOf(rule.fontSize)};
+							// The person's own corner for a team ribbon (optional; an
+							// invalid one is ignored, never fatal).
+							if (isRibbon(rule.position) && isRibbon(rule.myPosition) &&
+									rule.myPosition !== rule.position && typeof rule.myPosition === 'number') {
+								out.myPosition = rule.myPosition;
+							}
+							return out;
 						}),
 					};
 				}),
@@ -119,15 +126,20 @@ var EnvManaged = (function () {
 		state.config.organizations.forEach(function (org) {
 			org.projects.forEach(function (project) {
 				project.rules.forEach(function (rule) {
+					var moved = isRibbon(rule.position) && isRibbon(rule.myPosition) && rule.myPosition !== rule.position;
 					out.push({
 						uuid: 'managed:' + org.orgId + '/' + project.projectId + '/' + rule.ruleId,
 						name: rule.name,
 						address: rule.address,
 						color: rule.color,
-						position: rule.position,
+						// The person's corner when they moved this ribbon.
+						position: moved ? rule.myPosition : rule.position,
+						teamPosition: rule.position,
+						cornerOverride: moved,
 						// The renderer's format: "25px", or "auto" to fit.
 						fontSize: rule.fontSize ? rule.fontSize + 'px' : 'auto',
-						managed: {orgName: org.name, projectName: project.name},
+						managed: {orgName: org.name, projectName: project.name,
+							orgId: org.orgId, projectId: project.projectId, ruleId: rule.ruleId},
 					});
 				});
 			});
@@ -225,7 +237,52 @@ var EnvManaged = (function () {
 		});
 	}
 
+	/**
+	 * Corner on my screen (decisions of 01/12/2026). The team decides what a
+	 * label means: name, color, addresses, size, and ribbon or frame. Each
+	 * person may move a team ribbon to another corner, because what it
+	 * covers depends on their screen (Web Store support since 2017: "it
+	 * blocks a drop-down"). The choice belongs to the account: the server
+	 * keeps it (the web app can change it too) and sends it back as
+	 * `myPosition`, so every browser of the person shows the same corner. A
+	 * frame stays a frame.
+	 */
+	function isRibbon(position) {
+		return ['1', '2', '3', '4'].indexOf(String(position)) > -1;
+	}
+
+	/**
+	 * Saves the corner of one team ribbon for this account (null, or the
+	 * team's own corner, puts it back). The service worker calls the server
+	 * and syncs, so every open page moves the label. Resolves with the new
+	 * sync state; rejects with a message to show.
+	 */
+	function setCorner(rule, corner, deps) {
+		deps = deps || {};
+		var send = deps.sendMessage || function (message) {
+			return new Promise(function (resolve) {
+				chrome.runtime.sendMessage(message, function (reply) {
+					var error = chrome.runtime.lastError;
+					resolve(error ? {ok: false, message: error.message} : reply);
+				});
+			});
+		};
+		var team = rule && rule.managed;
+		var teamPosition = rule && rule.teamPosition !== undefined ? rule.teamPosition : rule && rule.position;
+		if (!team || !team.ruleId || !isRibbon(teamPosition) || (corner !== null && !isRibbon(corner))) {
+			return Promise.reject(new Error('Only a ribbon can move to another corner.'));
+		}
+		var value = corner === null || String(corner) === String(teamPosition) ? null : Number(corner);
+		return Promise.resolve(send({action: 'setTeamCorner', orgId: team.orgId, projectId: team.projectId,
+			ruleId: team.ruleId, corner: value})).then(function (reply) {
+			if (!reply || reply.ok !== true) throw new Error((reply && reply.message) || 'Could not save.');
+			return reply.state;
+		});
+	}
+
 	return {
+		isRibbon: isRibbon,
+		setCorner: setCorner,
 		SESSION_KEY: SESSION_KEY,
 		signedOut: signedOut,
 		revokeSession: revokeSession,

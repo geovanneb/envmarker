@@ -26,7 +26,7 @@ function page(url = 'https://app.example.com/home') {
     runtime: {onMessage: {addListener(fn) { listeners.message = fn; }}},
     storage: {
       sync: {get(d, cb) { cb(sync); }, set(v, cb) { Object.assign(sync, v); cb && cb(); }},
-      local: {get(k, cb) { cb({[k]: local[k]}); }, set(v, cb) { Object.assign(local, v); cb && cb(); }},
+      local: {get(k, cb) { const out = {}; [].concat(k).forEach((key) => { out[key] = local[key]; }); cb(out); }, set(v, cb) { Object.assign(local, v); cb && cb(); }},
       onChanged: {addListener(fn) { listeners.storage = fn; }},
     },
   };
@@ -895,7 +895,8 @@ test('popup with a connected account shows the team status, not the card', () =>
   assert.equal($('team-section').hidden, false);
   assert.equal($('team-promo').hidden, true);
   assert.equal($('team-cta').hidden, true);
-  assert.equal($('disconnect').hidden, false);
+  assert.equal($('disconnect'), null, 'disconnecting is on the options page, with a confirmation');
+  assert.equal($('see-team-rules').hidden, false);
   dom.window.close();
 });
 
@@ -926,5 +927,101 @@ test('options page offers the optional team product with the marketing link', ()
   assert.equal($('account-card').hidden, false);
   assert.equal(w.document.querySelectorAll('thead th[scope="col"]').length, 6);
   assert.match($('more').textContent, /Add rule/, 'the add button says what it does');
+  dom.window.close();
+});
+
+// --- Corner on my screen (01/12/2026) ------------------------------------------
+// The team decides what a label means (name, color, addresses, size, ribbon
+// or frame); each person may move a team ribbon to another corner. The
+// choice belongs to the account: the server keeps it and sends it back as
+// myPosition, so the web app and every browser of the person agree.
+
+const withMine = (position, myPosition) => payload({organizations: [{orgId: 'acme', name: 'Acme', projects: [{projectId: 'web', name: 'Web', rules: [
+  {ruleId: 'r1', name: 'TEAM PROD', address: 'app.example.com', color: '1f7a3d', position, myPosition},
+]}]}]});
+
+test('corners: the account’s corner moves a ribbon; frames and junk never move', () => {
+  const {w, dom} = page();
+  const M = w.EnvManaged;
+  const rule = (position, mine) => M.rulesFrom({config: M.validatePayload(withMine(position, mine), 'u1'), syncedAt: Date.now()}, Date.now())[0];
+  const moved = rule(2, 4);
+  assert.equal(moved.position, 4);
+  assert.equal(moved.teamPosition, 2);
+  assert.equal(moved.cornerOverride, true);
+  assert.equal(moved.name, 'TEAM PROD');
+  assert.equal(moved.color, '1f7a3d');
+  assert.deepEqual({...moved.managed}, {orgName: 'Acme', projectName: 'Web', orgId: 'acme', projectId: 'web', ruleId: 'r1'});
+  assert.equal(rule(5, 1).position, 5, 'a frame stays a frame');
+  assert.equal(rule(3, 3).cornerOverride, false, 'same corner as the team: nothing to show');
+  for (const junk of [5, '3', 0, null, undefined]) {
+    assert.equal(rule(1, junk).position, 1, `ignored: ${junk}`);
+  }
+  dom.window.close();
+});
+
+test('corners: saving asks the worker (account-wide), never stores a local copy', async () => {
+  const {w, dom, local} = page();
+  const M = w.EnvManaged;
+  const rules = M.rulesFrom({config: M.validatePayload(withMine(2), 'u1'), syncedAt: Date.now()}, Date.now());
+  const sent = [];
+  const deps = {sendMessage: async (m) => { sent.push(m); return {ok: true, state: {status: 'ok'}}; }};
+  await M.setCorner(rules[0], '4', deps);
+  await M.setCorner(rules[0], 2, deps);
+  await M.setCorner(rules[0], null, deps);
+  assert.deepEqual(sent.map((m) => ({...m})), [
+    {action: 'setTeamCorner', orgId: 'acme', projectId: 'web', ruleId: 'r1', corner: 4},
+    {action: 'setTeamCorner', orgId: 'acme', projectId: 'web', ruleId: 'r1', corner: null},
+    {action: 'setTeamCorner', orgId: 'acme', projectId: 'web', ruleId: 'r1', corner: null},
+  ], 'the team’s own corner is sent as "no choice"');
+  await assert.rejects(M.setCorner({...rules[0], position: 5, teamPosition: 5}, '1', deps), /ribbon/);
+  await assert.rejects(M.setCorner(rules[0], '5', deps), /ribbon/);
+  await assert.rejects(M.setCorner(rules[0], '3', {sendMessage: async () => ({ok: false, message: 'You do not receive this label.'})}), /do not receive/);
+  assert.equal(Object.keys(local).length, 0, 'nothing kept in this browser');
+  dom.window.close();
+});
+
+test('corners: the page draws the team ribbon in the account’s corner and redraws after a sync', () => {
+  const {w, dom, local, load, listeners} = page();
+  local.managed_state = {status: 'ok', uid: 'u1', config: w.EnvManaged.validatePayload(withMine(2, 3), 'u1'), syncedAt: Date.now()};
+  load('scripts/modal.js');
+  const host = () => w.document.getElementById('chrome-envmarker');
+  assert.equal(host().style.bottom, '45px', 'bottom-right on this screen');
+  assert.equal(host().style.right, '-72px');
+  local.managed_state = {status: 'ok', uid: 'u1', config: w.EnvManaged.validatePayload(withMine(2), 'u1'), syncedAt: Date.now()};
+  listeners.storage({managed_state: {newValue: local.managed_state}}, 'local');
+  assert.equal(host().style.left, '-72px', 'back to the team’s top-left');
+  assert.equal(host().style.top, '45px');
+  dom.window.close();
+});
+
+test('worker: saving a corner posts to the server with the token, then syncs', async () => {
+  const {w, dom} = worker();
+  const TOKEN = 'emx_' + 'a'.repeat(24) + '_' + 'b'.repeat(43);
+  const calls = [];
+  let synced = 0;
+  const deps = (status, body, session = {uid: 'u1', token: TOKEN}) => ({
+    apiBase: 'https://api.test', getSession: async () => session, sync: async () => { synced++; return {status: 'ok'}; },
+    fetch: async (url, init) => { calls.push({url, init}); return {status, ok: status === 200, json: async () => body}; },
+  });
+  const msg = {action: 'setTeamCorner', orgId: 'acme', projectId: 'web', ruleId: 'r1', corner: 3};
+  const ok = await w.saveTeamCorner(msg, deps(200, {success: true}));
+  assert.equal(ok.ok, true);
+  assert.equal(synced, 1, 'the new corner reaches every open page');
+  assert.equal(calls[0].url, 'https://api.test/extensionApi/corner');
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer ' + TOKEN);
+  assert.deepEqual(JSON.parse(calls[0].init.body), {orgId: 'acme', projectId: 'web', ruleId: 'r1', corner: 3});
+  const refused = await w.saveTeamCorner(msg, deps(403, {message: 'You do not receive this label.'}));
+  assert.deepEqual({...refused}, {ok: false, message: 'You do not receive this label.'});
+  assert.equal(synced, 1, 'no sync after a refusal');
+  assert.equal((await w.saveTeamCorner({...msg, corner: 5}, deps(200, {}))).ok, false);
+  assert.equal((await w.saveTeamCorner(msg, deps(200, {}, null))).ok, false, 'not connected');
+  assert.equal((await w.saveTeamCorner(msg, {...deps(200, {}), fetch: async () => { throw new Error('offline'); }})).ok, false);
+  // Only this extension's own pages may ask; never a website.
+  w.chrome.runtime.getURL = (p) => 'chrome-extension://id/' + p;
+  let asked = 0;
+  const route = {saveCorner: async () => { asked++; return {ok: true}; }};
+  assert.equal(w.routeMessage(msg, {id: 'id', tab: {id: 1}, origin: 'https://app.example.com'}, route), null);
+  await w.routeMessage(msg, {id: 'id', url: 'chrome-extension://id/html/popup.html'}, route);
+  assert.equal(asked, 1);
   dom.window.close();
 });

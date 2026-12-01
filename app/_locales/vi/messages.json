@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "Trợ giúp và tài liệu"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Góc trên màn hình của tôi"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Dùng góc của nhóm"
+  },
+  "__CornerNotSaved__": {
+    "message": "Chưa lưu được góc. Hãy thử lại."
+  },
+  "__CornerForYou__": {
+    "message": "Chỉ cho bạn, trên mọi trình duyệt của bạn. Tên và màu vẫn theo nhóm."
+  },
+  "__CornerSaving__": {
+    "message": "Đang lưu…"
+  },
+  "__CornerOf__": {
+    "message": "Góc của $NAME$ trên màn hình của tôi",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Góc của nhóm ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

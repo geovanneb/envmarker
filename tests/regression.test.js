@@ -14,7 +14,7 @@ function setup(optionsPage = false) {
   const local = {};
   w.chrome = {runtime: {onMessage: {addListener(fn) { w.message = fn; }}}, storage: {
     sync: {get(defaults, cb) {cb({current_state: state});}, set(value, cb) {writes.push(value); cb();}},
-    local: {get(key, cb) {cb({[key]: local[key]});}, set(value, cb) {Object.assign(local, value); cb && cb();}},
+    local: {get(key, cb) {const out = {}; [].concat(key).forEach((k) => { out[k] = local[k]; }); cb(out);}, set(value, cb) {Object.assign(local, value); cb && cb();}},
     onChanged: {addListener(fn) { w.storageChanged = fn; }}
   }};
   w.jscolor = {presets: {}, install() {}, installByClassName() {}};
@@ -106,5 +106,93 @@ test('marker handles numeric positions, invalid legacy regex, and removed matche
   let response;
   w.message({action: 'toggle'}, {}, value => { response = value; });
   assert.equal(response, false);
+  dom.window.close();
+});
+
+// --- Chrome Web Store support reports (triaged 01/12/2026) --------------------
+
+const flushMutations = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+function labeled(html) {
+  const ctx = setup();
+  if (html !== undefined) ctx.w.document.documentElement.innerHTML = html;
+  ctx.state.env_settings = [{...rule}];
+  ctx.load('scripts/matcher.js');
+  ctx.load('scripts/managed.js');
+  ctx.load('scripts/modal.js');
+  return ctx;
+}
+
+// 10/09/2026, "The marker disappears once I am logged in": the app rebuilt
+// the page after sign-in and the label was gone until a reload.
+test('support: the label comes back when the page rebuilds its body (sign-in)', async () => {
+  const {w, dom} = labeled();
+  assert.ok(w.document.getElementById('chrome-envmarker'));
+  w.document.body.innerHTML = '<div id="root">Dashboard</div>';
+  await flushMutations();
+  assert.ok(w.document.getElementById('chrome-envmarker'), 'body content replaced');
+  const fresh = w.document.createElement('body');
+  fresh.innerHTML = '<main>Signed in</main>';
+  w.document.body.replaceWith(fresh);
+  await flushMutations();
+  assert.equal(w.document.getElementById('chrome-envmarker').parentElement, fresh, 'new <body>');
+  dom.window.close();
+});
+
+test('support: a page that keeps removing the label is left alone after the limit', async () => {
+  const {w, dom} = labeled();
+  let removed = 0;
+  for (let i = 0; i < 40; i++) {
+    const marker = w.document.getElementById('chrome-envmarker');
+    if (!marker) break;
+    marker.remove();
+    removed++;
+    await flushMutations();
+  }
+  assert.equal(removed, 1 + w.REATTACH_LIMIT, 'first draw plus the allowed re-adds, then no tug of war');
+  assert.equal(w.document.getElementById('chrome-envmarker'), null);
+  dom.window.close();
+});
+
+test('support: the label is removed for good when no rule matches any more (no re-add)', async () => {
+  const {w, dom, state} = labeled();
+  state.env_settings = [];
+  w._addEnvironmentLabel();
+  await flushMutations();
+  assert.equal(w.document.getElementById('chrome-envmarker'), null);
+  dom.window.close();
+});
+
+// 27/03/2018, "Issue with Frameset without Body Tag": the label went inside
+// <frameset>, which never draws it.
+test('support: on a frameset page the label goes on <html>, not inside <frameset>', () => {
+  const {w, dom} = labeled();
+  assert.equal(w._container(), w.document.body, 'normal page: <body>');
+  const doc = new w.DOMParser().parseFromString('<html><head></head><frameset cols="50%,50%"><frame src="about:blank"></frameset></html>', 'text/html');
+  w.document.replaceChild(w.document.importNode(doc.documentElement, true), w.document.documentElement);
+  assert.equal(w.document.body.tagName, 'FRAMESET');
+  assert.equal(w._container(), w.document.documentElement);
+  w._render(null);
+  w._render({...rule, origin: 'local'});
+  assert.equal(w.document.getElementById('chrome-envmarker').parentElement.tagName, 'HTML');
+  dom.window.close();
+});
+
+// 04/09/2026, "Bug in import function / first row / example": the file's
+// first rule had the example's id (edited from the example in another
+// browser), and the untouched example's ribbon replaced the imported frame.
+test('support: an import replaces the untouched example, position included', () => {
+  const {w, dom, writes} = setup();
+  const example = w.envmarkerDefaultState().env_settings[0];
+  const file = [
+    {address: 'https://xyz.com/', color: 'rgba(0,215,23,1)', fontSize: 'auto', name: 'ECHTSYSTEM', position: '5', uuid: example.uuid},
+    {address: 'https://zyx.com/', color: 'rgba(255,0,255,1)', fontSize: 'auto', name: 'TESTSYSTEM', position: '5', uuid: '53559c14-10d5-41f8-a636-7217137fb22f'},
+  ];
+  w._mergeSettings(file, [{...example}], '', 0, () => {});
+  const saved = writes[0].current_state.env_settings;
+  assert.deepEqual(saved.map((r) => [r.name, String(r.position)]), [['ECHTSYSTEM', '5'], ['TESTSYSTEM', '5']]);
+  // A position the person chose is still kept (hosted file refreshes).
+  w._mergeSettings(file, [{...example, position: 3}], '', 0, () => {});
+  assert.equal(String(writes[1].current_state.env_settings[0].position), '3');
   dom.window.close();
 });

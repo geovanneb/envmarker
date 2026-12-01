@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "Help and docs"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Corner on my screen"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Use the team’s corner"
+  },
+  "__CornerNotSaved__": {
+    "message": "The corner was not saved. Try again."
+  },
+  "__CornerForYou__": {
+    "message": "Only for you, in all your browsers. The name and color stay your team’s."
+  },
+  "__CornerSaving__": {
+    "message": "Saving…"
+  },
+  "__CornerOf__": {
+    "message": "Corner of $NAME$ on my screen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Team’s corner ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

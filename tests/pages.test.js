@@ -180,7 +180,7 @@ test('popup: the configuration link opens the options page (or its URL as a fall
   page.dom.window.close();
 });
 
-test('popup: team actions open the web app, sync and disconnect through the service worker', () => {
+test('popup: team actions open the web app and sync through the service worker', () => {
   const connected = {status: 'ok', uid: 'u1', config: null, syncedAt: Date.now()};
   const fake = fakeChrome({runtimeReply: () => ({state: connected}), local: {managed_state: connected}});
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
@@ -194,8 +194,8 @@ test('popup: team actions open the web app, sync and disconnect through the serv
   w.sync_now();
   assert.equal(fake.calls.runtime.at(-1).action, 'syncManaged');
   assert.equal($('sync-now').disabled, false);
-  w.disconnect_team();
-  assert.equal(fake.calls.runtime.at(-1).action, 'disconnectExtension');
+  w.see_team_rules({preventDefault() {}});
+  assert.equal(fake.calls.created.at(-1), 'chrome-extension://ext/html/options.html#team', 'disconnect lives there, with its confirmation');
   dom.window.close();
 });
 
@@ -392,7 +392,8 @@ test('options with an account: who is connected, and two tabs that say who owns 
   const rows = [...w.document.querySelectorAll('.team-rules-table tbody tr')].map((r) => r.textContent);
   assert.match(rows[0], /PROD.*URL contains app\.acme\.test/);
   assert.match(rows[1], /QA.*Hostname or URL matches \^qa/);
-  assert.equal($('panel-team').querySelector('input, select, button.delete'), null, 'nothing editable');
+  assert.equal($('panel-team').querySelector('input, select:not(.team-corner-picker), button.delete'), null,
+    'nothing editable but each person’s own corner');
   assert.equal($('team-rules-empty').hidden, true);
 
   // Keyboard: arrows move between tabs (ARIA tabs pattern).
@@ -419,7 +420,8 @@ test('options: team rules look read-only and send people to the web app to edit 
   assert.ok($('tab-team').querySelector('.icon-lock'));
   assert.match(panel.querySelector('.badge-readonly').textContent, /Read-only/);
   assert.match(panel.querySelector('.readonly-banner').textContent, /can’t change these rules here/);
-  assert.equal(panel.querySelector('input, select, textarea, [contenteditable], button.delete'), null);
+  // The only control is each person's own corner (01/12/2026), never the rule.
+  assert.equal(panel.querySelector('input, select:not(.team-corner-picker), textarea, [contenteditable], button.delete'), null);
   const link = panel.querySelector('.team-rules-group-header a');
   assert.equal(link.href, 'https://app.environmentmarker.io/orgs/acme/projects/web');
   assert.equal(link.target, '_blank');
@@ -442,9 +444,10 @@ test('options: team rules show the frame and a fixed font size like local ones',
   const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
   await flush();
   $('tab-team').click();
-  const rows = [...w.document.querySelectorAll('.team-rules-table tbody tr')]
-    .map((r) => r.lastElementChild.textContent);
-  assert.deepEqual(JSON.parse(JSON.stringify(rows)), ['Frame', 'Top left · 25px']);
+  const cells = [...w.document.querySelectorAll('.team-rules-table tbody tr')].map((r) => r.lastElementChild);
+  assert.equal(cells[0].textContent, 'Frame');
+  assert.equal(cells[1].querySelector('select').options[0].textContent, 'Team’s corner (Top left)');
+  assert.equal(cells[1].querySelector('span').textContent, ' · 25px');
   assert.equal(w.document.querySelector('.rule-chip').style.backgroundColor, 'rgba(214, 58, 57, 0.5)');
   dom.window.close();
 });
@@ -861,26 +864,156 @@ test('headings: each page has one h1 and never skips a level (same rule as the w
   }
 });
 
-// Found 25/11/2026: "Disconnect" failed with "The extension did not
-// respond" when the service worker did not answer. Unlinking must never
-// depend on it: the page disconnects by itself.
-test('popup: when the service worker does not answer, disconnect still works from the popup', async () => {
+// Found 25/11/2026: actions failed silently when the service worker did not
+// answer. Sync has nothing to fall back to, so it says so. (Disconnect and
+// its own fallback moved to the options page on 01/12/2026, see below.)
+test('popup: when the service worker does not answer, sync says so', () => {
   const connected = {status: 'ok', uid: 'u1', config: null, syncedAt: Date.now()};
-  const fake = fakeChrome({runtimeReply: () => undefined, local: {managed_state: connected, connection: {uid: 'u1', token: 'emx_tok'}}});
+  const fake = fakeChrome({runtimeReply: () => undefined, local: {managed_state: connected}});
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
-  const revoked = [];
-  w.fetch = async (url, init) => { revoked.push([url, init.headers.Authorization]); return {ok: true}; };
   w.load_team_status();
   w.sync_now();
-  assert.match($('team-status').textContent, /did not respond/, 'sync has nothing to fall back to: say so');
-  w.disconnect_team();
+  assert.match($('team-status').textContent, /did not respond/);
+  assert.equal($('sync-now').disabled, false);
+  dom.window.close();
+});
+
+// UX review 01/12/2026: most people use the extension without an account and
+// open the popup to label the page they are on. The popup is ordered by that:
+// this page first (hide/show, Quick configuration or the team rule note),
+// then the account. Disconnecting (rare, destructive, revokes the session)
+// is on the options page with a confirmation, not one click in the popup.
+test('popup: this page comes first, the account after it, and no one-click disconnect', () => {
+  const doc = new JSDOM(fs.readFileSync(path.join(APP, 'html/popup.html'), 'utf8')).window.document;
+  const order = ['hide-show', 'managed-note', 'quick-configuration', 'team-section', 'team-promo']
+    .map((id) => doc.getElementById(id));
+  order.forEach((el, i) => {
+    if (i) assert.ok(order[i - 1].compareDocumentPosition(el) & 4, `${order[i - 1].id} comes before ${el.id}`);
+  });
+  assert.equal(doc.getElementById('disconnect'), null);
+  assert.equal(doc.getElementById('team-section').querySelector('.btn-link-danger'), null);
+  assert.ok(doc.getElementById('see-team-rules'), 'the way to manage the connection stays');
+  assert.equal(doc.getElementById('managed-note').closest('#team-section'), null, 'the team rule note is about this page');
+});
+
+test('popup: the hide/show row shows only when the page has a label', () => {
+  for (const [reply, shown] of [[{isDisabled: false}, true], [{isDisabled: true}, true], [{isDisabled: 'notSet'}, false]]) {
+    const fake = fakeChrome({tabReplies: {isDisabled: reply}});
+    const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+    w.set_button_label();
+    assert.equal($('hide-show').hidden, !shown, JSON.stringify(reply));
+    dom.window.close();
+  }
+  const loading = fakeChrome({tabError: true});
+  const page = openPage('html/popup.html', POPUP, loading);
+  page.w.set_button_label();
+  assert.equal(page.$('hide-show').hidden, true, 'page script not there yet: nothing to hide');
+  page.dom.window.close();
+});
+
+// Chrome and Firefox clamp popups to 800x600 and scroll past that. The width
+// is fixed so the measured layout (every state under 600px high) holds.
+test('popup: fixed width well inside the browser popup limit', () => {
+  const css = fs.readFileSync(path.join(APP, 'styles/popup.css'), 'utf8');
+  const width = Number((css.match(/body\s*{[^}]*\bwidth:\s*(\d+)px/) || [])[1]);
+  assert.ok(width >= 360 && width <= 480, `popup width ${width}px`);
+  assert.doesNotMatch(css, /min-width:\s*4[7-9]\dpx/);
+});
+
+// Corner on my screen (01/12/2026): a team ribbon that covers something can
+// move to another corner from the popup or the options page. Saved to the
+// account (the worker calls the server), so the web app agrees.
+const MOVED_CONFIG = (myPosition) => {
+  const config = TEAM_CONFIG();
+  if (myPosition) config.organizations[0].projects[0].rules[0].myPosition = myPosition;
+  return config;
+};
+
+test('popup: a team ribbon on this page can move to another corner, and back', async () => {
+  const fake = fakeChrome({messages: {__TeamManagedNote__: 'From $1.'}, tabUrl: 'https://app.acme.test/',
+    local: {managed_state: CONNECTED()}, runtimeReply: () => ({ok: true, state: {status: 'ok'}})});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  await flush(); // the page's own first render
+  w.set_default_values();
+  assert.equal($('managed-card').hidden, false);
+  assert.equal($('team-corner').hidden, false);
+  assert.equal($('team-corner-select').value, '1', 'starts at the team’s corner');
+  assert.equal($('team-corner-reset').hidden, true);
+  $('team-corner-select').value = '3';
+  $('team-corner-select').dispatchEvent(new w.Event('change'));
   await flush();
-  assert.equal(fake.local.connection, null);
-  assert.equal(fake.local.managed_state.status, 'signed_out');
-  assert.equal(revoked.length, 1);
-  assert.match(revoked[0][0], /\/extensionApi\/disconnect$/);
-  assert.equal(revoked[0][1], 'Bearer emx_tok');
-  assert.equal($('disconnect').disabled, false);
+  assert.deepEqual({...fake.calls.runtime.at(-1)}, {action: 'setTeamCorner', orgId: 'acme', projectId: 'web', ruleId: 'p', corner: 3});
+  assert.equal($('team-corner-reset').hidden, false);
+  assert.match($('team-corner-hint').textContent, /all your browsers/);
+  assert.equal(fake.local.team_corners, undefined, 'nothing kept only in this browser');
+  // Reopened after the sync: the popup shows the account's corner.
+  fake.local.managed_state = CONNECTED({config: MOVED_CONFIG(3)});
+  const again = openPage('html/popup.html', POPUP, fake);
+  await flush();
+  again.w.set_default_values();
+  assert.equal(again.$('team-corner-select').value, '3');
+  again.$('team-corner-reset').click();
+  await flush();
+  assert.equal(fake.calls.runtime.at(-1).corner, null);
+  assert.equal(again.$('team-corner-reset').hidden, true);
+  assert.equal(again.$('team-corner-select').value, '1');
+  assert.equal(fake.sync.current_state.env_settings.length, 1, 'never copied into local rules');
+  again.dom.window.close();
+  dom.window.close();
+});
+
+test('popup: a refused or failed save puts the picker back and says why', async () => {
+  const fake = fakeChrome({messages: {__TeamManagedNote__: 'From $1.'}, tabUrl: 'https://app.acme.test/',
+    local: {managed_state: CONNECTED()}, runtimeReply: () => ({ok: false, message: 'No connection to the server.'})});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_default_values();
+  $('team-corner-select').value = '4';
+  $('team-corner-select').dispatchEvent(new w.Event('change'));
+  await flush();
+  assert.equal($('team-corner-select').value, '1');
+  assert.equal($('team-corner-select').disabled, false);
+  assert.match($('team-corner-hint').textContent, /not saved.*No connection/);
+  dom.window.close();
+});
+
+test('popup: a team frame cannot move (the team chose the strongest signal)', () => {
+  const config = TEAM_CONFIG();
+  config.organizations[0].projects[0].rules[0].position = 5;
+  const fake = fakeChrome({messages: {__TeamManagedNote__: 'From $1.'}, tabUrl: 'https://app.acme.test/',
+    local: {managed_state: CONNECTED({config})}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_default_values();
+  assert.equal($('managed-card').hidden, false);
+  assert.equal($('team-corner').hidden, true);
+  dom.window.close();
+});
+
+test('options: the Team tab lets each person move a team ribbon; frames and the rest stay the team’s', async () => {
+  const config = MOVED_CONFIG(4);
+  config.organizations[0].projects[0].rules.push({ruleId: 'f', name: 'FRAME', address: 'frame.acme.test', color: '0055bb', position: 5});
+  const fake = fakeChrome({local: {managed_state: CONNECTED({config})}, messages: {},
+    runtimeReply: () => ({ok: true, state: {status: 'ok'}})});
+  const {w, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  const rows = [...w.document.querySelectorAll('#team-rules-list tbody tr')];
+  const pickers = rows.map((tr) => tr.lastElementChild.querySelector('select'));
+  assert.equal(pickers[0].value, '4', 'the account’s corner');
+  assert.deepEqual([...pickers[0].options].map((o) => o.textContent), ['Team’s corner (Top right)', 'Top left', 'Bottom left', 'Bottom right']);
+  assert.equal(pickers[1].value, '', 'QA: at the team’s corner');
+  assert.equal(pickers[2], null, 'a frame has no picker');
+  assert.match(rows[2].lastElementChild.textContent, /Frame/);
+  // No way to change the name, color or address from here.
+  assert.equal(rows[0].querySelectorAll('input').length, 0);
+  pickers[1].value = '2';
+  pickers[1].dispatchEvent(new w.Event('change'));
+  await flush();
+  assert.deepEqual({...fake.calls.runtime.at(-1)}, {action: 'setTeamCorner', orgId: 'acme', projectId: 'web', ruleId: 'q', corner: 2});
+  assert.match(rows[1].querySelector('[role="status"]').textContent, /all your browsers/);
+  // The sync that follows redraws the table: the message stays with the rule.
+  w.render_team_section(CONNECTED({config}));
+  const redrawn = [...w.document.querySelectorAll('#team-rules-list tbody tr')];
+  assert.match(redrawn[1].querySelector('[role="status"]').textContent, /all your browsers/);
+  assert.equal(redrawn[0].querySelector('[role="status"]').textContent, '');
   dom.window.close();
 });
 

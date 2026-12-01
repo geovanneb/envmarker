@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "Hilfe und Doku"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Ecke auf meinem Bildschirm"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Ecke des Teams verwenden"
+  },
+  "__CornerNotSaved__": {
+    "message": "Die Ecke wurde nicht gespeichert. Versuche es erneut."
+  },
+  "__CornerForYou__": {
+    "message": "Nur für Sie, in allen Ihren Browsern. Name und Farbe bleiben die des Teams."
+  },
+  "__CornerSaving__": {
+    "message": "Wird gespeichert…"
+  },
+  "__CornerOf__": {
+    "message": "Ecke von $NAME$ auf meinem Bildschirm",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Ecke des Teams ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

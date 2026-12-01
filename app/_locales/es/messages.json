@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "Ayuda y documentación"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Esquina en mi pantalla"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Usar la esquina del equipo"
+  },
+  "__CornerNotSaved__": {
+    "message": "La esquina no se guardó. Inténtalo de nuevo."
+  },
+  "__CornerForYou__": {
+    "message": "Solo para ti, en todos tus navegadores. El nombre y el color siguen siendo los del equipo."
+  },
+  "__CornerSaving__": {
+    "message": "Guardando…"
+  },
+  "__CornerOf__": {
+    "message": "Esquina de $NAME$ en mi pantalla",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Esquina del equipo ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

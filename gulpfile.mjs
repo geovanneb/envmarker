@@ -5,13 +5,11 @@ import plumber from 'gulp-plumber';
 import log from 'fancy-log';
 import terser from 'gulp-terser';
 import uglifycss from 'gulp-uglifycss';
-import npmDist from 'gulp-npm-dist';
 import { deleteAsync } from 'del';
 import fs from 'fs/promises';  // Promise-based fs module
 import fsSync from 'fs';         // For stream methods
 import { ZipArchive } from 'archiver'; // archiver 8: one class per format
 import replace from 'gulp-replace';
-import merge from 'merge-stream'; // Combine multiple streams
 import rename from 'gulp-rename'; // For renaming files
 import { resolveEnv } from './build/envConfig.mjs';
 
@@ -169,33 +167,51 @@ gulp.task('copy-locales', gulp.series(() => {
     .pipe(gulp.dest(`${DIST}/_locales`));
 }));
 
-// Copy dependencies to ./dist/scripts/libs/
-gulp.task('copy-libs', gulp.series(() => {
-  // npmDist returns paths relative to node_modules
-  const libs = npmDist();
-  // Remove any firebase files from the npmDist list.
-  const nonFirebaseLibs = libs.filter(file => !file.includes('firebase'));
-  
-  // Stream for non‑Firebase libraries (preserve base paths)
-  const nonFirebaseStream = gulp.src(nonFirebaseLibs, { base: './node_modules' })
-    .pipe(gulp.dest(`${DIST}/scripts/libs`));
-    
-  // Stream for Firebase: adjust paths if necessary.
-  const firebaseStream = gulp.src([
-    'node_modules/firebase/firebase-app-compat.js',
-    'node_modules/firebase/firebase-remote-config-compat.js'
-  ])
-  .pipe(gulp.dest(`${DIST}/scripts/libs/firebase`));
-  
-  // Merge the two streams so the task completes when both are done.
-  return merge(nonFirebaseStream, firebaseStream);
-}));
+// Runtime libraries the extension loads, and nothing else (no examples or
+// READMEs in the package). Copied with awaited fs calls: the earlier stream
+// copy (gulp.src/dest + merge-stream) could report "finished" before every
+// file was written, and a build on 01/12/2026 shipped without
+// jscolor.min.js, which broke the popup and the options page.
+const RUNTIME_LIBS = [
+  ['node_modules/@eastdesire/jscolor/jscolor.min.js', 'scripts/libs/@eastdesire/jscolor/jscolor.min.js'],
+  ['node_modules/firebase/firebase-app-compat.js', 'scripts/libs/firebase/firebase-app-compat.js'],
+  ['node_modules/firebase/firebase-remote-config-compat.js', 'scripts/libs/firebase/firebase-remote-config-compat.js'],
+  ['node_modules/textfit/textFit.min.js', 'scripts/libs/textfit/textFit.min.js'],
+];
 
-// NEW TASK: Copy textfit dependency to its expected location
-gulp.task('copy-textfit', gulp.series(() => {
-  return gulp.src('node_modules/textfit/textFit.min.js', { allowEmpty: true })
-    .pipe(gulp.dest(`${DIST}/scripts/libs/textfit`));
-}));
+async function copyRuntimeLibs() {
+  for (const [from, to] of RUNTIME_LIBS) {
+    const target = `${DIST}/${to}`;
+    await fs.mkdir(target.slice(0, target.lastIndexOf('/')), { recursive: true });
+    await fs.copyFile(from, target);
+  }
+}
+
+// Fails the build when a file the extension needs is missing or empty:
+// every page, script, style and locale from app/, the manifest and the
+// runtime libraries. A partial copy must never reach a package.
+async function verifyBuild() {
+  const expected = ['manifest.json', ...RUNTIME_LIBS.map(([, to]) => to)];
+  for (const dir of ['html', 'scripts', 'styles', '_locales']) {
+    const entries = await fs.readdir(`app/${dir}`, { recursive: true, withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isFile() || /\.(sh|md)$/.test(entry.name)) continue;
+      const rel = `${entry.parentPath || entry.path}/${entry.name}`.replace(/^app\//, '');
+      expected.push(rel);
+    }
+  }
+  const missing = [];
+  for (const rel of expected) {
+    const stat = await fs.stat(`${DIST}/${rel}`).catch(() => null);
+    if (!stat || !stat.size) missing.push(rel);
+  }
+  if (missing.length) throw new Error(`Build is incomplete, missing or empty: ${missing.join(', ')}`);
+}
+
+gulp.task('copy-libs', gulp.series(copyRuntimeLibs));
+// Kept as a name for older scripts; the file is copied by copy-libs.
+gulp.task('copy-textfit', gulp.series(async () => {}));
+gulp.task('verify-build', gulp.series(verifyBuild));
 
 // A gulp watcher for executing above tasks
 gulp.task('watch', gulp.series(() => {
@@ -257,9 +273,7 @@ gulp.task('build', gulp.series(
   'copy-locales',
   'copy-fonts',
   gulp.parallel('copy-libs', 'copy-textfit'),
-  (done) => { 
-    done(); // Signal completion
-  }
+  'verify-build'
 ));
 
 // Build task for Firefox (using Firefox-specific manifest)
@@ -275,9 +289,7 @@ gulp.task('build:firefox', gulp.series(
   'copy-locales',
   'copy-fonts',
   gulp.parallel('copy-libs', 'copy-textfit'),
-  (done) => { 
-    done(); // Signal completion
-  }
+  'verify-build'
 ));
 
 // Package task for default build

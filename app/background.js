@@ -313,6 +313,45 @@ async function disconnectExtension(deps) {
 }
 
 /**
+ * Moves a team ribbon on this person's screen (or puts it back with null).
+ * Saved to the account on the server, which checks that the person receives
+ * the rule and that it is a ribbon; then a sync brings the new corner to
+ * every open page. The token never leaves the service worker.
+ */
+async function saveTeamCorner(request, deps) {
+	deps = deps || {};
+	var doFetch = deps.fetch || function(url, init) { return fetch(url, init); };
+	var apiBase = deps.apiBase || ENVMARKER_ENV.apiBase;
+	var sync = deps.sync || syncManagedConfig;
+	var corner = request.corner === null ? null : Number(request.corner);
+	if (typeof request.orgId !== 'string' || typeof request.projectId !== 'string' ||
+			typeof request.ruleId !== 'string' || (corner !== null && !EnvManaged.isRibbon(corner))) {
+		return {ok: false, message: 'Refused: malformed request.'};
+	}
+	var session = await (deps.getSession || _getSession)((deps.now || Date.now)());
+	if (!session || !session.token || session.expired) {
+		return {ok: false, message: 'This browser is not connected. Connect the extension again.'};
+	}
+	var response;
+	try {
+		response = await doFetch(apiBase + '/extensionApi/corner', {
+			method: 'POST',
+			headers: {'Authorization': 'Bearer ' + session.token, 'Content-Type': 'application/json'},
+			body: JSON.stringify({orgId: request.orgId, projectId: request.projectId, ruleId: request.ruleId, corner: corner}),
+			cache: 'no-store'
+		});
+	} catch (error) {
+		return {ok: false, message: 'No connection to the server.'};
+	}
+	if (!response.ok) {
+		var body = await response.json().catch(function() { return null; });
+		return {ok: false, message: (body && typeof body.message === 'string' && body.message) ||
+			'Server error (' + response.status + ')'};
+	}
+	return {ok: true, state: await sync()};
+}
+
+/**
  * Which work a message may start, by sender. Manual "Sync now" and
  * "Disconnect" come from this extension's own pages (the popup, also when
  * opened in a tab); connect, status and "sign out and disconnect" come from
@@ -327,6 +366,9 @@ function routeMessage(request, sender, deps) {
 	var fromExtensionPage = _fromExtensionPage(sender);
 	if (request.action === 'syncManaged' && fromExtensionPage) {
 		return (deps.sync || syncManagedConfig)().then(function(state) { return {state: state}; });
+	}
+	if (request.action === 'setTeamCorner' && fromExtensionPage) {
+		return (deps.saveCorner || saveTeamCorner)(request, deps.cornerDeps);
 	}
 	if (request.action === 'disconnectExtension' && fromExtensionPage) {
 		return disconnect().then(function(state) { return {state: state}; });

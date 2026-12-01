@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "Ajuda e documentação"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Canto na minha tela"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Usar o canto do time"
+  },
+  "__CornerNotSaved__": {
+    "message": "O canto não foi salvo. Tente de novo."
+  },
+  "__CornerForYou__": {
+    "message": "Só para você, em todos os seus navegadores. O nome e a cor continuam os da equipe."
+  },
+  "__CornerSaving__": {
+    "message": "Salvando…"
+  },
+  "__CornerOf__": {
+    "message": "Canto de $NAME$ na minha tela",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Canto da equipe ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }

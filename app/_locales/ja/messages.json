@@ -359,5 +359,36 @@
   },
   "__HelpLink__": {
     "message": "ヘルプとドキュメント"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "自分の画面での位置"
+  },
+  "__CornerTeamDefault__": {
+    "message": "チームの位置に戻す"
+  },
+  "__CornerNotSaved__": {
+    "message": "位置を保存できませんでした。もう一度お試しください。"
+  },
+  "__CornerForYou__": {
+    "message": "自分だけ、すべてのブラウザに反映されます。名前と色はチームの設定のままです。"
+  },
+  "__CornerSaving__": {
+    "message": "保存中…"
+  },
+  "__CornerOf__": {
+    "message": "自分の画面での$NAME$の位置",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "チームの位置（$CORNER$）",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
   }
 }
