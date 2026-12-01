@@ -325,6 +325,12 @@ function handleInvalidTab() {
 }
 
 initialize_colorpicker();
+// QA 01/12/2026: the popup is at most 440px wide, and the Color field sits
+// in its right half, so the picker opening to the right was cut off. In
+// the popup it opens below the field, a bit smaller, inside the popup.
+jscolor.presets.default.position = 'bottom';
+jscolor.presets.default.width = 160;
+jscolor.presets.default.height = 110;
 document.addEventListener('DOMContentLoaded', set_initial_config);
 document.getElementById('popup-button').addEventListener('click', toggle_label);
 document.getElementById('quick-configuration').addEventListener('submit', saveData);

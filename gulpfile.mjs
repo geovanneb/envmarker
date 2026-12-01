@@ -48,6 +48,13 @@ gulp.task('js', gulp.series(() => {
 gulp.task('env', gulp.series(async () => {
   const apiBase = process.env.ENVMARKER_API_BASE;
   const appOrigin = process.env.ENVMARKER_APP_ORIGIN;
+  // QA 01/12/2026: a DEV build with the backend on DEV but the help and
+  // "for Teams" links on production. Another environment must name its
+  // site too (npm run build:dev sets all three).
+  if ((apiBase || appOrigin) && !process.env.ENVMARKER_SITE_URL) {
+    throw new Error('ENVMARKER_SITE_URL is required with ENVMARKER_API_BASE/ENVMARKER_APP_ORIGIN ' +
+      '(use npm run build:dev, or set it to https://environmentmarker.io on purpose).');
+  }
   const env = resolveEnv(apiBase, appOrigin);
   const site = siteUrl();
   if (site !== SITE_URL) {
@@ -94,7 +101,10 @@ const SITE_URL = 'https://environmentmarker.io';
 function siteUrl() {
   const value = (process.env.ENVMARKER_SITE_URL || '').replace(/\/+$/, '');
   if (!value) return SITE_URL;
-  if (!/^https:\/\/[a-z0-9.-]+$/.test(value)) throw new Error('ENVMARKER_SITE_URL must be https://host');
+  // https, or http on loopback for the local E2E stack (like resolveEnv).
+  if (!/^https:\/\/[a-z0-9.-]+$/.test(value) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(value)) {
+    throw new Error('ENVMARKER_SITE_URL must be https://host (http only on localhost)');
+  }
   return value;
 }
 
@@ -206,6 +216,34 @@ async function verifyBuild() {
     if (!stat || !stat.size) missing.push(rel);
   }
   if (missing.length) throw new Error(`Build is incomplete, missing or empty: ${missing.join(', ')}`);
+  await verifyEnvironmentLinks();
+}
+
+/**
+ * A build for another environment must not keep a production link in its
+ * pages or scripts (QA 01/12/2026). The example rule's address in
+ * defaults.js is data, not a link, and stays.
+ */
+async function verifyEnvironmentLinks() {
+  const site = siteUrl();
+  const custom = site !== SITE_URL || process.env.ENVMARKER_API_BASE || process.env.ENVMARKER_APP_ORIGIN;
+  if (!custom) return;
+  const production = [];
+  if (site !== SITE_URL) production.push(SITE_URL);
+  if (process.env.ENVMARKER_APP_ORIGIN) production.push('https://app.environmentmarker.io');
+  if (process.env.ENVMARKER_API_BASE) production.push('https://us-central1-environment-marker-app.cloudfunctions.net');
+  const offenders = [];
+  for (const dir of ['html', 'scripts']) {
+    const entries = await fs.readdir(`${DIST}/${dir}`, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isFile() || !/\.(html|js)$/.test(entry.name)) continue;
+      const text = await fs.readFile(`${DIST}/${dir}/${entry.name}`, 'utf8');
+      for (const url of production) {
+        if (text.includes(url)) offenders.push(`${dir}/${entry.name}: ${url}`);
+      }
+    }
+  }
+  if (offenders.length) throw new Error(`Production links in a non-production build: ${offenders.join(', ')}`);
 }
 
 gulp.task('copy-libs', gulp.series(copyRuntimeLibs));

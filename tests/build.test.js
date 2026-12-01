@@ -47,3 +47,36 @@ test('build: a real build has every runtime library and verifies itself', { time
     fs.rmSync(out, {recursive: true, force: true});
   }
 });
+
+// QA 01/12/2026: a DEV build sent "Help and docs" and "for Teams" links to
+// production. A DEV build points every link at DEV, a half-configured build
+// is refused, and a production link left in a DEV build fails the build.
+test('build: DEV points every link at DEV; partial or leaky environments fail', { timeout: 180000 }, async () => {
+  const {execFileSync} = await import('node:child_process');
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const root = path.join(__dirname, '..');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'envmarker-build-dev-'));
+  const DEV = {
+    ENVMARKER_API_BASE: 'https://us-central1-environment-marker-app-dev.cloudfunctions.net',
+    ENVMARKER_APP_ORIGIN: 'https://environment-marker-app-dev.web.app',
+    ENVMARKER_SITE_URL: 'https://environment-marker-site-dev.web.app',
+  };
+  const run = (task, env) => execFileSync('npx', ['gulp', task], {cwd: root, env: {...process.env, ENVMARKER_OUT_DIR: out, ...env}, stdio: 'pipe'});
+  try {
+    run('build', DEV);
+    const read = (rel) => fs.readFileSync(path.join(out, rel), 'utf8');
+    const pages = read('html/popup.html') + read('html/options.html') + read('scripts/util.js') + read('scripts/env.js');
+    assert.doesNotMatch(pages, /https:\/\/(app\.)?environmentmarker\.io/);
+    assert.match(read('html/popup.html'), /href="https:\/\/environment-marker-site-dev\.web\.app\/help\?from=extension"/);
+    assert.match(read('scripts/util.js'), /environment-marker-site-dev\.web\.app/);
+    // A production link sneaking into a DEV build fails verification.
+    fs.appendFileSync(path.join(out, 'scripts/popup.js'), '\n// https://environmentmarker.io\n');
+    assert.throws(() => run('verify-build', DEV), /Production links in a non-production build/);
+    // Backend on DEV without naming the site is refused up front.
+    assert.throws(() => run('build', {...DEV, ENVMARKER_SITE_URL: ''}), /ENVMARKER_SITE_URL is required/);
+  } finally {
+    fs.rmSync(out, {recursive: true, force: true});
+  }
+});
