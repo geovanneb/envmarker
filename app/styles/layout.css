@@ -305,16 +305,16 @@ input[type="checkbox"] {
   cursor: not-allowed;
 }
 
-/* Brand red darkened just enough for white text to meet WCAG AA (4.5:1). */
+/* Primary button: colors come from design.css tokens (same blue as the web app). */
 .btn-save.btn-design {
-  background-color: #d32f2f;
-  border-color: #d32f2f;
+  background-color: var(--em-primary);
+  border-color: var(--em-primary);
   color: white;
 }
 
 .btn-save.btn-design:hover {
-  background-color: #b71c1c;
-  border: 1px solid #b71c1c;
+  background-color: var(--em-primary-hover);
+  border: 1px solid var(--em-primary-hover);
   color: #fff
 }
 

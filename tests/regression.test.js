@@ -197,3 +197,17 @@ test('support: an import replaces the untouched example, position included', () 
   assert.equal(String(writes[1].current_state.env_settings[0].position), '3');
   dom.window.close();
 });
+
+test('extension pages use the web app navy primary, not the old red', () => {
+  const styles = path.join(__dirname, '../app/styles');
+  const design = fs.readFileSync(path.join(styles, 'design.css'), 'utf8');
+  // Same values as $em-primary / $em-primary-hover in the web app.
+  assert.match(design, /--em-primary:\s*#24358f;/);
+  assert.match(design, /--em-primary-hover:\s*#1b2873;/);
+  assert.match(design, /\.btn-save\.btn-design:active:not\(:disabled\)\s*\{[^}]*var\(--em-primary-active\)/);
+  const oldReds = ['#d63a39', '#b92f2e', '#d32f2f', '#b71c1c'];
+  for (const file of fs.readdirSync(styles).filter((f) => f.endsWith('.css'))) {
+    const css = fs.readFileSync(path.join(styles, file), 'utf8').toLowerCase();
+    for (const hex of oldReds) assert.ok(!css.includes(hex), `${file} still uses ${hex}`);
+  }
+});

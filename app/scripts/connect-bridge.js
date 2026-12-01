@@ -51,6 +51,8 @@
 	}
 
 	var RELOADED = 'extension_reloaded';
+	// Shown as is by app versions that do not know the status yet.
+	var RELOADED_MESSAGE = 'The extension was updated or reloaded. Reload this page and try again.';
 
 	document.documentElement.setAttribute('data-envmarker-extension', version);
 	reply({type: 'ready', version: version, privateWindow: privateWindow});
@@ -89,7 +91,7 @@
 				var failed = chrome.runtime.lastError || !response || !response.ok;
 				reply({type: 'disconnect-result', ok: !failed,
 					message: failed ? ((response && response.message) || 'The extension did not respond.') : null});
-			})) reply({type: 'disconnect-result', ok: false, status: RELOADED, message: null});
+			})) reply({type: 'disconnect-result', ok: false, status: RELOADED, message: RELOADED_MESSAGE});
 			return;
 		}
 		if (data.type !== 'connect') return;
@@ -110,7 +112,7 @@
 				status: response && response.status,
 				message: failed ? ((response && response.message) || 'The extension did not respond.') : null
 			});
-		})) reply({type: 'connect-result', ok: false, status: RELOADED, message: null});
+		})) reply({type: 'connect-result', ok: false, status: RELOADED, message: RELOADED_MESSAGE});
 	}
 
 	window.addEventListener('message', onMessage);

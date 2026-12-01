@@ -701,6 +701,7 @@ test('bridge: orphaned by an extension reload, it never throws and asks for a pa
   const result = replies.find((r) => r.type === 'connect-result');
   assert.equal(result.ok, false);
   assert.equal(result.status, 'extension_reloaded');
+  assert.match(result.message, /Reload this page/, 'older app versions show this text');
   assert.equal(w.document.documentElement.getAttribute('data-envmarker-extension'), null, 'the page no longer sees an extension');
   // Detached: later requests get no answer, like a missing extension.
   const before = replies.length;

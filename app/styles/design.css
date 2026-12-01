@@ -59,8 +59,9 @@
 }
 
 :root {
-  --em-primary: #d63a39;        /* $em-primary: buttons, links (4.6:1 on white) */
-  --em-primary-hover: #b92f2e;  /* $em-primary-hover (6:1) */
+  --em-primary: #24358f;        /* $em-primary: buttons, links (10:1 on white) */
+  --em-primary-hover: #1b2873;  /* $em-primary-hover (12:1) */
+  --em-primary-active: #182467; /* pressed: $em-primary-hover shaded 10% */
   --em-danger: #b42318;         /* $em-danger: destructive actions only */
   --em-heading: #26324f;        /* $em-heading: every title */
   --em-text: #5f6b85;           /* body text, as in the web app */
@@ -124,6 +125,7 @@ a:hover, .text-link:hover { color: var(--em-primary-hover); }
 .btn-design:hover { color: #fff; background-color: var(--em-secondary); border-color: var(--em-secondary); }
 .btn-save.btn-design, a.btn-save.btn-design { color: #fff; background-color: var(--em-primary); border-color: var(--em-primary); }
 .btn-save.btn-design:hover { color: #fff; background-color: var(--em-primary-hover); border-color: var(--em-primary-hover); }
+.btn-save.btn-design:active:not(:disabled) { color: #fff; background-color: var(--em-primary-active); border-color: var(--em-primary-active); }
 .btn-design:disabled, .btn-design:disabled:hover { opacity: .65; cursor: not-allowed; color: var(--em-secondary); background-color: transparent; }
 .btn-save.btn-design:disabled { color: #fff; background-color: var(--em-primary); }
 .btn-link-danger { background: none; border: 0; padding: 0; color: var(--em-danger); text-decoration: underline; cursor: pointer; font: inherit; }
