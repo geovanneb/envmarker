@@ -4,7 +4,7 @@
     "description": "Environment Marker Chrome Extension"
   },
   "appDescription": {
-    "message": "Utilisez l'extension Environment Marker et évitez les erreurs avec les environnements (de programmation).",
+    "message": "Avec l’extension Environment Marker, évitez de confondre vos environnements de programmation.",
     "description": "Environment Marker Chrome Extension description"
   },
   "__Options__": {
@@ -20,7 +20,7 @@
     "description": "Name column name."
   },
   "__URL__": {
-    "message": "URL (utilisez le préfixe 'regex:' pour faire correspondre un hôte par RegEx)",
+    "message": "URL (utilisez le préfixe 'regex:' pour comparer le nom d’hôte ou l’URL à une expression régulière)",
     "description": "URL column name."
   },
   "__Color__": {
@@ -28,7 +28,7 @@
     "description": "Color column name."
   },
   "__FontSize__": {
-    "message": "Police",
+    "message": "Taille de police",
     "description": "Font Size column name."
   },
   "__Position__": {
@@ -52,7 +52,7 @@
     "description": "Save button label."
   },
   "__ImportExportSettings__": {
-    "message": "Paramètres d'import/export",
+    "message": "Paramètres d’import/export",
     "description": "Import/Export settings h2 title."
   },
   "__ImportExportInstructions__": {
@@ -116,11 +116,11 @@
     "description": "Toggle visibility instructions text."
   },
   "__ShowLabel__": {
-    "message": "Afficher l'étiquette",
+    "message": "Afficher l’étiquette",
     "description": "Show Label button text."
   },
   "__HideLabel__": {
-    "message": "Masquer l'étiquette",
+    "message": "Masquer l’étiquette",
     "description": "Hide Label button text."
   },
   "__QuickConfiguration__": {
@@ -186,7 +186,7 @@
     "message": "Pas maintenant"
   },
   "__TeamRules__": {
-    "message": "Règles de l'équipe"
+    "message": "Règles de l’équipe"
   },
   "__TeamSyncNow__": {
     "message": "Synchroniser"
@@ -201,7 +201,7 @@
     "message": "Se reconnecter"
   },
   "__TeamOpenWebApp__": {
-    "message": "Ouvrir l'application web"
+    "message": "Ouvrir l’application web"
   },
   "__TeamStatusNotConnected__": {
     "message": "Non connecté à une équipe."
@@ -266,7 +266,7 @@
     "message": "L'extension n'a pas répondu. Réessayez."
   },
   "__AccountTitle__": {
-    "message": "Votre compte d'équipe"
+    "message": "Votre compte d’équipe"
   },
   "__AccountConnectedAs__": {
     "message": "Connecté en tant que $EMAIL$",
@@ -283,13 +283,13 @@
     "message": "Ce navigateur"
   },
   "__TabTeam__": {
-    "message": "De l'équipe"
+    "message": "De l’équipe"
   },
   "__LocalRulesHint__": {
     "message": "Uniquement dans ce navigateur. Votre équipe ne les voit pas."
   },
   "__TeamRulesTitle__": {
-    "message": "Règles de l'équipe"
+    "message": "Règles de l’équipe"
   },
   "__TeamRulesHint__": {
     "message": "Configurées par votre équipe dans l'application web. En lecture seule ici."
@@ -301,7 +301,7 @@
     "message": "Votre équipe n'a pas encore de règles pour vos projets."
   },
   "__TeamEditInApp__": {
-    "message": "Modifier les règles de l'équipe dans l'application web"
+    "message": "Modifier les règles de l’équipe dans l’application web"
   },
   "__DisconnectConfirm__": {
     "message": "Déconnecter ce navigateur ? Les règles de l'équipe ne s'afficheront plus ici. Les vôtres restent."
@@ -326,7 +326,7 @@
     }
   },
   "__MatchHostRegex__": {
-    "message": "L'hôte correspond à $TEXT$",
+    "message": "Le nom d’hôte ou l’URL correspond à $TEXT$",
     "placeholders": {
       "text": {
         "content": "$1"
@@ -340,7 +340,7 @@
     "message": "Correspond à"
   },
   "__SeeTeamRules__": {
-    "message": "Voir toutes les règles de l'équipe"
+    "message": "Voir toutes les règles de l’équipe"
   },
   "__ReadOnly__": {
     "message": "Lecture seule"
@@ -355,7 +355,7 @@
     "message": "Vous ne pouvez pas modifier ces règles ici. Pour en modifier une, ouvrez son projet dans l'application web."
   },
   "__EditProjectInApp__": {
-    "message": "Modifier dans l'application web"
+    "message": "Modifier dans l’application web"
   },
   "__HelpLink__": {
     "message": "Aide et documentation"

@@ -4,7 +4,7 @@
     "description": "Environment Marker Chrome Extension"
   },
   "appDescription": {
-    "message": "Utiliza la extensión Environment Marker y evita errores con los entornos (de programación).",
+    "message": "La extensión Environment Marker te ayuda a evitar errores al distinguir tus entornos de programación.",
     "description": "Environment Marker Chrome Extension description"
   },
   "__Options__": {
@@ -20,7 +20,7 @@
     "description": "Name column name."
   },
   "__URL__": {
-    "message": "URL (usa el prefijo 'regex:' para hacer coincidir un host mediante una expresión regular)",
+    "message": "URL (usa el prefijo 'regex:' para comparar el nombre de host o la URL con una expresión regular)",
     "description": "URL column name."
   },
   "__Color__": {
@@ -28,7 +28,7 @@
     "description": "Color column name."
   },
   "__FontSize__": {
-    "message": "Fuente",
+    "message": "Tamaño de fuente",
     "description": "Font Size column name."
   },
   "__Position__": {
@@ -326,7 +326,7 @@
     }
   },
   "__MatchHostRegex__": {
-    "message": "El host coincide con $TEXT$",
+    "message": "El nombre de host o la URL coincide con $TEXT$",
     "placeholders": {
       "text": {
         "content": "$1"

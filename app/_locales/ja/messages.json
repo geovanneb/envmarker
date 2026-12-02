@@ -4,7 +4,7 @@
     "description": "Environment Marker Chrome Extension"
   },
   "appDescription": {
-    "message": "Environment Marker 拡張機能を使用して、（プログラミング）環境でのミスを防ぎます。",
+    "message": "Environment Marker 拡張機能で、開発環境の取り違えによるミスを防ぎます。",
     "description": "Environment Marker Chrome Extension description"
   },
   "__Options__": {
@@ -20,7 +20,7 @@
     "description": "Name column name."
   },
   "__URL__": {
-    "message": "URL（ホストを正規表現で一致させるには 'regex:' プレフィックスを使用）",
+    "message": "URL（ホスト名または URL を正規表現で照合するには、先頭に 'regex:' を付けてください）",
     "description": "URL column name."
   },
   "__Color__": {
@@ -28,7 +28,7 @@
     "description": "Color column name."
   },
   "__FontSize__": {
-    "message": "フォント",
+    "message": "フォントサイズ",
     "description": "Font Size column name."
   },
   "__Position__": {
@@ -171,7 +171,7 @@
     "message": "チーム向け Environment Marker"
   },
   "__TeamPitch__": {
-    "message": "チーム全体のラベルルールを一か所で管理できます。全員が同じラベルを表示し、メンバーが抜けるとアクセスも終了します。"
+    "message": "チーム全体のラベルのルールを一か所で管理できます。全員に同じラベルが表示され、チームを離れた人はアクセスできなくなります。"
   },
   "__TeamOptional__": {
     "message": "任意です。アカウントがなくても、拡張機能はこれまでどおり動作します。"
@@ -195,7 +195,7 @@
     "message": "同期中…"
   },
   "__TeamDisconnect__": {
-    "message": "このブラウザーの接続を解除"
+    "message": "このブラウザの接続を解除"
   },
   "__TeamReconnect__": {
     "message": "再接続"
@@ -280,19 +280,19 @@
     "message": "チームアカウントに接続中"
   },
   "__TabThisBrowser__": {
-    "message": "このブラウザー"
+    "message": "このブラウザ"
   },
   "__TabTeam__": {
     "message": "チーム"
   },
   "__LocalRulesHint__": {
-    "message": "このブラウザーだけのルールです。チームには表示されません。"
+    "message": "このブラウザだけのルールです。チームには表示されません。"
   },
   "__TeamRulesTitle__": {
     "message": "チームのルール"
   },
   "__TeamRulesHint__": {
-    "message": "チームが Web アプリで設定したルールです。ここでは閲覧のみです。"
+    "message": "チームが Web アプリで設定したルールです。ここでは読み取り専用です。"
   },
   "__TeamRulesPrecedence__": {
     "message": "チームのルールと自分のルールが同じページに一致した場合は、チームのルールが表示されます。"
@@ -304,7 +304,7 @@
     "message": "Web アプリでチームのルールを編集"
   },
   "__DisconnectConfirm__": {
-    "message": "このブラウザーの接続を解除しますか？チームのルールはここに表示されなくなります。自分のルールは残ります。"
+    "message": "このブラウザの接続を解除しますか？チームのルールはここに表示されなくなります。自分のルールは残ります。"
   },
   "__Cancel__": {
     "message": "キャンセル"
@@ -326,7 +326,7 @@
     }
   },
   "__MatchHostRegex__": {
-    "message": "ホスト名が $TEXT$ に一致",
+    "message": "ホスト名または URL が $TEXT$ に一致",
     "placeholders": {
       "text": {
         "content": "$1"
@@ -343,10 +343,10 @@
     "message": "チームのルールをすべて見る"
   },
   "__ReadOnly__": {
-    "message": "閲覧のみ"
+    "message": "読み取り専用"
   },
   "__ReadOnlyHidden__": {
-    "message": "（閲覧のみ）"
+    "message": "（読み取り専用）"
   },
   "__TeamManagedTitle__": {
     "message": "チームが Web アプリで管理しています"
@@ -370,7 +370,7 @@
     "message": "位置を保存できませんでした。もう一度お試しください。"
   },
   "__CornerForYou__": {
-    "message": "自分だけ、すべてのブラウザに反映されます。名前と色はチームの設定のままです。"
+    "message": "この設定は自分のすべてのブラウザに反映されます。名前と色はチームの設定のままです。"
   },
   "__CornerSaving__": {
     "message": "保存中…"

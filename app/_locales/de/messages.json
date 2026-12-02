@@ -4,7 +4,7 @@
     "description": "Environment Marker Chrome Extension"
   },
   "appDescription": {
-    "message": "Verwenden Sie die Environment Marker-Erweiterung und vermeiden Sie Fehler in den (Programm-)Umgebungen.",
+    "message": "Mit der Erweiterung Environment Marker vermeiden Sie Verwechslungen zwischen Ihren Programmierumgebungen.",
     "description": "Environment Marker Chrome Extension description"
   },
   "__Options__": {
@@ -20,7 +20,7 @@
     "description": "Name column name."
   },
   "__URL__": {
-    "message": "URL (verwenden Sie das Präfix 'regex:' um einen Host mittels RegEx abzugleichen)",
+    "message": "URL (mit dem Präfix 'regex:' den Hostnamen oder die URL mit einem regulären Ausdruck vergleichen)",
     "description": "URL column name."
   },
   "__Color__": {
