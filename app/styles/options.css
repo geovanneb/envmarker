@@ -226,6 +226,11 @@ body#options {
 [hidden] { display: none !important; }
 /* Same columns in every project group. */
 .team-rules-table { table-layout: fixed; }
-.team-rules-table th:nth-child(1) { width: 28%; }
-.team-rules-table th:nth-child(2) { width: 50%; }
-.team-rules-table th:nth-child(3) { width: 22%; }
+/* QA 02/12/2026: at 22% the corner picker cut "Team’s corner (Top-Right)"
+   in English and longer in German. The picker gets a third of the row;
+   long addresses wrap instead. */
+.team-rules-table th:nth-child(1) { width: 24%; }
+.team-rules-table th:nth-child(2) { width: 42%; }
+.team-rules-table th:nth-child(3) { width: 34%; }
+.team-rules-table td:nth-child(2) { overflow-wrap: anywhere; }
+.team-corner-picker { width: 100%; max-width: 100%; }

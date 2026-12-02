@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "This version of the extension can’t read your team’s rules. Update the extension"
+  },
+  "__TeamReasonExpired__": {
+    "message": "the connection ended after 90 days without use. Choose Reconnect"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "your password or e-mail changed. Open the web app in this browser to reconnect"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "this browser was disconnected. Choose Reconnect"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "Environment Marker could not be reached. Check your internet connection"
   }
 }

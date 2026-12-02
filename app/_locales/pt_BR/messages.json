@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "Esta versão da extensão não consegue ler as regras do seu time. Atualize a extensão"
+  },
+  "__TeamReasonExpired__": {
+    "message": "a conexão terminou depois de 90 dias sem uso. Escolha Reconectar"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "sua senha ou e-mail mudou. Abra o app web neste navegador para reconectar"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "este navegador foi desconectado. Escolha Reconectar"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "não foi possível falar com o Environment Marker. Confira sua conexão com a internet"
   }
 }

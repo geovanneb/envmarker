@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "Questa versione dell’estensione non può leggere le regole del tuo team. Aggiorna l’estensione"
+  },
+  "__TeamReasonExpired__": {
+    "message": "la connessione è terminata dopo 90 giorni di inutilizzo. Scegli Ricollega"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "la password o l’e-mail è cambiata. Apri l’app web in questo browser per riconnetterti"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "questo browser è stato disconnesso. Scegli Ricollega"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "impossibile raggiungere Environment Marker. Controlla la connessione a internet"
   }
 }

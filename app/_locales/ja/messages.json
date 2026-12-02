@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "このバージョンの拡張機能ではチームのルールを読み込めません。拡張機能を更新してください"
+  },
+  "__TeamReasonExpired__": {
+    "message": "90 日間使用されなかったため接続が終了しました。「再接続」を選んでください"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "パスワードまたはメールアドレスが変更されました。このブラウザで Web アプリを開くと再接続されます"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "このブラウザの接続は解除されました。「再接続」を選んでください"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "Environment Marker に接続できませんでした。インターネット接続を確認してください"
   }
 }

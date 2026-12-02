@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "이 버전의 확장 프로그램은 팀 규칙을 읽을 수 없습니다. 확장 프로그램을 업데이트하세요"
+  },
+  "__TeamReasonExpired__": {
+    "message": "90일 동안 사용하지 않아 연결이 종료되었습니다. 다시 연결을 선택하세요"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "비밀번호 또는 이메일이 변경되었습니다. 이 브라우저에서 웹 앱을 열면 다시 연결됩니다"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "이 브라우저의 연결이 해제되었습니다. 다시 연결을 선택하세요"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "Environment Marker에 연결할 수 없습니다. 인터넷 연결을 확인하세요"
   }
 }

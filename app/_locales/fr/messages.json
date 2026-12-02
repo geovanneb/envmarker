@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "Cette version de l’extension ne peut pas lire les règles de votre équipe. Mettez l’extension à jour"
+  },
+  "__TeamReasonExpired__": {
+    "message": "la connexion a pris fin après 90 jours sans utilisation. Choisissez Se reconnecter"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "votre mot de passe ou votre e-mail a changé. Ouvrez l’application web dans ce navigateur pour vous reconnecter"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "ce navigateur a été déconnecté. Choisissez Se reconnecter"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "impossible de joindre Environment Marker. Vérifiez votre connexion internet"
   }
 }

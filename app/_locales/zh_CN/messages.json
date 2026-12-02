@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "此版本的扩展程序无法读取团队规则。请更新扩展程序"
+  },
+  "__TeamReasonExpired__": {
+    "message": "连接已在 90 天未使用后结束。请选择“重新连接”"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "您的密码或邮箱已更改。在此浏览器中打开网页应用即可重新连接"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "此浏览器已断开连接。请选择“重新连接”"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "无法连接到 Environment Marker。请检查网络连接"
   }
 }

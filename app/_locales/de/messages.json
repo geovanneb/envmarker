@@ -326,7 +326,7 @@
     }
   },
   "__MatchHostRegex__": {
-    "message": "Hostname passt zu $TEXT$",
+    "message": "Hostname oder URL passt zu $TEXT$",
     "placeholders": {
       "text": {
         "content": "$1"
@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "Diese Version der Erweiterung kann die Regeln Ihres Teams nicht lesen. Aktualisieren Sie die Erweiterung"
+  },
+  "__TeamReasonExpired__": {
+    "message": "die Verbindung wurde nach 90 Tagen ohne Nutzung beendet. Wählen Sie Erneut verbinden"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "Ihr Passwort oder Ihre E-Mail-Adresse hat sich geändert. Öffnen Sie die Web-App in diesem Browser, um neu zu verbinden"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "dieser Browser wurde getrennt. Wählen Sie Erneut verbinden"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "Environment Marker war nicht erreichbar. Prüfen Sie Ihre Internetverbindung"
   }
 }

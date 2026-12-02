@@ -154,7 +154,25 @@ var EnvManaged = (function () {
 		__TeamStatusExpired__: 'Team rules expired. Waiting for the next sync.',
 		__TeamStatusActiveOne__: '1 team rule active.',
 		__TeamStatusActiveMany__: '$1 team rules active.',
-		__TeamStatusLastSyncFailed__: 'Last sync failed: $1.'
+		__TeamStatusLastSyncFailed__: 'Last sync failed: $1.',
+		__TeamReasonUpdateRequired__: 'This version of the extension can’t read your team’s rules. Update the extension',
+		__TeamReasonExpired__: 'the connection ended after 90 days without use. Choose Reconnect',
+		__TeamReasonAccountChanged__: 'your password or e-mail changed. Open the web app in this browser to reconnect',
+		__TeamReasonNotConnected__: 'this browser was disconnected. Choose Reconnect',
+		__TeamReasonUnreachable__: 'Environment Marker could not be reached. Check your internet connection'
+	};
+
+	/**
+	 * Why sync failed, in the browser's language (02/12/2026): the stored
+	 * lastError is English (server or network text), so the status line
+	 * names the reason instead. Unknown reasons keep the raw error.
+	 */
+	var REASON_KEYS = {
+		update_required: '__TeamReasonUpdateRequired__',
+		expired: '__TeamReasonExpired__',
+		account_changed: '__TeamReasonAccountChanged__',
+		not_connected: '__TeamReasonNotConnected__',
+		unreachable: '__TeamReasonUnreachable__'
 	};
 
 	function englishText(key, subs) {
@@ -170,13 +188,15 @@ var EnvManaged = (function () {
 			return (translate && translate(key, subs)) || englishText(key, subs);
 		};
 		if (!state || state.status === 'signed_out') return {tone: 'muted', text: t('__TeamStatusNotConnected__')};
+		var reason = state.status === 'error' && REASON_KEYS[state.reason] ?
+			t(REASON_KEYS[state.reason]) : (state.lastError || 'sync failed');
 		if (state.status === 'error' && !isFresh(state, now)) {
-			return {tone: 'danger', text: t('__TeamStatusUnavailable__', [state.lastError || 'sync failed'])};
+			return {tone: 'danger', text: t('__TeamStatusUnavailable__', [reason])};
 		}
 		if (!isFresh(state, now)) return {tone: 'warning', text: t('__TeamStatusExpired__')};
 		var count = rulesFrom(state, now).length;
 		var text = count === 1 ? t('__TeamStatusActiveOne__') : t('__TeamStatusActiveMany__', [String(count)]);
-		if (state.status === 'error') text += ' ' + t('__TeamStatusLastSyncFailed__', [state.lastError || 'unknown error']);
+		if (state.status === 'error') text += ' ' + t('__TeamStatusLastSyncFailed__', [reason]);
 		return {tone: state.status === 'error' ? 'warning' : 'ok', text: text};
 	}
 

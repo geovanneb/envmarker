@@ -1053,6 +1053,38 @@ test('team status text is translated when a locale provides it', () => {
   dom.window.close();
 });
 
+// 02/12/2026: the failure reason came from lastError, always English (for
+// example "... Update the extension."), inside a translated sentence.
+test('a sync failure names its reason in the browser language, not the English error', () => {
+  const {w, dom} = page();
+  const pt = JSON.parse(read('_locales/pt_BR/messages.json'));
+  const translate = (key, subs) => {
+    const m = pt[key] && pt[key].message;
+    return m ? m.replace(/\$[A-Z]+\$/, subs && subs[0] !== undefined ? subs[0] : '') : '';
+  };
+  for (const reason of ['update_required', 'expired', 'account_changed', 'not_connected', 'unreachable']) {
+    const state = {status: 'error', reason, uid: 'u1', config: null, lastError: 'English server text'};
+    const text = w.EnvManaged.describe(state, Date.now(), translate).text;
+    assert.ok(!text.includes('English server text'), `${reason}: ${text}`);
+    assert.match(text, /^As regras do time estão indisponíveis: /, reason);
+  }
+  const update = w.EnvManaged.describe({status: 'error', reason: 'update_required', uid: 'u1', config: null}, Date.now(), translate).text;
+  assert.match(update, /Atualize a extensão/);
+  // Unknown reasons keep the raw error; English pages read English.
+  const odd = {status: 'error', reason: 'something_new', uid: 'u1', config: null, lastError: 'Raw text'};
+  assert.match(w.EnvManaged.describe(odd, Date.now(), translate).text, /Raw text/);
+  assert.match(w.EnvManaged.describe({...odd, reason: 'update_required'}, Date.now()).text, /Update the extension/);
+  dom.window.close();
+});
+
+test('every extension language has the sync failure reasons', () => {
+  const keys = ['__TeamReasonUpdateRequired__', '__TeamReasonExpired__', '__TeamReasonAccountChanged__', '__TeamReasonNotConnected__', '__TeamReasonUnreachable__'];
+  for (const locale of ['en', 'ja', 'pt_BR', 'fr', 'de', 'es', 'it', 'ko', 'ru', 'vi', 'zh_CN']) {
+    const messages = JSON.parse(read(`_locales/${locale}/messages.json`));
+    for (const key of keys) assert.ok(messages[key] && messages[key].message, `${locale} ${key}`);
+  }
+});
+
 // --- options page: team section ----------------------------------------------
 
 test('options page offers the optional team product with the marketing link', () => {

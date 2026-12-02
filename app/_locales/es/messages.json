@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "Esta versión de la extensión no puede leer las reglas de tu equipo. Actualiza la extensión"
+  },
+  "__TeamReasonExpired__": {
+    "message": "la conexión terminó tras 90 días sin uso. Elige Volver a conectar"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "cambió tu contraseña o tu correo. Abre la aplicación web en este navegador para volver a conectarte"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "este navegador se desconectó. Elige Volver a conectar"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "no se pudo conectar con Environment Marker. Revisa tu conexión a internet"
   }
 }

@@ -390,5 +390,20 @@
         "content": "$1"
       }
     }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "Phiên bản tiện ích này không đọc được quy tắc của nhóm bạn. Hãy cập nhật tiện ích"
+  },
+  "__TeamReasonExpired__": {
+    "message": "kết nối đã kết thúc sau 90 ngày không dùng. Hãy chọn Kết nối lại"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "mật khẩu hoặc email của bạn đã thay đổi. Mở ứng dụng web trong trình duyệt này để kết nối lại"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "trình duyệt này đã bị ngắt kết nối. Hãy chọn Kết nối lại"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "không thể kết nối tới Environment Marker. Hãy kiểm tra kết nối internet"
   }
 }
