@@ -20,7 +20,7 @@
     "description": "Name column name."
   },
   "__URL__": {
-    "message": "URL (use o prefixo 'regex:' para corresponder ao host ou à URL usando expressão regular)",
+    "message": "URL (use o prefixo 'regex:' para comparar o nome do host ou a URL com uma expressão regular)",
     "description": "URL column name."
   },
   "__Color__": {
@@ -404,6 +404,6 @@
     "message": "este navegador foi desconectado. Escolha Reconectar"
   },
   "__TeamReasonUnreachable__": {
-    "message": "não foi possível falar com o Environment Marker. Confira sua conexão com a internet"
+    "message": "não foi possível acessar o Environment Marker. Confira sua conexão com a internet"
   }
 }

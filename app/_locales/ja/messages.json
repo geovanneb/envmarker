@@ -92,7 +92,7 @@
     "description": "Loading message."
   },
   "__URLNotValid__": {
-    "message": "URLが無効です。",
+    "message": "URL が無効です。",
     "description": "The URL is not valid message."
   },
   "__AutomaticallyImport__": {
@@ -136,7 +136,7 @@
     "description": "Go to the configuration page text."
   },
   "__ToggleNotPossible__": {
-    "message": "このURLはまだ設定されていないため、表示の切り替えはできません。",
+    "message": "この URL はまだ設定されていないため、表示の切り替えはできません。",
     "description": "Toggle not possible message."
   },
   "__TemporarilyToggle__": {
@@ -144,7 +144,7 @@
     "description": "Temporarily toggle instructions message."
   },
   "__EnvMarkerNotAvailableError__": {
-    "message": "このページでは Environment Marker は利用できません。この拡張機能はウェブページでのみ動作します。ページを更新してください。",
+    "message": "このページでは Environment Marker は利用できません。この拡張機能はWeb ページでのみ動作します。ページを更新してください。",
     "description": "Environment Marker is not available error message."
   },
   "__TopRight__": {
@@ -370,7 +370,7 @@
     "message": "位置を保存できませんでした。もう一度お試しください。"
   },
   "__CornerForYou__": {
-    "message": "この設定は自分のすべてのブラウザに反映されます。名前と色はチームの設定のままです。"
+    "message": "この設定は自分にだけ適用され、使っているすべてのブラウザに反映されます。名前と色はチームの設定のままです。"
   },
   "__CornerSaving__": {
     "message": "保存中…"

@@ -218,10 +218,10 @@
     }
   },
   "__TeamStatusExpired__": {
-    "message": "Les règles d'équipe ont expiré. En attente de la prochaine synchronisation."
+    "message": "Les règles de l’équipe ont expiré. En attente de la prochaine synchronisation."
   },
   "__TeamStatusUnavailable__": {
-    "message": "Les règles d'équipe sont indisponibles : $ERROR$.",
+    "message": "Les règles de l’équipe sont indisponibles : $ERROR$.",
     "placeholders": {
       "error": {
         "content": "$1"
@@ -237,7 +237,7 @@
     }
   },
   "__TeamManagedNote__": {
-    "message": "L'étiquette « $NAME$ » de cette page provient de $ORG$ / $PROJECT$. Les règles d'équipe ne se modifient que dans l'application web.",
+    "message": "L'étiquette « $NAME$ » de cette page provient de $ORG$ / $PROJECT$. Les règles de l’équipe ne se modifient que dans l'application web.",
     "placeholders": {
       "name": {
         "content": "$1"

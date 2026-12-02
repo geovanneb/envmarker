@@ -112,15 +112,15 @@
     "description": "Toggle visibility message."
   },
   "__ToggleInstructions__": {
-    "message": "Klicken Sie auf die folgende Schaltfläche, um die Beschriftung vorübergehend auszublenden/einzublenden:",
+    "message": "Klicken Sie auf die folgende Schaltfläche, um das Label vorübergehend ein- oder auszublenden:",
     "description": "Toggle visibility instructions text."
   },
   "__ShowLabel__": {
-    "message": "Beschriftung anzeigen",
+    "message": "Label anzeigen",
     "description": "Show Label button text."
   },
   "__HideLabel__": {
-    "message": "Beschriftung ausblenden",
+    "message": "Label ausblenden",
     "description": "Hide Label button text."
   },
   "__QuickConfiguration__": {
@@ -140,7 +140,7 @@
     "description": "Toggle not possible message."
   },
   "__TemporarilyToggle__": {
-    "message": "Klicken Sie auf die folgende Schaltfläche, um die Beschriftung vorübergehend auszublenden/einzublenden:",
+    "message": "Klicken Sie auf die folgende Schaltfläche, um das Label vorübergehend ein- oder auszublenden:",
     "description": "Temporarily toggle instructions message."
   },
   "__EnvMarkerNotAvailableError__": {
@@ -292,7 +292,7 @@
     "message": "Team-Regeln"
   },
   "__TeamRulesHint__": {
-    "message": "Von Ihrem Team in der Web-App eingerichtet. Hier nur lesbar."
+    "message": "Von Ihrem Team in der Web-App eingerichtet. Hier sind sie schreibgeschützt."
   },
   "__TeamRulesPrecedence__": {
     "message": "Passen eine Team-Regel und eine eigene Regel auf dieselbe Seite, wird die Team-Regel angezeigt."
@@ -343,10 +343,10 @@
     "message": "Alle Team-Regeln ansehen"
   },
   "__ReadOnly__": {
-    "message": "Nur lesen"
+    "message": "Schreibgeschützt"
   },
   "__ReadOnlyHidden__": {
-    "message": "(nur lesen)"
+    "message": "(schreibgeschützt)"
   },
   "__TeamManagedTitle__": {
     "message": "Von Ihrem Team in der Web-App verwaltet"
@@ -367,7 +367,7 @@
     "message": "Ecke des Teams verwenden"
   },
   "__CornerNotSaved__": {
-    "message": "Die Ecke wurde nicht gespeichert. Versuche es erneut."
+    "message": "Die Ecke wurde nicht gespeichert. Versuchen Sie es erneut."
   },
   "__CornerForYou__": {
     "message": "Nur für Sie, in allen Ihren Browsern. Name und Farbe bleiben die des Teams."
@@ -398,7 +398,7 @@
     "message": "die Verbindung wurde nach 90 Tagen ohne Nutzung beendet. Wählen Sie Erneut verbinden"
   },
   "__TeamReasonAccountChanged__": {
-    "message": "Ihr Passwort oder Ihre E-Mail-Adresse hat sich geändert. Öffnen Sie die Web-App in diesem Browser, um neu zu verbinden"
+    "message": "Ihr Passwort oder Ihre E-Mail-Adresse hat sich geändert. Öffnen Sie die Web-App in diesem Browser, um die Verbindung wiederherzustellen"
   },
   "__TeamReasonNotConnected__": {
     "message": "dieser Browser wurde getrennt. Wählen Sie Erneut verbinden"
