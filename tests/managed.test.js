@@ -65,13 +65,22 @@ test('regex safety: typical hostname patterns pass, catastrophic shapes are refu
   const {w, dom} = page();
   const safe = ['^app\\.example\\.com$', '^(www\\.)?example\\.com$', '^[a-z0-9-]+\\.prod\\.example\\.com$',
     '^(dev|qa)\\.example\\.com$', '\\d+\\.example\\.com', '^(?:dev|qa)\\.example\\.com$',
-    '.*\\.example\\.com', '^.*-(dev|qa)\\..*$', '^app.*?\\.com$'];
+    '.*\\.example\\.com', '^.*-(dev|qa)\\..*$', '^app.*?\\.com$',
+    // Security audit 04/12/2026: help center examples stay valid.
+    '^https://(?!dev|qa|stg)[^/]*api\\.example\\.com/.+', '^https?://(www\\.)?(dev|qa)\\.example\\.com/.*$',
+    '^(dev|qa|stage|uat|prod|demo|sandbox|preview)\\.example\\.com$', '/accounts/12345/', '^.*\\.example\\.com$', '^[^/]*\\.example\\.com/.*$', 'https?://(www\\.)?app\\.example\\.com/.*'];
   for (const s of safe) assert.equal(w.EnvMatcher.isSafeRegexSource(s), true, s);
   const unsafe = ['(a+)+$', '(a*)*b', '(a|aa)+', '(\\w+\\.)*x', '(.*a){20}', '(a)\\1', 'x'.repeat(501), '',
     // Security audit 25/11/2026: optional quantifiers and long quantifier chains.
     '^(.?){40}!', '^([a-z][a-z]?)+$', '(aa?)+$', '.*'.repeat(30) + '!', '.*.*.*.*!', '.?'.repeat(20) + '!',
     // A literal '{' must not hide what follows from the check.
-    '^(?:q{|)(b+)+(?:}|)$', 'x{(b+)+}'];
+    '^(?:q{|)(b+)+(?:}|)$', 'x{(b+)+}',
+    // Security audit 04/12/2026: unrepeated alternation and optional chains.
+    '(.|.)'.repeat(40) + '!', '(.|.|.)'.repeat(16) + '!', '(a|aa)'.repeat(7) + '!',
+    '.*.?.?.?.?.*!', '.*(.|.)(.|.).*!', '.*(dev|qa)?.*!x?', 'a|a|a|a|a|a|a|a',
+    '(?i:dev|DEV)(?i:dev|DEV)(?i:dev|DEV)(?i:dev|DEV)(?i:dev|DEV)(?i:dev|DEV)(?i:dev|DEV)',
+    // Unanchored search is retried at every position: two repeats need ^.
+    '.*-(dev|qa)\\..*$', '.*.*!', '.*.?.?.?!', '[^/]*[^/]*(.|.)(dev|qa)!', '(?=.*.*!)'];
   for (const s of unsafe) assert.equal(w.EnvMatcher.isSafeRegexSource(s), false, s);
   dom.window.close();
 });

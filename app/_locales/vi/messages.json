@@ -84,7 +84,7 @@
     "description": "Import error Json message."
   },
   "__ImportHostedFile__": {
-    "message": "Nhập một tệp được lưu trữ trực tuyến (http://example.com/my-file.json): ",
+    "message": "Nhập một tệp được lưu trữ trực tuyến (https://example.com/my-file.json): ",
     "description": "Import a hosted file label message."
   },
   "__Loading__": {

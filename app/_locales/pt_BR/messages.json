@@ -84,7 +84,7 @@
     "description": "Import error Json message."
   },
   "__ImportHostedFile__": {
-    "message": "Importar um arquivo hospedado (http://example.com/my-file.json): ",
+    "message": "Importar um arquivo hospedado (https://example.com/my-file.json): ",
     "description": "Import a hosted file label message."
   },
   "__Loading__": {

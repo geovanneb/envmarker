@@ -28,25 +28,53 @@
 var EnvMatcher = (function () {
 	var MAX_ADDRESS = 500;
 	var MAX_HOSTNAME = 253;
-	// Regexes only ever see this much of the URL (pathological pages).
-	var MAX_URL = 2048;
+	// Regexes only ever see this much of the URL. With the budget below the
+	// worst accepted expression stays near 50 ms at this length (security
+	// audit 04/12/2026: 2048 let a quadratic pattern take seconds).
+	var MAX_URL = 512;
 
 	// Rejects shapes that make backtracking explode: backreferences, repeated
 	// groups holding a quantifier (including ?) or an alternation, e.g. (a+)+,
-	// (a|aa)*, (aa?)+, (.?){40}, and long quantifier chains like .*.*.*.*!.
-	// Same check as the server (web-app/functions/src/domain/extensionConfig.ts;
-	// keep both in sync). Hostnames are short, but a pathological pattern must
-	// never freeze the page (RULE-01).
+	// (a|aa)*, (aa?)+, (.?){40}, and expressions over the budget. Each repeat
+	// (* + {n,m}) can multiply the work by the input length (512 = 2^9), each
+	// branch (? or |) can double it, and a search not starting with ^ is
+	// retried at every position. The estimate must stay within 2^20 steps
+	// (about 20 ms). A choice of distinct plain words where none starts
+	// another, like (dev|qa|stg), is free: only one can match at a time.
+	// Same check as the server (web-app/functions/src/domain/extensionConfig.ts)
+	// and the app (web-app/src/domain/Models/RegexSafety.ts); keep them in sync.
+	// A pathological pattern must never freeze the page (RULE-01).
 	var MAX_REPEATS = 2;
-	var MAX_OPTIONALS = 4;
+	var MAX_BRANCHES = 6;
+	var INPUT_BITS = 9;
+	var COST_BITS = 20;
 	var BRACE_QUANTIFIER = /^\{\d+(,\d*)?\}/;
+	var MODIFIER_GROUP = /\(\?[a-zA-Z-]+:/;
+	function newGroup(literal) {
+		return {quantified: false, alternation: false, literal: literal, branches: ['']};
+	}
+	function deterministicWords(group) {
+		if (!group.literal) return false;
+		var words = group.branches;
+		if (words.some(function (w) { return !w; })) return false;
+		return words.every(function (w, i) {
+			return words.every(function (other, j) { return i === j || other.indexOf(w) !== 0; });
+		});
+	}
 	function isSafeRegexSource(source) {
 		if (typeof source !== 'string' || !source || source.length > MAX_ADDRESS) return false;
 		if (/\\[1-9]/.test(source)) return false;
-		var stack = [];
+		var literalsAllowed = !MODIFIER_GROUP.test(source);
+		var root = newGroup(literalsAllowed);
+		var stack = [root];
 		var repeats = 0;
-		var optionals = 0;
+		var branches = 0;
 		var afterQuantifier = false;
+		function notLiteral() { stack.forEach(function (g) { g.literal = false; }); }
+		function addText(text) {
+			var top = stack[stack.length - 1];
+			top.branches[top.branches.length - 1] += text;
+		}
 		for (var i = 0; i < source.length; i++) {
 			var c = source[i];
 			var top = stack[stack.length - 1];
@@ -56,24 +84,33 @@ var EnvMatcher = (function () {
 			// literal and the scan goes on (it must not hide what follows).
 			var braces = c === '{' ? BRACE_QUANTIFIER.exec(source.slice(i)) : null;
 			if (c === '*' || c === '+' || c === '?' || braces) {
-				if (c === '?') optionals++; else repeats++;
-				if (repeats > MAX_REPEATS || optionals > MAX_OPTIONALS) return false;
-				if (top) top.quantified = true;
+				if (c === '?') branches++; else repeats++;
+				if (repeats > MAX_REPEATS || branches > MAX_BRANCHES) return false;
+				if (stack.length > 1) top.quantified = true;
+				notLiteral();
 				if (braces) i += braces[0].length - 1;
 				afterQuantifier = true;
 				continue;
 			}
 			afterQuantifier = false;
-			if (c === '\\') { i++; continue; }
+			if (c === '\\') {
+				// \. \- \/ are the character itself; \d \w \s \b... are classes.
+				var next = source[i + 1] || '';
+				if (!next || /[A-Za-z0-9]/.test(next)) notLiteral(); else addText(next);
+				i++;
+				continue;
+			}
 			if (c === '[') {
 				// Skip character classes; quantifiers inside them are literals.
+				notLiteral();
 				var j = i + 1;
 				while (j < source.length && source[j] !== ']') { if (source[j] === '\\') j++; j++; }
 				i = j;
 				continue;
 			}
 			if (c === '(') {
-				stack.push({quantified: false, alternation: false});
+				notLiteral();
+				stack.push(newGroup(literalsAllowed));
 				// Group syntax such as (?: (?= (?! (?<= (?<name> is not a quantifier.
 				if (source[i + 1] === '?') {
 					i += 2;
@@ -85,16 +122,26 @@ var EnvMatcher = (function () {
 				}
 				continue;
 			}
-			if (c === '|' && top) { top.alternation = true; continue; }
-			if (c === ')') {
-				var group = stack.pop() || {quantified: false, alternation: false};
-				var next = source[i + 1];
-				var repeated = next === '*' || next === '+' || BRACE_QUANTIFIER.test(source.slice(i + 1));
+			if (c === '|') { top.alternation = true; top.branches.push(''); continue; }
+			if (c === ')' && stack.length > 1) {
+				var group = stack.pop();
+				if (group.alternation && !deterministicWords(group)) {
+					branches += group.branches.length - 1;
+					if (branches > MAX_BRANCHES) return false;
+				}
+				var after = source[i + 1];
+				var repeated = after === '*' || after === '+' || BRACE_QUANTIFIER.test(source.slice(i + 1));
 				if (repeated && (group.quantified || group.alternation)) return false;
-				if (stack.length && group.quantified) stack[stack.length - 1].quantified = true;
+				if (stack.length > 1 && group.quantified) stack[stack.length - 1].quantified = true;
+				continue;
 			}
+			if ('.^$'.indexOf(c) > -1) notLiteral(); else addText(c);
 		}
-		return true;
+		if (stack.length > 1) return false;
+		if (root.alternation && !deterministicWords(root)) branches += root.branches.length - 1;
+		if (branches > MAX_BRANCHES) return false;
+		var anchored = source[0] === '^' && !root.alternation;
+		return (anchored ? 0 : INPUT_BITS) + INPUT_BITS * repeats + branches <= COST_BITS;
 	}
 
 	function compileOne(rule, origin) {

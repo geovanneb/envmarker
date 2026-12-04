@@ -84,7 +84,7 @@
     "description": "Import error Json message."
   },
   "__ImportHostedFile__": {
-    "message": "호스팅된 파일을 가져오기 (http://example.com/my-file.json): ",
+    "message": "호스팅된 파일을 가져오기 (https://example.com/my-file.json): ",
     "description": "Import a hosted file label message."
   },
   "__Loading__": {

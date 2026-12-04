@@ -33,7 +33,7 @@ function setup(optionsPage = false) {
 test('URL validation works without alert in a service worker and rejects unsafe schemes', () => {
   const {w, dom} = setup();
   for (const url of ['https://example.com/rules.json', 'http://localhost:8080/file', 'http://127.0.0.1/a']) assert.equal(w._validateURL(url), true);
-  for (const url of ['', 'example.com', 'javascript:alert(1)', 'file:///etc/passwd', 'https://user:pass@example.com']) assert.equal(w._validateURL(url), false);
+  for (const url of ['', 'example.com', 'javascript:alert(1)', 'file:///etc/passwd', 'https://user:pass@example.com', 'http://example.com/my-file.json', 'http://192.168.0.10/rules.json']) assert.equal(w._validateURL(url), false);
   dom.window.close();
 });
 const rule = {uuid: 'one', name: 'PROD', address: 'example.com', color: 'FF0000', position: 1};

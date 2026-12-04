@@ -84,7 +84,7 @@
     "description": "Import error Json message."
   },
   "__ImportHostedFile__": {
-    "message": "导入远程文件 (http://example.com/my-file.json)：",
+    "message": "导入远程文件 (https://example.com/my-file.json)：",
     "description": "Import a hosted file label message."
   },
   "__Loading__": {

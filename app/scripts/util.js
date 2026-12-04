@@ -28,7 +28,11 @@ function uuidv4() {
 function _validateURL(url) {
 	try {
 		var parsed = new URL(url);
-		return (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+		// Imported rules are applied as the user's own (no slow-regex check),
+		// so they must not be changeable on the way: plain http only for this
+		// computer (security audit 04/12/2026).
+		var local = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]';
+		return (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && local)) &&
 			!parsed.username && !parsed.password;
 	} catch (error) {
 		console.log('Environment Marker: Invalid URL format.');
