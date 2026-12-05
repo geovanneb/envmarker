@@ -411,11 +411,16 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 	  minimumFetchIntervalMillis: 3600000,
 	};
 	remoteConfig.defaultConfig = {
-	  alert_messages: JSON.stringify({ messages: [] })
+	  alert_messages: JSON.stringify({ messages: [] }),
+	  [EnvManaged.LAUNCH_KEY]: 'false'
 	};
   
 	remoteConfig.fetchAndActivate()
 	  .then(() => {
+		// Launch flag first: a malformed alert message must not keep it stale.
+		const launch = {};
+		launch[EnvManaged.LAUNCH_KEY] = remoteConfig.getString(EnvManaged.LAUNCH_KEY) === 'true';
+		chrome.storage.local.set(launch, function() {});
 		const configString = remoteConfig.getString('alert_messages');
 		var configFile = JSON.parse(configString);
 		// Save the alert messages to storage.

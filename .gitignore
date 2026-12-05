@@ -19,3 +19,4 @@ coverage/
 # Local environment files
 .env
 .env.*
+!.env.dev.example

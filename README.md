@@ -53,7 +53,7 @@ npm test               # node --test, no browser needed
 npm run test:coverage  # same, failing under 95% lines / 85% branches / 90% functions
 npm run check:compat   # built JS must run on the browserslist minimum (Chrome 111, Firefox 109)
 npm run build          # Chrome build in dist/, production
-npm run build:dev      # Chrome build in dist/, every URL on DEV (backend, web app, site)
+npm run build:dev      # maintainers: Chrome build in dist/ on DEV, URLs from .env.dev (see .env.dev.example)
 npm run build:firefox  # Firefox build in dist/
 npm run package:all    # one zip per store in package/: chrome, edge, opera, firefox
 npm run package:safari # Xcode project for Safari (macOS with Xcode only)
@@ -81,7 +81,7 @@ required whenever the backend or web app is changed, so a build never mixes
 environments; use `https://environmentmarker.io` on purpose to keep the
 production site. The build then fails if any production link is left in its
 pages or scripts (QA 01/12/2026: a DEV build sent "Help and docs" to
-production). `npm run build:dev` sets all three for DEV.
+production). `npm run build:dev` reads all three from a local `.env.dev` (copy `.env.dev.example`).
 
 Release builds of the official extension get `app/config/firebase-config.json`
 from the `FIREBASE_CONFIG_JSON` repository variable in the release workflow,

@@ -6,6 +6,14 @@
 // the user to other browsers. Local rules stay in storage.sync untouched.
 var EnvManaged = (function () {
 	var MANAGED_KEY = 'managed_state';
+	/**
+	 * Launch flag (go-live 13/12/2026): stored by the service worker from the
+	 * Remote Config key of the same name. Until it is true, people without a
+	 * connection see the community extension only: no team card, no
+	 * "Connect", no help link (the site and the app behind them open at
+	 * launch). A connected browser always sees its team UI.
+	 */
+	var LAUNCH_KEY = 'team_launch_enabled';
 	var SUPPORTED_SCHEMA = 1;
 	/**
 	 * How long the last team rules keep showing when the server cannot be
@@ -300,7 +308,14 @@ var EnvManaged = (function () {
 		});
 	}
 
+	/** Team offer and help links show once launched, or for a connected browser. */
+	function teamUiVisible(launched, connected) {
+		return launched === true || !!connected;
+	}
+
 	return {
+		LAUNCH_KEY: LAUNCH_KEY,
+		teamUiVisible: teamUiVisible,
 		isRibbon: isRibbon,
 		setCorner: setCorner,
 		SESSION_KEY: SESSION_KEY,

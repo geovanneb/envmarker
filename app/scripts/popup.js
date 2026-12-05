@@ -215,6 +215,7 @@ function updateAlertMessages() {
 
 var PROMO_DISMISSED_KEY = 'team_promo_dismissed';
 var PROMO_DISMISSED = false;
+var TEAM_LAUNCHED = false;  // EnvManaged.LAUNCH_KEY, set by the service worker
 
 function render_team_status(state) {
 	var status = EnvManaged.describe(state, Date.now(), function(key, subs) {
@@ -231,9 +232,11 @@ function render_team_status(state) {
 		_t('__AccountConnectedNoEmail__', 'Connected to your team account');
 	// The account is optional: without it the popup is the community
 	// extension as published, plus a dismissible card (then a footer link).
+	var offer = !connected && EnvManaged.teamUiVisible(TEAM_LAUNCHED, connected);
 	document.getElementById('team-section').hidden = !connected;
-	document.getElementById('team-promo').hidden = connected || PROMO_DISMISSED;
-	document.getElementById('team-cta').hidden = connected || !PROMO_DISMISSED;
+	document.getElementById('team-promo').hidden = !offer || PROMO_DISMISSED;
+	document.getElementById('team-cta').hidden = !offer || !PROMO_DISMISSED;
+	document.getElementById('help-link').hidden = !EnvManaged.teamUiVisible(TEAM_LAUNCHED, connected);
 	// A revoked or expired session needs a new connection, not a retry.
 	var needsReconnect = connected && state.status === 'error' && !state.config;
 	document.getElementById('connect').hidden = !needsReconnect;
@@ -278,9 +281,10 @@ function dismiss_promo() {
 }
 
 function load_team_status() {
-	chrome.storage.local.get([EnvManaged.MANAGED_KEY, PROMO_DISMISSED_KEY], function(data) {
+	chrome.storage.local.get([EnvManaged.MANAGED_KEY, PROMO_DISMISSED_KEY, EnvManaged.LAUNCH_KEY], function(data) {
 		data = data || {};
 		PROMO_DISMISSED = !!data[PROMO_DISMISSED_KEY];
+		TEAM_LAUNCHED = data[EnvManaged.LAUNCH_KEY] === true;
 		render_team_status(data[EnvManaged.MANAGED_KEY] || null);
 	});
 }

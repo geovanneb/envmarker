@@ -1,7 +1,7 @@
 // M4 (EXT-01, S11, P7): matching limits and precedence, the managed payload
 // contract, closed Shadow DOM rendering, SPA navigation and the sync state
 // machine of the service worker. jsdom is not Chrome: real-browser checks
-// are still required before release (see docs/MVP-PLAN.md, M4).
+// are still required before release.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {unrefIntervals} = require('./jsdom-timers');
@@ -1015,9 +1015,33 @@ function popup() {
   return {w, dom};
 }
 
-test('popup without an account: the community extension plus one dismissible team card', () => {
+test('popup before launch: no account means the community extension only (no team card, no help link)', () => {
   const {w, dom} = popup();
   w.render_team_status(null);
+  const $ = (id) => w.document.getElementById(id);
+  assert.equal($('team-section').hidden, true);
+  assert.equal($('team-promo').hidden, true);
+  assert.equal($('team-cta').hidden, true);
+  assert.equal($('help-link').hidden, true);
+  assert.equal($('quick-configuration').hidden, false);
+  dom.window.close();
+});
+
+test('popup before launch: a connected browser still sees its team status and help', () => {
+  const {w, dom} = popup();
+  w.render_team_status({status: 'ok', uid: 'u1', config: null, syncedAt: Date.now()});
+  const $ = (id) => w.document.getElementById(id);
+  assert.equal($('team-section').hidden, false);
+  assert.equal($('team-promo').hidden, true);
+  assert.equal($('help-link').hidden, false);
+  dom.window.close();
+});
+
+test('popup without an account: the community extension plus one dismissible team card', () => {
+  const {w, dom} = popup();
+  w.TEAM_LAUNCHED = true;
+  w.render_team_status(null);
+  assert.equal(w.document.getElementById('help-link').hidden, false);
   const $ = (id) => w.document.getElementById(id);
   assert.equal($('team-section').hidden, true);
   assert.equal($('team-promo').hidden, false);
@@ -1031,6 +1055,7 @@ test('popup without an account: the community extension plus one dismissible tea
 
 test('dismissing the team card leaves a small footer link and is remembered', () => {
   const {w, dom} = popup();
+  w.TEAM_LAUNCHED = true;
   const saved = {};
   w.chrome.storage.local.set = (item) => Object.assign(saved, item);
   w.render_team_status(null);

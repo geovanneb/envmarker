@@ -13,7 +13,7 @@
 	<main class="options-page">
 		<header class="options-header">
 			<img src="/images/logo.svg" height="48" alt="Environment Marker" class="auth-logo">
-			<a class="text-link options-help" id="help-link" href="https://environmentmarker.io/help?from=extension" target="_blank" rel="noopener noreferrer"><span data-i18n="__HelpLink__">Help and docs</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a>
+			<a class="text-link options-help" id="help-link" hidden href="https://environmentmarker.io/help?from=extension" target="_blank" rel="noopener noreferrer"><span data-i18n="__HelpLink__">Help and docs</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a>
 		</header>
 		<h1 class="options-title" data-i18n="__Options__">Options</h1>
 		<div id="notifications-container"></div>
@@ -81,7 +81,7 @@
 			</section>
 
 			<!-- Optional cloud product (EXT-01). Without an account nothing here changes how the extension works. -->
-			<section class="ui-card options-card team-section" id="team-section" aria-labelledby="team-title">
+			<section class="ui-card options-card team-section" id="team-section" aria-labelledby="team-title" hidden>
 				<h2 id="team-title" data-i18n="__TeamTitle__">Environment Marker for teams</h2>
 				<p data-i18n="__TeamPitch__">Manage label rules for your whole team in one place. Everyone sees the same labels, and access ends when someone leaves.</p>
 				<p class="ui-text-meta"><span id="team-status" role="status">Not connected to a team.</span></p>

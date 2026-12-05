@@ -29,7 +29,7 @@ test('release config: template placeholders and missing keys are refused', async
 
 test('release config: only the production project', async () => {
   const {parseReleaseConfig} = await load();
-  assert.throws(() => parseReleaseConfig(JSON.stringify({...valid, projectId: 'environment-marker-app-dev'})),
+  assert.throws(() => parseReleaseConfig(JSON.stringify({...valid, projectId: 'someone-elses-project'})),
     /must point at production/);
 });
 

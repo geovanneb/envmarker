@@ -211,7 +211,7 @@ test('popup: a revoked session offers Reconnect instead of Sync now', () => {
 });
 
 test('popup: a dismissed team card stays dismissed on the next open', () => {
-  const fake = fakeChrome({local: {team_promo_dismissed: true}});
+  const fake = fakeChrome({local: {team_promo_dismissed: true, team_launch_enabled: true}});
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
   w.load_team_status();
   assert.equal($('team-promo').hidden, true);
@@ -350,8 +350,29 @@ const TEAM_CONFIG = (over = {}) => ({
 });
 const CONNECTED = (over = {}) => ({status: 'ok', uid: 'u1', config: TEAM_CONFIG(), syncedAt: Date.now(), lastError: null, ...over});
 
-test('options without an account: one page as in the community version, no tabs, the optional offer', async () => {
+test('options before launch: no account means no team offer and no help link', async () => {
   const fake = fakeChrome();
+  const {$, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  assert.equal($('team-section').hidden, true);
+  assert.equal($('help-link').hidden, true);
+  assert.equal($('account-card').hidden, true);
+  assert.equal($('panel-local').hidden, false);
+  dom.window.close();
+});
+
+test('options: the launch flag turning on shows the offer without reopening the page', async () => {
+  const fake = fakeChrome();
+  const {$, dom} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  fake.listeners.storage({team_launch_enabled: {newValue: true}}, 'local');
+  assert.equal($('team-section').hidden, false);
+  assert.equal($('help-link').hidden, false);
+  dom.window.close();
+});
+
+test('options without an account: one page as in the community version, no tabs, the optional offer', async () => {
+  const fake = fakeChrome({local: {team_launch_enabled: true}});
   const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
   await flush();
   assert.equal($('rule-tabs').hidden, true);
@@ -494,7 +515,7 @@ test('options: an empty team and expired team rules are explained, not silent', 
 });
 
 test('options: disconnecting asks first, can be cancelled, then goes through the service worker', async () => {
-  const fake = fakeChrome({local: {managed_state: CONNECTED()}, runtimeReply: (m) => ({state: m.action === 'disconnectExtension' ? {status: 'signed_out', uid: null} : CONNECTED()})});
+  const fake = fakeChrome({local: {team_launch_enabled: true, managed_state: CONNECTED()}, runtimeReply: (m) => ({state: m.action === 'disconnectExtension' ? {status: 'signed_out', uid: null} : CONNECTED()})});
   const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
   await flush();
   $('account-disconnect').click();
@@ -540,7 +561,7 @@ test('options: sync now, open the app, and a silent service worker is reported',
 // Found 25/11/2026: "Disconnect this browser" failed with "The extension
 // did not respond" when the service worker did not answer.
 test('options: when the service worker does not answer, disconnecting still works from the page', async () => {
-  const fake = fakeChrome({local: {managed_state: CONNECTED(), connection: {uid: 'u1', token: 'emx_tok'}}});
+  const fake = fakeChrome({local: {team_launch_enabled: true, managed_state: CONNECTED(), connection: {uid: 'u1', token: 'emx_tok'}}});
   const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
   await flush();
   const revoked = [];
@@ -777,6 +798,23 @@ test('worker: remote alert messages are fetched only when the build has a Fireba
   assert.equal(initialized.projectId, 'p');
   assert.equal(fake.sync.alert_messages[0].content, 'New version');
   withConfig.dom.window.close();
+});
+
+test('worker: the launch flag follows Remote Config and stays off when it is missing or malformed', async () => {
+  for (const [value, expected] of [['true', true], ['false', false], ['', false], ['TRUE', false]]) {
+    const fake = fakeChrome();
+    const firebase = {
+      initializeApp() {},
+      remoteConfig() {
+        return {fetchAndActivate: async () => true,
+          getString: (key) => key === 'team_launch_enabled' ? value : JSON.stringify({messages: []})};
+      },
+    };
+    const page = worker(fake, {firebaseConfig: JSON.stringify({apiKey: 'test-key', projectId: 'p'}), firebase});
+    await flush();
+    assert.equal(fake.local.team_launch_enabled, expected, 'value ' + JSON.stringify(value));
+    page.dom.window.close();
+  }
 });
 
 // --- content script commands ----------------------------------------------------------

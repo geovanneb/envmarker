@@ -89,6 +89,10 @@ function updateAlertMessages() {
   
 chrome.storage.onChanged.addListener(function(changes, namespace) {
 	if (namespace === 'sync' && changes.current_state) restore_options();
+	if (namespace === 'local' && changes[EnvManaged.LAUNCH_KEY]) {
+		TEAM_LAUNCHED = changes[EnvManaged.LAUNCH_KEY].newValue === true;
+		if (!changes[EnvManaged.MANAGED_KEY]) render_team_section(TEAM_STATE);
+	}
 	if (namespace === 'local' && changes[EnvManaged.MANAGED_KEY]) {
 		render_team_section(changes[EnvManaged.MANAGED_KEY].newValue);
 	}
@@ -363,6 +367,7 @@ function setupPreviewListeners(row) {
 // Team account and the two rule tabs (EXT-01). Without an account nothing
 // changes: no tabs, the community page plus the optional team section.
 var TEAM_STATE = null;
+var TEAM_LAUNCHED = false;  // EnvManaged.LAUNCH_KEY, set by the service worker
 var CORNER_KEYS = {
 	1: ['__TopRight__', 'Top right'], 2: ['__TopLeft__', 'Top left'],
 	3: ['__BottomRight__', 'Bottom right'], 4: ['__BottomLeft__', 'Bottom left'],
@@ -578,7 +583,8 @@ function render_team_section(state) {
 	TEAM_STATE = state || null;
 	var connected = !!(state && state.uid);
 	document.getElementById('account-card').hidden = !connected;
-	document.getElementById('team-section').hidden = connected;
+	document.getElementById('team-section').hidden = !EnvManaged.teamUiVisible(TEAM_LAUNCHED, connected) || connected;
+	document.getElementById('help-link').hidden = !EnvManaged.teamUiVisible(TEAM_LAUNCHED, connected);
 	_setTabsEnabled(connected);
 	if (!connected) {
 		var status = EnvManaged.describe(state, Date.now(), _translate);
@@ -607,7 +613,8 @@ function render_team_section(state) {
 function load_team_section() {
 	document.getElementById('team-learn').href = ENVMARKER_MARKETING_URL;
 	if (!chrome.storage.local) return;
-	chrome.storage.local.get(EnvManaged.MANAGED_KEY, function(data) {
+	chrome.storage.local.get([EnvManaged.MANAGED_KEY, EnvManaged.LAUNCH_KEY], function(data) {
+		TEAM_LAUNCHED = !!data && data[EnvManaged.LAUNCH_KEY] === true;
 		render_team_section(data ? data[EnvManaged.MANAGED_KEY] : null);
 		// Links such as the popup's "See team rules" open this tab directly.
 		if (location.hash === '#team' && TEAM_STATE && TEAM_STATE.uid) select_tab('team');

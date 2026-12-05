@@ -141,6 +141,7 @@ jobs:
           CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISH_TYPE: ${{ vars.CWS_PUBLISH_TYPE }}
         run: |
           set -euo pipefail
           : "${PUBLISHER_ID:?Set CWS_PUBLISHER_ID in the chrome-web-store environment}"
@@ -162,6 +163,12 @@ jobs:
             state=$(curl -fsS -H "$auth" "${api}/${item}:fetchStatus" | jq -er '.lastAsyncUploadState')
           done
           [[ "$state" == SUCCEEDED ]] || { echo "::error::Upload state: $state"; exit 1; }
+          # STAGED_PUBLISH (default): after review the version waits until
+          # someone presses Publish in the Developer Dashboard (go-live
+          # 13/12/2026). Set the CWS_PUBLISH_TYPE variable to DEFAULT_PUBLISH
+          # to go live as soon as review passes.
+          publish_type="${CWS_PUBLISH_TYPE:-STAGED_PUBLISH}"
+          [[ "$publish_type" == STAGED_PUBLISH || "$publish_type" == DEFAULT_PUBLISH ]] || { echo "::error::Unknown CWS_PUBLISH_TYPE: $publish_type"; exit 1; }
           curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
-            -d '{}' "${api}/${item}:publish" | tee publish.json
+            -d "{\"publishType\":\"${publish_type}\"}" "${api}/${item}:publish" | tee publish.json
           jq -e '.state == "PENDING_REVIEW" or .state == "PUBLISHED" or .state == "STAGED" or .state == "PUBLISHED_TO_TESTERS"' publish.json

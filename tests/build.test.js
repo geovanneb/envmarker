@@ -59,9 +59,9 @@ test('build: DEV points every link at DEV; partial or leaky environments fail', 
   const root = path.join(__dirname, '..');
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'envmarker-build-dev-'));
   const DEV = {
-    ENVMARKER_API_BASE: 'https://us-central1-environment-marker-app-dev.cloudfunctions.net',
-    ENVMARKER_APP_ORIGIN: 'https://environment-marker-app-dev.web.app',
-    ENVMARKER_SITE_URL: 'https://environment-marker-site-dev.web.app',
+    ENVMARKER_API_BASE: 'https://functions.dev.example.test',
+    ENVMARKER_APP_ORIGIN: 'https://app.dev.example.test',
+    ENVMARKER_SITE_URL: 'https://site.dev.example.test',
   };
   const run = (task, env) => execFileSync('npx', ['gulp', task], {cwd: root, env: {...process.env, ENVMARKER_OUT_DIR: out, ...env}, stdio: 'pipe'});
   try {
@@ -69,8 +69,8 @@ test('build: DEV points every link at DEV; partial or leaky environments fail', 
     const read = (rel) => fs.readFileSync(path.join(out, rel), 'utf8');
     const pages = read('html/popup.html') + read('html/options.html') + read('scripts/util.js') + read('scripts/env.js');
     assert.doesNotMatch(pages, /https:\/\/(app\.)?environmentmarker\.io/);
-    assert.match(read('html/popup.html'), /href="https:\/\/environment-marker-site-dev\.web\.app\/help\?from=extension"/);
-    assert.match(read('scripts/util.js'), /environment-marker-site-dev\.web\.app/);
+    assert.match(read('html/popup.html'), /href="https:\/\/site\.dev\.example\.test\/help\?from=extension"/);
+    assert.match(read('scripts/util.js'), /site\.dev\.example\.test/);
     // A production link sneaking into a DEV build fails verification.
     fs.appendFileSync(path.join(out, 'scripts/popup.js'), '\n// https://environmentmarker.io\n');
     assert.throws(() => run('verify-build', DEV), /Production links in a non-production build/);

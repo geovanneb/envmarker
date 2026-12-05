@@ -1,10 +1,8 @@
 /*
  * Design system of the extension pages (popup and options).
  *
- * Mirrors the web app tokens so both look like one product
- * (web-app/src/presentation/ui/assets/scss/config/_variables.scss and
- * docs/ENGINEERING.md "Design system"). When a token changes there, change it
- * here. Loaded after layout.css, before the page stylesheet.
+ * Mirrors the design tokens of the Environment Marker web app so both look
+ * like one product. When a token changes there, change it here. Loaded after layout.css, before the page stylesheet.
  *
  * DM Sans is bundled (fonts/, SIL OFL 1.1, from @fontsource/dm-sans): the
  * pages make no third-party request and render the same offline.

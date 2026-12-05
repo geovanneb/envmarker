@@ -41,8 +41,8 @@ var EnvMatcher = (function () {
 	// retried at every position. The estimate must stay within 2^20 steps
 	// (about 20 ms). A choice of distinct plain words where none starts
 	// another, like (dev|qa|stg), is free: only one can match at a time.
-	// Same check as the server (web-app/functions/src/domain/extensionConfig.ts)
-	// and the app (web-app/src/domain/Models/RegexSafety.ts); keep them in sync.
+	// The team backend and web app run the same check on managed rules; a
+	// change here must be made there too.
 	// A pathological pattern must never freeze the page (RULE-01).
 	var MAX_REPEATS = 2;
 	var MAX_BRANCHES = 6;

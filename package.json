@@ -5,7 +5,7 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "build": "gulp build",
-    "build:dev": "ENVMARKER_API_BASE=https://us-central1-environment-marker-app-dev.cloudfunctions.net ENVMARKER_APP_ORIGIN=https://environment-marker-app-dev.web.app ENVMARKER_SITE_URL=https://environment-marker-site-dev.web.app gulp build",
+    "build:dev": "node --env-file=.env.dev node_modules/gulp/bin/gulp.js build",
     "build:firefox": "gulp build:firefox",
     "package": "gulp package",
     "package:firefox": "gulp package:firefox",
