@@ -54,7 +54,7 @@
     "host_permissions": [
       "<all_urls>"
     ],
-    "options_page": "html/options.html",
+    "options_ui": {"page": "html/options.html", "open_in_tab": true},
     "browser_specific_settings": {
       "gecko": {
         "id": "environmentmarker@example.com",

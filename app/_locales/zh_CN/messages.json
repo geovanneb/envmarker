@@ -1,4 +1,7 @@
 {
+  "__HostedMigration__": {
+    "message": "自动导入已暂停。使用 HTTPS 地址即可恢复。已保存的规则仍然有效。"
+  },
   "appName": {
     "message": "Environment Marker",
     "description": "Environment Marker Chrome Extension"

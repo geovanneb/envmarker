@@ -1,4 +1,7 @@
 {
+  "__HostedMigration__": {
+    "message": "La importación automática está en pausa. Usa una URL HTTPS para reanudarla. Tus reglas guardadas siguen funcionando."
+  },
   "appName": {
     "message": "Environment Marker",
     "description": "Environment Marker Chrome Extension"

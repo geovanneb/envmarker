@@ -1,4 +1,7 @@
 {
+  "__HostedMigration__": {
+    "message": "Автоматический импорт приостановлен. Укажите HTTPS-адрес, чтобы возобновить его. Сохранённые правила продолжают работать."
+  },
   "appName": {
     "message": "Environment Marker",
     "description": "Environment Marker Chrome Extension"

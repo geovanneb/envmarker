@@ -81,6 +81,18 @@ const OPTIONS = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'sc
 
 // --- popup ---------------------------------------------------------------------
 
+test('popup: closing the flag hides the offer and help in the open popup', async () => {
+  const fake = fakeChrome({local: {team_launch_enabled: true}});
+  const {dom, $} = openPage('html/popup.html', POPUP, fake);
+  await flush();
+  assert.equal($('team-promo').hidden, false);
+  fake.local.team_launch_enabled = false;
+  fake.listeners.storage({team_launch_enabled: {newValue: false}}, 'local');
+  assert.equal($('team-promo').hidden, true);
+  assert.equal($('help-link').hidden, true);
+  dom.window.close();
+});
+
 test('popup: a page with a local rule fills the quick configuration for editing', async () => {
   const fake = fakeChrome({messages: {__Save__: 'Save', __HideLabel__: 'Hide Label', __ToggleHint__: 'Show or hide.'},
     sync: {current_state: {env_settings: [{...RULE, fontSize: '20px', position: '5'}], hosted_file: '', auto_import: 0}},
@@ -721,9 +733,9 @@ test('worker: install and start-up schedule both alarms and sync team rules', as
   const fake = fakeChrome();
   const {dom} = worker(fake);
   fake.listeners.installed();
-  assert.deepEqual(fake.chrome.alarms.created, [['auto_import', 1], ['managed_sync', 5]]);
+  assert.deepEqual(fake.chrome.alarms.created, [['auto_import', 1], ['remote_config', 60], ['managed_sync', 5]]);
   await flush();
-  assert.equal(fake.calls.localSet.at(-1).managed_state.status, 'signed_out', 'no account: nothing is fetched');
+  assert.equal(fake.local.managed_state.status, 'signed_out', 'no account: nothing is fetched');
   fake.listeners.startup();
   await flush();
   dom.window.close();
@@ -790,7 +802,7 @@ test('worker: remote alert messages are fetched only when the build has a Fireba
   const firebase = {
     initializeApp(config) { initialized = config; },
     remoteConfig() {
-      return {fetchAndActivate: async () => true, getString: () => JSON.stringify({messages: [{type: 'info', content: 'New version'}]})};
+      return {settings: {}, fetchAndActivate: async () => true, getString: () => JSON.stringify({messages: [{type: 'info', content: 'New version'}]})};
     },
   };
   const withConfig = worker(fake, {firebaseConfig: JSON.stringify({apiKey: 'test-key', projectId: 'p'}), firebase});
@@ -806,7 +818,7 @@ test('worker: the launch flag follows Remote Config and stays off when it is mis
     const firebase = {
       initializeApp() {},
       remoteConfig() {
-        return {fetchAndActivate: async () => true,
+        return {settings: {}, fetchAndActivate: async () => true,
           getString: (key) => key === 'team_launch_enabled' ? value : JSON.stringify({messages: []})};
       },
     };
@@ -815,6 +827,42 @@ test('worker: the launch flag follows Remote Config and stays off when it is mis
     assert.equal(fake.local.team_launch_enabled, expected, 'value ' + JSON.stringify(value));
     page.dom.window.close();
   }
+});
+
+test('worker: an outage closes a previously open offer; an hourly refresh can reopen it', async () => {
+  let available = false;
+  const fake = fakeChrome({local: {team_launch_enabled: true}});
+  const rc = {settings: {}, fetchAndActivate: async () => {
+    if (!available) throw new Error('offline');
+  }, getString: key => key === 'team_launch_enabled' ? 'true' : '{"messages":[]}'};
+  const {dom} = worker(fake, {firebaseConfig: '{"apiKey":"test"}',
+    firebase: {initializeApp() {}, remoteConfig: () => rc}});
+  await flush();
+  assert.equal(fake.local.team_launch_enabled, false);
+  available = true;
+  fake.listeners.alarm({name: 'remote_config'});
+  await flush();
+  assert.equal(fake.local.team_launch_enabled, true);
+  dom.window.close();
+});
+
+test('worker: a build without Remote Config closes a previously open offer', async () => {
+  const fake = fakeChrome({local: {team_launch_enabled: true}});
+  const {dom} = worker(fake);
+  await flush();
+  assert.equal(fake.local.team_launch_enabled, false);
+  dom.window.close();
+});
+
+test('options: an old HTTP auto-import explains how to resume, and preserves local rules', async () => {
+  const fake = fakeChrome({sync: {current_state: {env_settings: [RULE], hosted_file: 'http://intranet/rules', auto_import: 1}}});
+  const {dom, $} = openPage('html/options.html', OPTIONS, fake);
+  await flush();
+  assert.equal($('hosted-migration').hidden, false);
+  assert.match($('hosted-migration').textContent, /HTTPS/);
+  assert.equal($('tbody').querySelector('.name').value, RULE.name);
+  assert.equal(fake.sync.current_state.hosted_file, 'http://intranet/rules');
+  dom.window.close();
 });
 
 // --- content script commands ----------------------------------------------------------
@@ -874,7 +922,7 @@ test('Firefox installs its listeners with their dependencies ready before the fi
   }
   fake.listeners.installed();
   await flush();
-  assert.equal(fake.calls.localSet.at(-1).managed_state.status, 'signed_out');
+  assert.equal(fake.local.managed_state.status, 'signed_out');
   assert.ok(errors.some((message) => /Firebase/.test(message)));
   dom.window.close();
 });

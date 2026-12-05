@@ -1,4 +1,7 @@
 {
+  "__HostedMigration__": {
+    "message": "自動インポートは一時停止中です。HTTPS の URL を指定すると再開できます。保存済みのルールは引き続き使えます。"
+  },
   "appName": {
     "message": "Environment Marker",
     "description": "Environment Marker Chrome Extension"

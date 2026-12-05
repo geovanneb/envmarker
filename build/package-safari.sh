@@ -16,6 +16,7 @@ cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 APP_NAME="Environment Marker"
 BUNDLE_ID="io.environmentmarker.Environment-Marker-Ext"
+BUILD_NUMBER=4 # Published predecessor: 1.2.1 (3).
 
 command -v xcrun >/dev/null || { echo "Safari packaging needs macOS with Xcode." >&2; exit 1; }
 
@@ -34,14 +35,50 @@ xcrun safari-web-extension-converter "$ROOT/dist" \
 project="$work/$APP_NAME/$APP_NAME.xcodeproj"
 test -d "$project" || { echo "Converter did not create $project" >&2; exit 1; }
 
+# The converter derives the host id from the project name and supplies 1.0 (1).
+# Persist the published identifiers and the new versions in the project itself,
+# so opening the zip in Xcode uses the same settings as this verification build.
+python3 - "$project/project.pbxproj" "$version" "$BUILD_NUMBER" "$BUNDLE_ID" <<'PYPROJECT'
+import re
+import sys
+from pathlib import Path
+
+project, version, build, host = sys.argv[1:]
+file = Path(project)
+settings = file.read_text()
+settings = re.sub(r'MARKETING_VERSION = [^;]+;', f'MARKETING_VERSION = {version};', settings)
+# Keep the published app's macOS deployment target on the host as well.
+settings = re.sub(r'MACOSX_DEPLOYMENT_TARGET = [^;]+;', 'MACOSX_DEPLOYMENT_TARGET = 10.14;', settings)
+settings = re.sub(r'CURRENT_PROJECT_VERSION = [^;]+;', f'CURRENT_PROJECT_VERSION = {build};', settings)
+def identifier(match):
+    suffix = '.Extension' if match[1].endswith('.Extension') else ''
+    return f'PRODUCT_BUNDLE_IDENTIFIER = "{host}{suffix}";'
+settings = re.sub(r'PRODUCT_BUNDLE_IDENTIFIER = "([^"]+)";', identifier, settings)
+file.write_text(settings)
+PYPROJECT
+
+# The host opens Safari settings using this id, independently of Xcode's ids.
+grep -Fq "let extensionBundleIdentifier = \"$BUNDLE_ID.Extension\"" "$work/$APP_NAME/$APP_NAME/ViewController.swift"
+
 # Unsigned build: catches converter warnings that break the app before a
 # maintainer signs and uploads it.
 xcodebuild -project "$project" -scheme "$APP_NAME" -configuration Release \
   -destination "generic/platform=macOS" -derivedDataPath "$work/build" \
   CODE_SIGNING_ALLOWED=NO build -quiet
 
+app="$work/build/Build/Products/Release/$APP_NAME.app"
+for bundle in "$app" "$app/Contents/PlugIns/$APP_NAME Extension.appex"; do
+  plist="$bundle/Contents/Info.plist"
+  expected="$BUNDLE_ID"
+  if [[ "$bundle" == *.appex ]]; then expected="$BUNDLE_ID.Extension"; fi
+  [[ "$(plutil -extract CFBundleIdentifier raw "$plist")" == "$expected" ]]
+  [[ "$(plutil -extract CFBundleShortVersionString raw "$plist")" == "$version" ]]
+  [[ "$(plutil -extract LSMinimumSystemVersion raw "$plist")" == "10.14" ]]
+  [[ "$(plutil -extract CFBundleVersion raw "$plist")" == "$BUILD_NUMBER" ]]
+done
+
 mkdir -p package
 out="$ROOT/package/$APP_NAME-$version-safari-xcode.zip"
 rm -f "$out"
-(cd "$work" && ditto -c -k --keepParent "$APP_NAME" "$out")
+(cd "$work" && ditto -c -k --norsrc --noextattr --keepParent "$APP_NAME" "$out")
 echo "Created $out"

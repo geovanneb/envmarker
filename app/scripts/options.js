@@ -74,6 +74,7 @@ function restore_options() {
 		  data.current_state && data.current_state.auto_import
 			? data.current_state.auto_import
 			: 0;
+		document.getElementById('hosted-migration').hidden = !(state.auto_import && state.hosted_file && !_validateURL(state.hosted_file));
 	  }
 	);
 } 

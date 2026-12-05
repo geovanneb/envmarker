@@ -1,4 +1,7 @@
 {
+  "__HostedMigration__": {
+    "message": "Tính năng nhập tự động đang tạm dừng. Hãy dùng URL HTTPS để tiếp tục. Các quy tắc đã lưu vẫn hoạt động."
+  },
   "appName": {
     "message": "Environment Marker",
     "description": "Environment Marker Chrome Extension"

@@ -82,7 +82,9 @@ gulp.task('process-firebase-config', gulp.series(async () => {
   // Firebase when the config is null.
   let firebaseConfig = null;
   try {
-    firebaseConfig = JSON.parse(await fs.readFile('./app/config/firebase-config.json', 'utf8'));
+    if (process.env.ENVMARKER_DISABLE_REMOTE_CONFIG !== '1') {
+      firebaseConfig = JSON.parse(await fs.readFile('./app/config/firebase-config.json', 'utf8'));
+    }
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     log('No app/config/firebase-config.json: building without remote alert messages.');
@@ -204,8 +206,8 @@ async function copyRuntimeLibs() {
 // every page, script, style and locale from app/, the manifest and the
 // runtime libraries. A partial copy must never reach a package.
 async function verifyBuild() {
-  const expected = ['manifest.json', ...RUNTIME_LIBS.map(([, to]) => to)];
-  for (const dir of ['html', 'scripts', 'styles', '_locales']) {
+  const expected = ['manifest.json', 'background.js', ...RUNTIME_LIBS.map(([, to]) => to)];
+  for (const dir of ['html', 'scripts', 'styles', '_locales', 'images']) {
     const entries = await fs.readdir(`app/${dir}`, { recursive: true, withFileTypes: true });
     for (const entry of entries) {
       if (!entry.isFile() || /\.(sh|md)$/.test(entry.name)) continue;

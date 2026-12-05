@@ -479,7 +479,7 @@ function worker() {
   const w = dom.window;
   const noop = {addListener() {}};
   w.chrome = {runtime: {id: 'id', onInstalled: noop, onStartup: noop, onMessage: noop},
-    alarms: {onAlarm: noop, create() {}}, storage: {sync: {}, local: {}}};
+    alarms: {onAlarm: noop, create() {}}, storage: {sync: {}, local: {set(_value, done) { done(); }}}};
   // Vendored libs (Firebase) are copied at build time; the build also fills
   // the Firebase config, which is absent (null) in local builds.
   w.importScripts = (...files) => files.filter((f) => !f.includes('/libs/')).forEach((f) => w.eval(read(f)));

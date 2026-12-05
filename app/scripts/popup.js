@@ -289,6 +289,15 @@ function load_team_status() {
 	});
 }
 
+// Re-read local state if the flag changes while the popup is still open.
+if (chrome.storage.onChanged) {
+	chrome.storage.onChanged.addListener(function(changes, area) {
+		if (area === 'local' && (changes[EnvManaged.LAUNCH_KEY] || changes[EnvManaged.MANAGED_KEY])) {
+			load_team_status();
+		}
+	});
+}
+
 function sync_now() {
 	var button = document.getElementById('sync-now');
 	button.disabled = true;

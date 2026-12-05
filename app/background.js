@@ -168,6 +168,7 @@ function _scheduleAlarms() {
 	// Create alarms after extension installation/upgrade: refresh the hosted
 	// config JSON file and the team rules.
 	chrome.alarms.create('auto_import', {periodInMinutes: 1});
+	chrome.alarms.create('remote_config', {periodInMinutes: 60});
 	chrome.alarms.create(MANAGED_SYNC_ALARM, {periodInMinutes: MANAGED_SYNC_MINUTES});
 }
 
@@ -178,10 +179,12 @@ chrome.runtime.onInstalled.addListener(function() {
 
 // The service worker is suspended often; every start revalidates.
 chrome.runtime.onStartup.addListener(function() {
+	_scheduleAlarms();
 	syncManagedConfig();
 });
 
 chrome.alarms.onAlarm.addListener(function(alarm) {
+	if (alarm.name === 'remote_config' && launchRemoteConfig) refreshRemoteConfig();
 	if (alarm.name === 'auto_import') _importHostedFile();
 	if (alarm.name === MANAGED_SYNC_ALARM) syncManagedConfig();
 });
@@ -396,41 +399,39 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 });
 
   
-  // Function to initialize Firebase functionality.
-  function initializeFirebase() {
-	// The placeholder %%FIREBASE_CONFIG%% will be replaced at build time.
+var launchRemoteConfig;
+var remoteConfigRefresh;
+
+function closeLaunchOffer(error) {
+	if (error) console.warn('Environment Marker: Remote Config unavailable.');
+	return _localSet(EnvManaged.LAUNCH_KEY, false);
+}
+
+function refreshRemoteConfig() {
+	if (remoteConfigRefresh) return remoteConfigRefresh;
+	remoteConfigRefresh = launchRemoteConfig.fetchAndActivate().then(async function() {
+		await _localSet(EnvManaged.LAUNCH_KEY, launchRemoteConfig.getString(EnvManaged.LAUNCH_KEY) === 'true');
+		// An invalid legacy banner does not override a valid launch decision.
+		try {
+			var alerts = JSON.parse(launchRemoteConfig.getString('alert_messages'));
+			if (Array.isArray(alerts.messages)) chrome.storage.sync.set({alert_messages: alerts.messages});
+		} catch (error) {
+			console.warn('Environment Marker: invalid remote alert messages.');
+		}
+	}, closeLaunchOffer).finally(function() { remoteConfigRefresh = null; });
+	return remoteConfigRefresh;
+}
+
+function initializeFirebase() {
 	const config = %%FIREBASE_CONFIG%%;
-	// Builds without app/config/firebase-config.json have no remote messages.
-	if (!config || !config.apiKey) return;
-	
+	if (!config || !config.apiKey) return closeLaunchOffer();
 	firebase.initializeApp(config);
-  
-	const remoteConfig = firebase.remoteConfig();
-  
-	remoteConfig.settings = {
-	  minimumFetchIntervalMillis: 3600000,
-	};
-	remoteConfig.defaultConfig = {
-	  alert_messages: JSON.stringify({ messages: [] }),
-	  [EnvManaged.LAUNCH_KEY]: 'false'
-	};
-  
-	remoteConfig.fetchAndActivate()
-	  .then(() => {
-		// Launch flag first: a malformed alert message must not keep it stale.
-		const launch = {};
-		launch[EnvManaged.LAUNCH_KEY] = remoteConfig.getString(EnvManaged.LAUNCH_KEY) === 'true';
-		chrome.storage.local.set(launch, function() {});
-		const configString = remoteConfig.getString('alert_messages');
-		var configFile = JSON.parse(configString);
-		// Save the alert messages to storage.
-		chrome.storage.sync.set({ alert_messages: configFile.messages }, function() {});
-	  })
-	  .catch((err) => {
-		console.error('Error fetching remote config:', err);
-	  });
-  }
-  
+	launchRemoteConfig = firebase.remoteConfig();
+	launchRemoteConfig.settings.minimumFetchIntervalMillis = 3600000;
+	launchRemoteConfig.defaultConfig = {alert_messages: '{"messages":[]}', [EnvManaged.LAUNCH_KEY]: 'false'};
+	return refreshRemoteConfig();
+}
+
   // Load Firebase libraries conditionally.
   try {
 	self.window = self;
@@ -449,9 +450,11 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 		  initializeFirebase();
 		})
 		.catch(err => {
+		  closeLaunchOffer(err);
 		  console.error("Error loading Firebase scripts:", err);
 		});
 	}
   } catch (e) {
+	closeLaunchOffer(e);
 	console.error('Firebase initialization error:', e);
   }  

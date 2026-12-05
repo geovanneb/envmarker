@@ -1,4 +1,7 @@
 {
+  "__HostedMigration__": {
+    "message": "자동 가져오기가 일시 중지되었습니다. HTTPS URL을 사용하면 다시 시작됩니다. 저장된 규칙은 계속 작동합니다."
+  },
   "appName": {
     "message": "Environment Marker",
     "description": "Environment Marker Chrome Extension"
