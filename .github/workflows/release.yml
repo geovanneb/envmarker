@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v1.3.0 (the same version as app/manifest.json) to build,
+# Push a tag like v1.3.1 (the same version as app/manifest.json) to build,
 # test and package the extension for every store and attach the packages to
 # a GitHub release:
 #   Environment Marker-<version>-chrome.zip        Chrome Web Store
