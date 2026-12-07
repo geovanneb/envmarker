@@ -1,18 +1,32 @@
-# Environment Marker
+<h1 align="center">
+  <a href="https://environmentmarker.io"><img src=".github/assets/logo.svg" alt="Environment Marker" width="350"></a>
+</h1>
 
-**A browser extension that puts a colored label on production, staging, QA and development, so you always know which environment you are in.**
+<p align="center"><b>A browser extension that puts a colored label on production, staging, QA and development, so you always know which environment you are in.</b></p>
 
-[![Validate extension](https://github.com/geovanneb/envmarker/actions/workflows/validate.yml/badge.svg?branch=master)](https://github.com/geovanneb/envmarker/actions/workflows/validate.yml)
-[![Latest release](https://img.shields.io/github/v/release/geovanneb/envmarker?label=release)](https://github.com/geovanneb/envmarker/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk"><img src="https://img.shields.io/badge/Chrome_Web_Store-Featured-1a73e8?logo=googlechrome&logoColor=white" alt="Featured on the Chrome Web Store"></a>
+  <a href="https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk"><img src="https://img.shields.io/badge/users-40%2C000%2B-2ea44f" alt="40,000+ users"></a>
+  <a href="https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk/reviews"><img src="https://img.shields.io/badge/rating-4.8%2F5-f5a623" alt="Rated 4.8 out of 5"></a>
+  <br>
+  <a href="https://github.com/geovanneb/envmarker/actions/workflows/validate.yml"><img src="https://github.com/geovanneb/envmarker/actions/workflows/validate.yml/badge.svg?branch=master" alt="Validate extension"></a>
+  <a href="https://github.com/geovanneb/envmarker/releases/latest"><img src="https://img.shields.io/github/v/release/geovanneb/envmarker?label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome"></a>
+</p>
 
-[Chrome](https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk) ·
-[Firefox](https://addons.mozilla.org/firefox/addon/environment-marker-extension/) ·
-[Edge](https://microsoftedge.microsoft.com/addons/detail/environment-marker/ncocphkcmlnbndlopcjclpogloanoija) ·
-[Safari](https://apps.apple.com/app/environment-marker-extension/id6742322010) ·
-[Website](https://environmentmarker.io) ·
-[Video](https://vimeo.com/1058857684/353206bd55)
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk">Chrome</a> ·
+  <a href="https://addons.mozilla.org/firefox/addon/environment-marker-extension/">Firefox</a> ·
+  <a href="https://microsoftedge.microsoft.com/addons/detail/environment-marker/ncocphkcmlnbndlopcjclpogloanoija">Edge</a> ·
+  <a href="https://apps.apple.com/app/environment-marker-extension/id6742322010">Safari</a> ·
+  <a href="https://environmentmarker.io">Website</a> ·
+  <a href="https://vimeo.com/1058857684/353206bd55">Video</a>
+</p>
+
+> [!NOTE]
+> **Featured by Google on the Chrome Web Store.** Trusted by more than 40,000 users, with a 4.8 out of 5 rating.
+> Look for the red pencil logo: it is how you know you have the original Environment Marker.
 
 ![A red PRODUCTION ribbon on the corner of a billing app](.github/assets/screenshot-label.png)
 
