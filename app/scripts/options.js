@@ -135,14 +135,32 @@ function save_remote_consent(event) {
 	if (!BUILT_IN_CONSENT) return store();
 	// Firefox 140+: keep the browser's switch in step. Turning it on asks
 	// the browser (inside this click); a refusal leaves the box unchecked.
+	// Runs in a click handler: Firefox only shows its prompt for user input.
 	var request = {data_collection: [EnvManaged.DATA_COLLECTION]};
+	var refused = function(error) {
+		if (error) console.warn('Environment Marker: data collection request failed:', error.message || error);
+		box.checked = false;
+	};
 	if (on) {
-		chrome.permissions.request(request, function(granted) {
-			if (!granted) { box.checked = false; return; }
-			store();
-		});
+		try {
+			chrome.permissions.request(request, function(granted) {
+				var error = chrome.runtime.lastError;
+				if (error || !granted) return refused(error);
+				store();
+			});
+		} catch (e) {
+			refused(e);
+		}
 	} else {
-		chrome.permissions.remove(request, function() { store(); });
+		try {
+			chrome.permissions.remove(request, function() {
+				var error = chrome.runtime.lastError;
+				if (error) console.warn('Environment Marker: data collection removal failed:', error.message || error);
+				store();
+			});
+		} catch (e) {
+			store();
+		}
 	}
 }
 
@@ -736,7 +754,7 @@ initialize_colorpicker();
 document.addEventListener('DOMContentLoaded', restore_options);
 document.addEventListener('DOMContentLoaded', load_team_section);
 document.addEventListener('DOMContentLoaded', load_remote_consent);
-document.getElementById('remote-consent').addEventListener('change', save_remote_consent);
+document.getElementById('remote-consent').addEventListener('click', save_remote_consent);
 // Firefox 140+: the switch can also change in about:addons.
 if (chrome.permissions && chrome.permissions.onAdded) chrome.permissions.onAdded.addListener(load_remote_consent);
 if (chrome.permissions && chrome.permissions.onRemoved) chrome.permissions.onRemoved.addListener(load_remote_consent);
