@@ -408,5 +408,26 @@
   },
   "__TeamReasonUnreachable__": {
     "message": "Environment Marker에 연결할 수 없습니다. 인터넷 연결을 확인하세요"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "공지 및 새 기능"
+  },
+  "__RemoteConsentBody__": {
+    "message": "공지와 팀 규칙 같은 새 기능을 받기 위해 Environment Marker가 Google Firebase에 연결하도록 허용할까요? 페이지 주소와 규칙은 전송되지 않습니다."
+  },
+  "__RemoteConsentAllow__": {
+    "message": "허용"
+  },
+  "__RemoteConsentDecline__": {
+    "message": "허용 안 함"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "공지와 팀 규칙 같은 새 기능을 받기 위해 Google Firebase에 연결합니다."
+  },
+  "__RemoteConsentHint__": {
+    "message": "페이지 주소와 규칙은 전송되지 않습니다. 끄면 요청이 중단되고 이 브라우저에 저장된 Firebase 데이터가 삭제됩니다."
+  },
+  "__PrivacyNotice__": {
+    "message": "개인정보 처리방침"
   }
 }

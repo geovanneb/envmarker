@@ -433,6 +433,48 @@ function initializeFirebase() {
 	return refreshRemoteConfig();
 }
 
+var firefoxFirebaseLoad = null;
+
+function _loadFirefoxFirebase() {
+	if (!firefoxFirebaseLoad) {
+		firefoxFirebaseLoad = loadScript('scripts/libs/firebase/firebase-app-compat.js')
+			.then(function() { return loadScript('scripts/libs/firebase/firebase-remote-config-compat.js'); });
+		// A failed load may be retried at the next consent.
+		firefoxFirebaseLoad.catch(function() { firefoxFirebaseLoad = null; });
+	}
+	return firefoxFirebaseLoad;
+}
+
+/**
+ * Firefox only. true starts Remote Config; anything else (not asked yet,
+ * declined, revoked) keeps it off: no fetch, the team offer closed, the
+ * stored notices cleared, and the Firebase app with its local installation
+ * data deleted so a later "allow" starts clean.
+ */
+function applyRemoteConsent(consent) {
+	if (consent === true) {
+		if (launchRemoteConfig) return refreshRemoteConfig();
+		return _loadFirefoxFirebase().then(initializeFirebase).catch(function(err) {
+			closeLaunchOffer(err);
+			console.error('Error loading Firebase scripts:', err);
+		});
+	}
+	return stopRemoteConfig();
+}
+
+function stopRemoteConfig() {
+	launchRemoteConfig = null;  // the hourly alarm stops fetching
+	chrome.storage.sync.set({alert_messages: []});
+	var app = (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) ? firebase.app() : null;
+	return Promise.resolve(app && app.delete()).catch(function() {}).then(function() {
+		if (typeof indexedDB !== 'undefined') {
+			['firebase-installations-database', 'firebase_remote_config', 'firebase-heartbeat-database']
+				.forEach(function(name) { indexedDB.deleteDatabase(name); });
+		}
+		return closeLaunchOffer();
+	});
+}
+
   // Load Firebase libraries conditionally.
   try {
 	self.window = self;
@@ -444,16 +486,15 @@ function initializeFirebase() {
 	  );
 	  initializeFirebase();
 	} else {
-	  // In Firefox (background page), load via dynamic script injection.
-	  loadScript('scripts/libs/firebase/firebase-app-compat.js')
-		.then(() => loadScript('scripts/libs/firebase/firebase-remote-config-compat.js'))
-		.then(() => {
-		  initializeFirebase();
-		})
-		.catch(err => {
-		  closeLaunchOffer(err);
-		  console.error("Error loading Firebase scripts:", err);
-		});
+	  // Firefox (background page): nothing reaches Firebase until the person
+	  // allows it (EnvManaged.REMOTE_CONSENT_KEY, asked in the popup and
+	  // changeable in the options).
+	  chrome.storage.onChanged.addListener(function(changes, area) {
+		if (area === 'local' && changes[EnvManaged.REMOTE_CONSENT_KEY]) {
+		  applyRemoteConsent(changes[EnvManaged.REMOTE_CONSENT_KEY].newValue);
+		}
+	  });
+	  _localGet(EnvManaged.REMOTE_CONSENT_KEY).then(applyRemoteConsent);
 	}
   } catch (e) {
 	closeLaunchOffer(e);

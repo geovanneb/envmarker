@@ -408,5 +408,26 @@
   },
   "__TeamReasonUnreachable__": {
     "message": "не удалось связаться с Environment Marker. Проверьте подключение к интернету"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "Уведомления и новые функции"
+  },
+  "__RemoteConsentBody__": {
+    "message": "Разрешить Environment Marker обращаться к Google Firebase, чтобы получать уведомления и новые функции, например командные правила? Адреса страниц и ваши правила никогда не передаются."
+  },
+  "__RemoteConsentAllow__": {
+    "message": "Разрешить"
+  },
+  "__RemoteConsentDecline__": {
+    "message": "Нет, спасибо"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "Обращаться к Google Firebase за уведомлениями и новыми функциями, например командными правилами."
+  },
+  "__RemoteConsentHint__": {
+    "message": "Адреса страниц и ваши правила никогда не передаются. Если отключить, запросы прекратятся, а данные Firebase в этом браузере будут удалены."
+  },
+  "__PrivacyNotice__": {
+    "message": "Уведомление о конфиденциальности"
   }
 }

@@ -313,8 +313,27 @@ var EnvManaged = (function () {
 		return launched === true || !!connected;
 	}
 
+	/**
+	 * Firefox consent for Remote Config (07/12/2026). Mozilla's add-on
+	 * policy asks for the person's choice before background transmission, so
+	 * the Firefox build contacts Firebase only once this is true. Stored in
+	 * chrome.storage.local: undefined means "not asked yet", true or false is
+	 * the answer. Chromium and Safari builds do not ask.
+	 */
+	var REMOTE_CONSENT_KEY = 'remote_config_consent';
+	var PRIVACY_NOTICE_URL = 'https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md';
+
+	/** True for the Firefox build (its manifest carries gecko settings). */
+	function needsRemoteConsent(manifest) {
+		var settings = manifest && manifest.browser_specific_settings;
+		return !!(settings && settings.gecko);
+	}
+
 	return {
 		LAUNCH_KEY: LAUNCH_KEY,
+		REMOTE_CONSENT_KEY: REMOTE_CONSENT_KEY,
+		PRIVACY_NOTICE_URL: PRIVACY_NOTICE_URL,
+		needsRemoteConsent: needsRemoteConsent,
 		teamUiVisible: teamUiVisible,
 		isRibbon: isRibbon,
 		setCorner: setCorner,

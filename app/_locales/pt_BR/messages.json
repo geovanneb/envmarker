@@ -408,5 +408,26 @@
   },
   "__TeamReasonUnreachable__": {
     "message": "não foi possível acessar o Environment Marker. Confira sua conexão com a internet"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "Avisos e novos recursos"
+  },
+  "__RemoteConsentBody__": {
+    "message": "Permitir que o Environment Marker consulte o Google Firebase para receber avisos e novos recursos, como regras de time? Os endereços das páginas e as suas regras nunca são enviados."
+  },
+  "__RemoteConsentAllow__": {
+    "message": "Permitir"
+  },
+  "__RemoteConsentDecline__": {
+    "message": "Não, obrigado"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "Consultar o Google Firebase para receber avisos e novos recursos, como regras de time."
+  },
+  "__RemoteConsentHint__": {
+    "message": "Os endereços das páginas e as suas regras nunca são enviados. Ao desligar, as consultas param e os dados do Firebase guardados neste navegador são apagados."
+  },
+  "__PrivacyNotice__": {
+    "message": "Aviso de privacidade"
   }
 }

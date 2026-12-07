@@ -408,5 +408,26 @@
   },
   "__TeamReasonUnreachable__": {
     "message": "Environment Marker に接続できませんでした。インターネット接続を確認してください"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "お知らせと新機能"
+  },
+  "__RemoteConsentBody__": {
+    "message": "お知らせやチームルールなどの新機能を受け取るため、Environment Marker が Google Firebase に接続することを許可しますか？ページのアドレスとルールは送信されません。"
+  },
+  "__RemoteConsentAllow__": {
+    "message": "許可する"
+  },
+  "__RemoteConsentDecline__": {
+    "message": "許可しない"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "お知らせやチームルールなどの新機能を受け取るため、Google Firebase に接続する。"
+  },
+  "__RemoteConsentHint__": {
+    "message": "ページのアドレスとルールは送信されません。オフにすると接続を停止し、このブラウザに保存された Firebase のデータを削除します。"
+  },
+  "__PrivacyNotice__": {
+    "message": "プライバシー通知"
   }
 }

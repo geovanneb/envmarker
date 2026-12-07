@@ -97,7 +97,27 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
 	if (namespace === 'local' && changes[EnvManaged.MANAGED_KEY]) {
 		render_team_section(changes[EnvManaged.MANAGED_KEY].newValue);
 	}
+	if (namespace === 'local' && changes[EnvManaged.REMOTE_CONSENT_KEY]) load_remote_consent();
 });
+
+// Firefox only: the Remote Config choice (see EnvManaged.REMOTE_CONSENT_KEY).
+function load_remote_consent() {
+	var section = document.getElementById('remote-consent-section');
+	if (!EnvManaged.needsRemoteConsent(chrome.runtime.getManifest && chrome.runtime.getManifest())) {
+		section.hidden = true;
+		return;
+	}
+	section.hidden = false;
+	chrome.storage.local.get(EnvManaged.REMOTE_CONSENT_KEY, function(data) {
+		document.getElementById('remote-consent').checked = !!data && data[EnvManaged.REMOTE_CONSENT_KEY] === true;
+	});
+}
+
+function save_remote_consent(event) {
+	var item = {};
+	item[EnvManaged.REMOTE_CONSENT_KEY] = event.target.checked === true;
+	chrome.storage.local.set(item);
+}
 
 // Add more button action
 function add_more() {
@@ -688,6 +708,8 @@ function confirm_disconnect() {
 initialize_colorpicker();
 document.addEventListener('DOMContentLoaded', restore_options);
 document.addEventListener('DOMContentLoaded', load_team_section);
+document.addEventListener('DOMContentLoaded', load_remote_consent);
+document.getElementById('remote-consent').addEventListener('change', save_remote_consent);
 document.getElementById('team-connect').addEventListener('click', function(e) { open_app('/extension/connect', e); });
 document.getElementById('account-open-app').addEventListener('click', function(e) { open_app('/dashboard', e); });
 document.getElementById('team-rules-edit').addEventListener('click', function(e) { open_app('/dashboard', e); });

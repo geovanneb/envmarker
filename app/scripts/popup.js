@@ -298,6 +298,26 @@ if (chrome.storage.onChanged) {
 	});
 }
 
+// Firefox asks once whether Remote Config may run (see EnvManaged.REMOTE_CONSENT_KEY).
+function load_remote_consent() {
+	var card = document.getElementById('remote-consent');
+	if (!EnvManaged.needsRemoteConsent(chrome.runtime.getManifest && chrome.runtime.getManifest())) {
+		card.hidden = true;
+		return;
+	}
+	chrome.storage.local.get(EnvManaged.REMOTE_CONSENT_KEY, function(data) {
+		var answer = data ? data[EnvManaged.REMOTE_CONSENT_KEY] : undefined;
+		card.hidden = answer === true || answer === false;
+	});
+}
+
+function answer_remote_consent(allow) {
+	var item = {};
+	item[EnvManaged.REMOTE_CONSENT_KEY] = allow;
+	chrome.storage.local.set(item);
+	document.getElementById('remote-consent').hidden = true;
+}
+
 function sync_now() {
 	var button = document.getElementById('sync-now');
 	button.disabled = true;
@@ -322,6 +342,7 @@ function set_initial_config() {
 	dismiss.setAttribute('aria-label', _t('__TeamNotNow__', 'Not now'));
 	dismiss.title = _t('__TeamNotNow__', 'Not now');
 	load_team_status();
+	load_remote_consent();
 	set_button_label();
 	set_default_values();
 	updatePreview();
@@ -354,6 +375,8 @@ document.getElementById('connect').addEventListener('click', connect_team);
 document.getElementById('team-cta-link').addEventListener('click', connect_team);
 document.getElementById('team-promo-connect').addEventListener('click', connect_team);
 document.getElementById('team-promo-dismiss').addEventListener('click', dismiss_promo);
+document.getElementById('remote-consent-allow').addEventListener('click', function() { answer_remote_consent(true); });
+document.getElementById('remote-consent-decline').addEventListener('click', function() { answer_remote_consent(false); });
 document.getElementById('open-web-app').addEventListener('click', open_web_app);
 document.getElementById('see-team-rules').addEventListener('click', see_team_rules);
 document.getElementById('team-corner-select').addEventListener('change', function(event) { save_team_corner(event.target.value); });

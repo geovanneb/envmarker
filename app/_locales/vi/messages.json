@@ -408,5 +408,26 @@
   },
   "__TeamReasonUnreachable__": {
     "message": "không thể kết nối tới Environment Marker. Hãy kiểm tra kết nối internet"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "Thông báo và tính năng mới"
+  },
+  "__RemoteConsentBody__": {
+    "message": "Cho phép Environment Marker kết nối Google Firebase để nhận thông báo và tính năng mới, như quy tắc nhóm? Địa chỉ trang và quy tắc của bạn không bao giờ được gửi đi."
+  },
+  "__RemoteConsentAllow__": {
+    "message": "Cho phép"
+  },
+  "__RemoteConsentDecline__": {
+    "message": "Không, cảm ơn"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "Kết nối Google Firebase để nhận thông báo và tính năng mới, như quy tắc nhóm."
+  },
+  "__RemoteConsentHint__": {
+    "message": "Địa chỉ trang và quy tắc của bạn không bao giờ được gửi đi. Khi tắt, các yêu cầu sẽ dừng và dữ liệu Firebase lưu trong trình duyệt này sẽ bị xóa."
+  },
+  "__PrivacyNotice__": {
+    "message": "Thông báo quyền riêng tư"
   }
 }

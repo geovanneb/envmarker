@@ -408,5 +408,26 @@
   },
   "__TeamReasonUnreachable__": {
     "message": "无法连接到 Environment Marker。请检查网络连接"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "通知和新功能"
+  },
+  "__RemoteConsentBody__": {
+    "message": "允许 Environment Marker 连接 Google Firebase，以接收通知和团队规则等新功能吗？页面地址和你的规则不会被发送。"
+  },
+  "__RemoteConsentAllow__": {
+    "message": "允许"
+  },
+  "__RemoteConsentDecline__": {
+    "message": "不用了"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "连接 Google Firebase，以接收通知和团队规则等新功能。"
+  },
+  "__RemoteConsentHint__": {
+    "message": "页面地址和你的规则不会被发送。关闭后将停止请求，并删除此浏览器中保存的 Firebase 数据。"
+  },
+  "__PrivacyNotice__": {
+    "message": "隐私声明"
   }
 }

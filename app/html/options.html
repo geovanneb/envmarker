@@ -129,6 +129,13 @@
 					<button type="button" class="btn-design" name="export" id="export" data-i18n="__Export__">Export</button>
 				</div>
 			</section>
+
+			<!-- Firefox only: the Remote Config choice made in the popup, changeable here (07/12/2026). -->
+			<section class="ui-card options-card" id="remote-consent-section" aria-labelledby="remote-consent-title" hidden>
+				<h2 id="remote-consent-title" data-i18n="__RemoteConsentTitle__">Notices and new features</h2>
+				<label class="checkbox-label"><input type="checkbox" id="remote-consent" /> <span data-i18n="__RemoteConsentCheckbox__">Contact Google Firebase for notices and new features, such as team rules.</span></label>
+				<p class="section-hint"><span data-i18n="__RemoteConsentHint__">Page addresses and your rules are never sent. Turning this off stops the requests and deletes the Firebase data stored in this browser.</span> <a class="text-link" id="remote-consent-privacy" href="https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md" target="_blank" rel="noopener noreferrer"><span data-i18n="__PrivacyNotice__">Privacy notice</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a></p>
+			</section>
 		</div>
 
 		<div id="panel-team" class="options-panel" hidden>

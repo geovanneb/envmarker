@@ -408,5 +408,26 @@
   },
   "__TeamReasonUnreachable__": {
     "message": "impossible de joindre Environment Marker. Vérifiez votre connexion internet"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "Annonces et nouvelles fonctionnalités"
+  },
+  "__RemoteConsentBody__": {
+    "message": "Autoriser Environment Marker à contacter Google Firebase pour recevoir des annonces et de nouvelles fonctionnalités, comme les règles d’équipe ? Les adresses des pages et vos règles ne sont jamais envoyées."
+  },
+  "__RemoteConsentAllow__": {
+    "message": "Autoriser"
+  },
+  "__RemoteConsentDecline__": {
+    "message": "Non merci"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "Contacter Google Firebase pour recevoir des annonces et de nouvelles fonctionnalités, comme les règles d’équipe."
+  },
+  "__RemoteConsentHint__": {
+    "message": "Les adresses des pages et vos règles ne sont jamais envoyées. Désactiver cette option arrête les requêtes et supprime les données Firebase enregistrées dans ce navigateur."
+  },
+  "__PrivacyNotice__": {
+    "message": "Avis de confidentialité"
   }
 }
