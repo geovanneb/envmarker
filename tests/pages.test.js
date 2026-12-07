@@ -907,8 +907,39 @@ test('popup: a page labeled by a team rule explains where it comes from and hide
 
 const FIREFOX_MANIFEST = {manifest_version: 3, browser_specific_settings: {gecko: {id: 'environmentmarker@example.com'}}};
 
+/**
+ * Firefox's permissions API. `dataCollection` undefined is Firefox before
+ * 140 (no data_collection key); an array is Firefox 140+, granted or not.
+ */
+function firefoxPermissions({dataCollection, grant = true} = {}) {
+  const listeners = {added: [], removed: []};
+  const calls = {requested: 0, removed: 0};
+  const state = dataCollection === undefined ? {permissions: [], origins: []} : {permissions: [], origins: [], data_collection: [...dataCollection]};
+  return {
+    calls, state,
+    api: {
+      getAll(cb) { cb(JSON.parse(JSON.stringify(state))); },
+      request(req, cb) {
+        calls.requested++;
+        if (grant) state.data_collection = [...new Set([...(state.data_collection || []), ...req.data_collection])];
+        cb(grant);
+        if (grant) listeners.added.forEach((fn) => fn(req));
+      },
+      remove(req, cb) {
+        calls.removed++;
+        state.data_collection = (state.data_collection || []).filter((x) => !req.data_collection.includes(x));
+        cb(true);
+        listeners.removed.forEach((fn) => fn(req));
+      },
+      onAdded: {addListener(fn) { listeners.added.push(fn); }},
+      onRemoved: {addListener(fn) { listeners.removed.push(fn); }},
+    },
+  };
+}
+
 /** The Firefox background page: manifest scripts in order, no importScripts. */
-function firefoxWorker(fake, {firebaseConfig = 'null', loadScript = 'fail', firebase} = {}) {
+function firefoxWorker(fake, {firebaseConfig = 'null', loadScript = 'fail', firebase, permissions} = {}) {
+  if (permissions) fake.chrome.permissions = permissions.api;
   const dom = new JSDOM('<head></head>', {url: 'moz-extension://ext/', runScripts: 'outside-only'});
   const w = dom.window;
   w.chrome = fake.chrome;
@@ -930,15 +961,29 @@ function firefoxWorker(fake, {firebaseConfig = 'null', loadScript = 'fail', fire
   for (const file of manifest.background.scripts) {
     w.eval(source(file).replaceAll('%%FIREBASE_CONFIG%%', firebaseConfig));
   }
-  const consent = (value) => {
+  const setChoice = (value) => {
     fake.local.remote_config_consent = value;
     fake.listeners.storage({remote_config_consent: {newValue: value}}, 'local');
   };
-  return {w, dom, errors, loaded, deleted, consent};
+  return {w, dom, errors, loaded, deleted, setChoice};
 }
 
+function fakeFirebase(counters) {
+  const firebase = {
+    apps: [],
+    initializeApp(config) { counters.initialized++; this.apps = [config]; },
+    app() { return {delete: async () => { counters.appDeleted++; firebase.apps = []; }}; },
+    remoteConfig() {
+      return {settings: {}, fetchAndActivate: async () => { counters.fetches++; return true; },
+        getString: (key) => key === 'team_launch_enabled' ? 'true' : JSON.stringify({messages: [{type: 'info', content: 'Hello'}]})};
+    },
+  };
+  return firebase;
+}
+const CONFIG = JSON.stringify({apiKey: 'test-key', projectId: 'p'});
+
 test('Firefox installs its listeners with their dependencies ready before the first event', async () => {
-  const fake = fakeChrome({local: {remote_config_consent: true}});
+  const fake = fakeChrome();
   const {dom, errors} = firefoxWorker(fake);
   fake.listeners.installed();
   await flush();
@@ -948,14 +993,31 @@ test('Firefox installs its listeners with their dependencies ready before the fi
   dom.window.close();
 });
 
-test('Firefox: nothing reaches Firebase before the person allows it (Mozilla consent, 07/12/2026)', async () => {
-  for (const answer of [undefined, false]) {
-    const fake = fakeChrome({local: {remote_config_consent: answer, team_launch_enabled: true},
+test('Firefox: Remote Config is on by default, before 140 and with the browser switch granted (opt-out, 07/12/2026)', async () => {
+  for (const permissions of [undefined, firefoxPermissions(), firefoxPermissions({dataCollection: ['technicalAndInteraction']})]) {
+    const counters = {initialized: 0, appDeleted: 0, fetches: 0};
+    const fake = fakeChrome();
+    const ff = firefoxWorker(fake, {firebaseConfig: CONFIG, loadScript: 'ok', firebase: fakeFirebase(counters), permissions});
+    await flush(12);
+    assert.equal(counters.initialized, 1);
+    assert.equal(fake.local.team_launch_enabled, true);
+    assert.equal(fake.sync.alert_messages[0].content, 'Hello');
+    ff.dom.window.close();
+  }
+});
+
+test('Firefox: off in the options or in the browser dialog means nothing reaches Firebase', async () => {
+  const cases = [
+    {stored: false, permissions: undefined},
+    {stored: false, permissions: firefoxPermissions({dataCollection: ['technicalAndInteraction']})},
+    {stored: undefined, permissions: firefoxPermissions({dataCollection: []})},
+  ];
+  for (const {stored, permissions} of cases) {
+    const fake = fakeChrome({local: {remote_config_consent: stored, team_launch_enabled: true},
       sync: {alert_messages: [{type: 'success', content: 'Old banner'}]}});
-    const {dom, loaded, errors} = firefoxWorker(fake, {loadScript: 'ok'});
-    fake.listeners.installed();
-    await flush();
-    assert.deepEqual(loaded, [], 'no Firebase script is loaded: ' + answer);
+    const {dom, loaded, errors} = firefoxWorker(fake, {loadScript: 'ok', permissions});
+    await flush(12);
+    assert.deepEqual(loaded, [], 'no Firebase script is loaded');
     assert.equal(fake.local.team_launch_enabled, false, 'a stale open offer closes');
     assert.equal(JSON.stringify(fake.sync.alert_messages), '[]', 'notices received before are cleared');
     assert.deepEqual(errors, []);
@@ -966,95 +1028,108 @@ test('Firefox: nothing reaches Firebase before the person allows it (Mozilla con
   }
 });
 
-test('Firefox: allowing starts Remote Config at once; revoking stops it and deletes its local data', async () => {
+test('Firefox: turning it off stops Remote Config and deletes its local data; on again restarts it', async () => {
+  const counters = {initialized: 0, appDeleted: 0, fetches: 0};
   const fake = fakeChrome();
-  let initialized = 0;
-  let appDeleted = 0;
-  let fetches = 0;
-  const firebase = {
-    apps: [],
-    initializeApp(config) { initialized++; this.apps = [config]; },
-    app() { return {delete: async () => { appDeleted++; firebase.apps = []; }}; },
-    remoteConfig() {
-      return {settings: {}, fetchAndActivate: async () => { fetches++; return true; },
-        getString: (key) => key === 'team_launch_enabled' ? 'true' : JSON.stringify({messages: [{type: 'info', content: 'Hello'}]})};
-    },
-  };
-  const ff = firefoxWorker(fake, {firebaseConfig: JSON.stringify({apiKey: 'test-key', projectId: 'p'}), loadScript: 'ok', firebase});
-  await flush();
-  assert.equal(initialized, 0);
-
-  ff.consent(true);
+  const permissions = firefoxPermissions({dataCollection: ['technicalAndInteraction']});
+  const ff = firefoxWorker(fake, {firebaseConfig: CONFIG, loadScript: 'ok', firebase: fakeFirebase(counters), permissions});
   await flush(12);
-  assert.equal(ff.loaded.length, 2, 'app and Remote Config scripts');
-  assert.equal(initialized, 1);
-  assert.equal(fake.local.team_launch_enabled, true);
-  assert.equal(fake.sync.alert_messages[0].content, 'Hello');
+  assert.equal(counters.initialized, 1);
   fake.listeners.alarm({name: 'remote_config'});
   await flush();
-  assert.equal(fetches, 2, 'the hourly refresh runs while allowed');
+  assert.equal(counters.fetches, 2, 'the hourly refresh runs while on');
 
   ff.deleted.length = 0;
-  ff.consent(false);
+  ff.setChoice(false);
   await flush(12);
-  assert.equal(appDeleted, 1);
+  assert.equal(counters.appDeleted, 1);
   assert.deepEqual(ff.deleted.sort(), ['firebase-heartbeat-database', 'firebase-installations-database', 'firebase_remote_config']);
   assert.equal(fake.local.team_launch_enabled, false);
   assert.equal(JSON.stringify(fake.sync.alert_messages), '[]');
   fake.listeners.alarm({name: 'remote_config'});
   await flush();
-  assert.equal(fetches, 2, 'no fetch after revoking');
+  assert.equal(counters.fetches, 2, 'no fetch while off');
 
-  ff.consent(true);
+  ff.setChoice(true);
   await flush(12);
-  assert.equal(initialized, 2, 'allowing again starts a new app');
+  assert.equal(counters.initialized, 2, 'on again starts a new app');
   assert.equal(ff.loaded.length, 2, 'scripts are not loaded twice');
+
+  // The browser's own switch (about:addons) also turns it off.
+  permissions.api.remove({data_collection: ['technicalAndInteraction']}, () => {});
+  await flush(12);
+  assert.equal(counters.appDeleted, 2);
+  assert.equal(fake.local.team_launch_enabled, false);
   ff.dom.window.close();
 });
 
-test('popup: Firefox asks once whether to allow Firebase; other browsers never ask', async () => {
-  const chromeFake = fakeChrome();
-  const chromePopup = openPage('html/popup.html', POPUP, chromeFake);
-  chromePopup.w.set_initial_config();
-  assert.equal(chromePopup.$('remote-consent').hidden, true);
-  chromePopup.dom.window.close();
-
-  for (const [button, expected] of [['remote-consent-allow', true], ['remote-consent-decline', false]]) {
-    const fake = fakeChrome({manifest: FIREFOX_MANIFEST});
-    const {w, dom, $} = openPage('html/popup.html', POPUP, fake);
-    w.set_initial_config();
-    assert.equal($('remote-consent').hidden, false, 'asked before any answer');
-    assert.equal($('remote-consent-privacy').href, 'https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md');
-    $(button).click();
-    assert.equal(fake.local.remote_config_consent, expected);
-    assert.equal($('remote-consent').hidden, true);
-    dom.window.close();
-
-    const again = openPage('html/popup.html', POPUP, fake);
-    again.w.set_initial_config();
-    assert.equal(again.$('remote-consent').hidden, true, 'not asked again after ' + button);
-    again.dom.window.close();
-  }
+test('Firefox: start-up and a change arriving together start Firebase once', async () => {
+  const counters = {initialized: 0, appDeleted: 0, fetches: 0};
+  const fake = fakeChrome();
+  const ff = firefoxWorker(fake, {firebaseConfig: CONFIG, loadScript: 'ok', firebase: fakeFirebase(counters)});
+  ff.setChoice(true);
+  await flush(16);
+  assert.equal(counters.initialized, 1);
+  ff.dom.window.close();
 });
 
-test('options: Firefox shows the Firebase choice and saves changes; other browsers do not', async () => {
-  const chromeFake = fakeChrome();
-  const chromeOptions = openPage('html/options.html', OPTIONS, chromeFake);
-  chromeOptions.w.load_remote_consent();
+test('popup: no consent card; Firefox asks nothing up front (opt-out)', () => {
+  const fake = fakeChrome({manifest: FIREFOX_MANIFEST});
+  const {w, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_initial_config();
+  assert.equal(w.document.getElementById('remote-consent'), null);
+  dom.window.close();
+});
+
+test('options: Firefox shows the Firebase switch, on by default; other browsers do not', async () => {
+  const chromeOptions = openPage('html/options.html', OPTIONS, fakeChrome());
+  await chromeOptions.w.load_remote_consent();
   assert.equal(chromeOptions.$('remote-consent-section').hidden, true);
   chromeOptions.dom.window.close();
 
-  const fake = fakeChrome({manifest: FIREFOX_MANIFEST, local: {remote_config_consent: true}});
+  // Firefox before 140: only the stored choice.
+  const fake = fakeChrome({manifest: FIREFOX_MANIFEST});
   const {w, dom, $} = openPage('html/options.html', OPTIONS, fake);
-  w.load_remote_consent();
+  await w.load_remote_consent();
   assert.equal($('remote-consent-section').hidden, false);
-  assert.equal($('remote-consent').checked, true);
+  assert.equal($('remote-consent').checked, true, 'on by default');
   $('remote-consent').click();
   assert.equal(fake.local.remote_config_consent, false);
   fake.local.remote_config_consent = true;
   fake.listeners.storage({remote_config_consent: {newValue: true}}, 'local');
-  assert.equal($('remote-consent').checked, true, 'follows a choice made in the popup');
+  await flush();
+  assert.equal($('remote-consent').checked, true, 'follows a change made elsewhere');
   dom.window.close();
+});
+
+test('options: on Firefox 140+ the switch keeps the browser permission in step', async () => {
+  const permissions = firefoxPermissions({dataCollection: []});
+  const fake = fakeChrome({manifest: FIREFOX_MANIFEST});
+  fake.chrome.permissions = permissions.api;
+  const {w, dom, $} = openPage('html/options.html', OPTIONS, fake);
+  await w.load_remote_consent();
+  assert.equal($('remote-consent').checked, false, 'unchecked in the install dialog');
+
+  $('remote-consent').click();
+  assert.equal(permissions.calls.requested, 1);
+  assert.deepEqual(permissions.state.data_collection, ['technicalAndInteraction']);
+  assert.equal(fake.local.remote_config_consent, true);
+
+  $('remote-consent').click();
+  assert.equal(permissions.calls.removed, 1);
+  assert.deepEqual(permissions.state.data_collection, []);
+  assert.equal(fake.local.remote_config_consent, false);
+  dom.window.close();
+
+  const refused = firefoxPermissions({dataCollection: [], grant: false});
+  const fake2 = fakeChrome({manifest: FIREFOX_MANIFEST});
+  fake2.chrome.permissions = refused.api;
+  const page = openPage('html/options.html', OPTIONS, fake2);
+  await page.w.load_remote_consent();
+  page.$('remote-consent').click();
+  assert.equal(page.$('remote-consent').checked, false, 'a refused request leaves it off');
+  assert.equal(fake2.local.remote_config_consent, undefined);
+  page.dom.window.close();
 });
 
 test('util: a random rule color is always valid, even when the draw is tiny (v1.2.1 crash)', () => {
@@ -1250,4 +1325,67 @@ test('help: popup and options link to the help center in a new tab, in every lan
     const messages = JSON.parse(fs.readFileSync(path.join(APP, '_locales', locale, 'messages.json'), 'utf8'));
     assert.ok(messages.__HelpLink__ && messages.__HelpLink__.message, `${locale} translates __HelpLink__`);
   }
+});
+
+test('Firefox manifest declares technical data as optional (opt-out) and nothing required', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(APP, 'manifest_firefox.json'), 'utf8'));
+  assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions,
+    {required: ['none'], optional: ['technicalAndInteraction']});
+  const chromium = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.json'), 'utf8'));
+  assert.equal(chromium.browser_specific_settings, undefined, 'Chromium and Safari builds carry no gecko settings');
+});
+
+test('Firefox with Firebase off still connects to a team account and shows its team UI', async () => {
+  const fake = fakeChrome({local: {remote_config_consent: false}});
+  const ff = firefoxWorker(fake, {loadScript: 'ok'});
+  await flush(12);
+  assert.deepEqual(ff.loaded, [], 'Firebase stays off');
+  const calls = [];
+  ff.w.fetch = async (url, init) => {
+    calls.push([url, init.headers.Authorization]);
+    return {ok: true, status: 200, json: async () => ({result: TEAM_CONFIG()})};
+  };
+  const token = 'emx_' + 'a'.repeat(30) + '_' + 'B'.repeat(43);
+  const app = {id: 'ext', tab: {id: 3}, url: 'https://app.environmentmarker.io/extension/connect', origin: 'https://app.environmentmarker.io'};
+  const reply = await new Promise((resolve) => fake.listeners.message({action: 'connectExtension', token, uid: 'u1'}, app, resolve));
+  assert.deepEqual({ok: reply.ok, status: reply.status}, {ok: true, status: 'ok'});
+  assert.equal(calls[0][0], 'https://us-central1-environment-marker-app.cloudfunctions.net/extensionApi/config');
+  assert.equal(calls[0][1], 'Bearer ' + token);
+  assert.equal(fake.local.managed_state.status, 'ok');
+  assert.deepEqual(ff.loaded, [], 'connecting never starts Firebase');
+  ff.dom.window.close();
+
+  // The popup of that browser shows the team section, launch flag or not.
+  const popup = openPage('html/popup.html', POPUP, fake);
+  popup.w.set_initial_config();
+  assert.equal(fake.local.team_launch_enabled, false);
+  assert.equal(popup.$('team-section').hidden, false);
+  popup.dom.window.close();
+});
+
+test('Firefox with Firebase off opens the team offer at go-live (13/12/2026 09:00 JST), not before', async () => {
+  const fake = fakeChrome({local: {remote_config_consent: false}});
+  const ff = firefoxWorker(fake, {loadScript: 'ok'});
+  await flush(12);
+  assert.equal(fake.local.team_launch_enabled, false, 'before go-live: closed');
+  const realNow = ff.w.Date.now;
+  ff.w.Date.now = () => Date.UTC(2026, 11, 12, 23, 59, 59);
+  fake.listeners.alarm({name: 'remote_config'});
+  await flush(12);
+  assert.equal(fake.local.team_launch_enabled, false, 'one second before: closed');
+  ff.w.Date.now = () => Date.UTC(2026, 11, 13, 0, 0, 0);
+  fake.listeners.alarm({name: 'remote_config'});
+  await flush(12);
+  assert.equal(fake.local.team_launch_enabled, true, 'the hourly check opens it at go-live');
+  assert.deepEqual(ff.loaded, [], 'still without Firebase');
+  ff.w.Date.now = realNow;
+  ff.dom.window.close();
+
+  // An outage or a build without Firebase keeps it closed after go-live too.
+  const outage = fakeChrome();
+  const page = firefoxWorker(outage);
+  page.w.Date.now = () => Date.UTC(2026, 11, 20);
+  await flush(12);
+  assert.equal(outage.local.team_launch_enabled, false);
+  page.dom.window.close();
 });

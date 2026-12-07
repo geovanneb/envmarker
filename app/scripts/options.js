@@ -100,23 +100,50 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
 	if (namespace === 'local' && changes[EnvManaged.REMOTE_CONSENT_KEY]) load_remote_consent();
 });
 
-// Firefox only: the Remote Config choice (see EnvManaged.REMOTE_CONSENT_KEY).
+// Firefox only: Remote Config is on unless turned off here or in the
+// browser's data collection dialog (see EnvManaged.remoteAllowed).
+var BUILT_IN_CONSENT = false;  // Firefox 140+: the browser keeps its own switch
+
 function load_remote_consent() {
 	var section = document.getElementById('remote-consent-section');
 	if (!EnvManaged.needsRemoteConsent(chrome.runtime.getManifest && chrome.runtime.getManifest())) {
 		section.hidden = true;
-		return;
+		return Promise.resolve();
 	}
 	section.hidden = false;
-	chrome.storage.local.get(EnvManaged.REMOTE_CONSENT_KEY, function(data) {
-		document.getElementById('remote-consent').checked = !!data && data[EnvManaged.REMOTE_CONSENT_KEY] === true;
+	return Promise.all([
+		new Promise(function(resolve) {
+			chrome.storage.local.get(EnvManaged.REMOTE_CONSENT_KEY, function(data) {
+				resolve(data ? data[EnvManaged.REMOTE_CONSENT_KEY] : undefined);
+			});
+		}),
+		EnvManaged.grantedPermissions()
+	]).then(function(values) {
+		BUILT_IN_CONSENT = EnvManaged.hasBuiltInConsent(values[1]);
+		document.getElementById('remote-consent').checked = EnvManaged.remoteAllowed(values[0], values[1]);
 	});
 }
 
 function save_remote_consent(event) {
-	var item = {};
-	item[EnvManaged.REMOTE_CONSENT_KEY] = event.target.checked === true;
-	chrome.storage.local.set(item);
+	var box = event.target;
+	var on = box.checked === true;
+	var store = function() {
+		var item = {};
+		item[EnvManaged.REMOTE_CONSENT_KEY] = on;
+		chrome.storage.local.set(item);
+	};
+	if (!BUILT_IN_CONSENT) return store();
+	// Firefox 140+: keep the browser's switch in step. Turning it on asks
+	// the browser (inside this click); a refusal leaves the box unchecked.
+	var request = {data_collection: [EnvManaged.DATA_COLLECTION]};
+	if (on) {
+		chrome.permissions.request(request, function(granted) {
+			if (!granted) { box.checked = false; return; }
+			store();
+		});
+	} else {
+		chrome.permissions.remove(request, function() { store(); });
+	}
 }
 
 // Add more button action
@@ -710,6 +737,9 @@ document.addEventListener('DOMContentLoaded', restore_options);
 document.addEventListener('DOMContentLoaded', load_team_section);
 document.addEventListener('DOMContentLoaded', load_remote_consent);
 document.getElementById('remote-consent').addEventListener('change', save_remote_consent);
+// Firefox 140+: the switch can also change in about:addons.
+if (chrome.permissions && chrome.permissions.onAdded) chrome.permissions.onAdded.addListener(load_remote_consent);
+if (chrome.permissions && chrome.permissions.onRemoved) chrome.permissions.onRemoved.addListener(load_remote_consent);
 document.getElementById('team-connect').addEventListener('click', function(e) { open_app('/extension/connect', e); });
 document.getElementById('account-open-app').addEventListener('click', function(e) { open_app('/dashboard', e); });
 document.getElementById('team-rules-edit').addEventListener('click', function(e) { open_app('/dashboard', e); });

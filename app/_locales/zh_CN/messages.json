@@ -412,15 +412,6 @@
   "__RemoteConsentTitle__": {
     "message": "通知和新功能"
   },
-  "__RemoteConsentBody__": {
-    "message": "允许 Environment Marker 连接 Google Firebase，以接收通知和团队规则等新功能吗？页面地址和你的规则不会被发送。"
-  },
-  "__RemoteConsentAllow__": {
-    "message": "允许"
-  },
-  "__RemoteConsentDecline__": {
-    "message": "不用了"
-  },
   "__RemoteConsentCheckbox__": {
     "message": "连接 Google Firebase，以接收通知和团队规则等新功能。"
   },

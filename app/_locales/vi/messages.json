@@ -412,15 +412,6 @@
   "__RemoteConsentTitle__": {
     "message": "Thông báo và tính năng mới"
   },
-  "__RemoteConsentBody__": {
-    "message": "Cho phép Environment Marker kết nối Google Firebase để nhận thông báo và tính năng mới, như quy tắc nhóm? Địa chỉ trang và quy tắc của bạn không bao giờ được gửi đi."
-  },
-  "__RemoteConsentAllow__": {
-    "message": "Cho phép"
-  },
-  "__RemoteConsentDecline__": {
-    "message": "Không, cảm ơn"
-  },
   "__RemoteConsentCheckbox__": {
     "message": "Kết nối Google Firebase để nhận thông báo và tính năng mới, như quy tắc nhóm."
   },

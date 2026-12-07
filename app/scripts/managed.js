@@ -314,14 +314,16 @@ var EnvManaged = (function () {
 	}
 
 	/**
-	 * Firefox consent for Remote Config (07/12/2026). Mozilla's add-on
-	 * policy asks for the person's choice before background transmission, so
-	 * the Firefox build contacts Firebase only once this is true. Stored in
-	 * chrome.storage.local: undefined means "not asked yet", true or false is
-	 * the answer. Chromium and Safari builds do not ask.
+	 * Firefox choice for Remote Config (07/12/2026). Firebase receives
+	 * technical data only (an installation id and request details), which
+	 * Mozilla's add-on policy allows as opt-out: on by default, with a clear
+	 * way to turn it off. Two switches turn it off: false stored under this
+	 * key (the Options page), or, on Firefox 140+, "technical and interaction
+	 * data" unchecked in the browser's own dialog (data_collection_permissions
+	 * in manifest_firefox.json). Chromium and Safari builds do not ask.
 	 */
 	var REMOTE_CONSENT_KEY = 'remote_config_consent';
-	var PRIVACY_NOTICE_URL = 'https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md';
+	var DATA_COLLECTION = 'technicalAndInteraction';
 
 	/** True for the Firefox build (its manifest carries gecko settings). */
 	function needsRemoteConsent(manifest) {
@@ -329,11 +331,56 @@ var EnvManaged = (function () {
 		return !!(settings && settings.gecko);
 	}
 
+	/**
+	 * Whether the browser handles data collection consent itself (Firefox
+	 * 140+ lists `data_collection` in permissions.getAll).
+	 */
+	function hasBuiltInConsent(all) {
+		return !!(all && Array.isArray(all.data_collection));
+	}
+
+	/**
+	 * Go-live (13/12/2026 09:00 JST). A Firefox browser whose person turned
+	 * Firebase off cannot read the launch flag, so it opens the team offer
+	 * from this moment: the account connection must stay reachable without
+	 * Remote Config. Outages and builds without Firebase still keep the
+	 * offer closed. If the launch moves, this date moves with it.
+	 */
+	var LAUNCH_FALLBACK_AT = Date.UTC(2026, 11, 13, 0, 0, 0);
+
+	function launchedWithoutRemoteConfig(now) {
+		return now >= LAUNCH_FALLBACK_AT;
+	}
+
+	/** Remote Config may run: not turned off here, nor in the browser's dialog. */
+	function remoteAllowed(stored, all) {
+		if (stored === false) return false;
+		return !hasBuiltInConsent(all) || all.data_collection.indexOf(DATA_COLLECTION) > -1;
+	}
+
+	/** permissions.getAll as a promise; null where the API is missing or fails. */
+	function grantedPermissions() {
+		return new Promise(function(resolve) {
+			var api = typeof chrome !== 'undefined' && chrome.permissions;
+			if (!api || !api.getAll) return resolve(null);
+			try {
+				api.getAll(function(all) { resolve(all || null); });
+			} catch (e) {
+				resolve(null);
+			}
+		});
+	}
+
 	return {
 		LAUNCH_KEY: LAUNCH_KEY,
 		REMOTE_CONSENT_KEY: REMOTE_CONSENT_KEY,
-		PRIVACY_NOTICE_URL: PRIVACY_NOTICE_URL,
+		DATA_COLLECTION: DATA_COLLECTION,
+		LAUNCH_FALLBACK_AT: LAUNCH_FALLBACK_AT,
+		launchedWithoutRemoteConfig: launchedWithoutRemoteConfig,
 		needsRemoteConsent: needsRemoteConsent,
+		hasBuiltInConsent: hasBuiltInConsent,
+		remoteAllowed: remoteAllowed,
+		grantedPermissions: grantedPermissions,
 		teamUiVisible: teamUiVisible,
 		isRibbon: isRibbon,
 		setCorner: setCorner,

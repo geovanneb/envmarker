@@ -412,15 +412,6 @@
   "__RemoteConsentTitle__": {
     "message": "Notices and new features"
   },
-  "__RemoteConsentBody__": {
-    "message": "Allow Environment Marker to contact Google Firebase for notices and new features, such as team rules? Page addresses and your rules are never sent."
-  },
-  "__RemoteConsentAllow__": {
-    "message": "Allow"
-  },
-  "__RemoteConsentDecline__": {
-    "message": "No thanks"
-  },
   "__RemoteConsentCheckbox__": {
     "message": "Contact Google Firebase for notices and new features, such as team rules."
   },

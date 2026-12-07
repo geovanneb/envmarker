@@ -184,7 +184,11 @@ chrome.runtime.onStartup.addListener(function() {
 });
 
 chrome.alarms.onAlarm.addListener(function(alarm) {
-	if (alarm.name === 'remote_config' && launchRemoteConfig) refreshRemoteConfig();
+	if (alarm.name === 'remote_config') {
+		if (launchRemoteConfig) refreshRemoteConfig();
+		// Firefox with Firebase off: re-check the go-live date every hour.
+		else if (typeof importScripts !== 'function') refreshRemoteConsent();
+	}
 	if (alarm.name === 'auto_import') _importHostedFile();
 	if (alarm.name === MANAGED_SYNC_ALARM) syncManagedConfig();
 });
@@ -445,14 +449,31 @@ function _loadFirefoxFirebase() {
 	return firefoxFirebaseLoad;
 }
 
+var remoteConsentChain = Promise.resolve();
+
 /**
- * Firefox only. true starts Remote Config; anything else (not asked yet,
- * declined, revoked) keeps it off: no fetch, the team offer closed, the
- * stored notices cleared, and the Firebase app with its local installation
- * data deleted so a later "allow" starts clean.
+ * Firefox only: reads both switches and applies the result. Serialized, so
+ * start-up and a change arriving together never start Firebase twice or
+ * leave it on after "off".
  */
-function applyRemoteConsent(consent) {
-	if (consent === true) {
+function refreshRemoteConsent() {
+	remoteConsentChain = remoteConsentChain.then(function() {
+		return Promise.all([_localGet(EnvManaged.REMOTE_CONSENT_KEY), EnvManaged.grantedPermissions()]);
+	}).then(function(values) {
+		return applyRemoteConsent(EnvManaged.remoteAllowed(values[0], values[1]));
+	}).catch(function(error) {
+		console.error('Environment Marker: could not apply the Firebase choice.', error);
+	});
+	return remoteConsentChain;
+}
+
+/**
+ * Firefox only. true starts Remote Config; false keeps it off: no fetch,
+ * the team offer closed, the stored notices cleared, and the Firebase app
+ * with its local installation data deleted so turning it on starts clean.
+ */
+function applyRemoteConsent(allowed) {
+	if (allowed === true) {
 		if (launchRemoteConfig) return refreshRemoteConfig();
 		return _loadFirefoxFirebase().then(initializeFirebase).catch(function(err) {
 			closeLaunchOffer(err);
@@ -471,7 +492,9 @@ function stopRemoteConfig() {
 			['firebase-installations-database', 'firebase_remote_config', 'firebase-heartbeat-database']
 				.forEach(function(name) { indexedDB.deleteDatabase(name); });
 		}
-		return closeLaunchOffer();
+		// Turned off by the person, not failed: the connection to a team
+		// account opens at go-live anyway (EnvManaged.launchedWithoutRemoteConfig).
+		return _localSet(EnvManaged.LAUNCH_KEY, EnvManaged.launchedWithoutRemoteConfig(Date.now()));
 	});
 }
 
@@ -486,15 +509,14 @@ function stopRemoteConfig() {
 	  );
 	  initializeFirebase();
 	} else {
-	  // Firefox (background page): nothing reaches Firebase until the person
-	  // allows it (EnvManaged.REMOTE_CONSENT_KEY, asked in the popup and
-	  // changeable in the options).
+	  // Firefox (background page): on unless the person turned it off, in the
+	  // options or in the browser's data collection dialog (EnvManaged.remoteAllowed).
 	  chrome.storage.onChanged.addListener(function(changes, area) {
-		if (area === 'local' && changes[EnvManaged.REMOTE_CONSENT_KEY]) {
-		  applyRemoteConsent(changes[EnvManaged.REMOTE_CONSENT_KEY].newValue);
-		}
+		if (area === 'local' && changes[EnvManaged.REMOTE_CONSENT_KEY]) refreshRemoteConsent();
 	  });
-	  _localGet(EnvManaged.REMOTE_CONSENT_KEY).then(applyRemoteConsent);
+	  if (chrome.permissions && chrome.permissions.onAdded) chrome.permissions.onAdded.addListener(refreshRemoteConsent);
+	  if (chrome.permissions && chrome.permissions.onRemoved) chrome.permissions.onRemoved.addListener(refreshRemoteConsent);
+	  refreshRemoteConsent();
 	}
   } catch (e) {
 	closeLaunchOffer(e);

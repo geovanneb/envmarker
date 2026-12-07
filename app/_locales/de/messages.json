@@ -412,15 +412,6 @@
   "__RemoteConsentTitle__": {
     "message": "Hinweise und neue Funktionen"
   },
-  "__RemoteConsentBody__": {
-    "message": "Darf Environment Marker Google Firebase kontaktieren, um Hinweise und neue Funktionen wie Teamregeln zu erhalten? Seitenadressen und Ihre Regeln werden nie gesendet."
-  },
-  "__RemoteConsentAllow__": {
-    "message": "Erlauben"
-  },
-  "__RemoteConsentDecline__": {
-    "message": "Nein danke"
-  },
   "__RemoteConsentCheckbox__": {
     "message": "Google Firebase für Hinweise und neue Funktionen wie Teamregeln kontaktieren."
   },

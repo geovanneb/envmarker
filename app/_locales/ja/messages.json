@@ -412,15 +412,6 @@
   "__RemoteConsentTitle__": {
     "message": "お知らせと新機能"
   },
-  "__RemoteConsentBody__": {
-    "message": "お知らせやチームルールなどの新機能を受け取るため、Environment Marker が Google Firebase に接続することを許可しますか？ページのアドレスとルールは送信されません。"
-  },
-  "__RemoteConsentAllow__": {
-    "message": "許可する"
-  },
-  "__RemoteConsentDecline__": {
-    "message": "許可しない"
-  },
   "__RemoteConsentCheckbox__": {
     "message": "お知らせやチームルールなどの新機能を受け取るため、Google Firebase に接続する。"
   },
