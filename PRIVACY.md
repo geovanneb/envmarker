@@ -1,6 +1,6 @@
 # Environment Marker extension privacy notice
 
-This notice covers the browser extension, including the optional team connection in version 1.3.0. Environment Marker is operated by Geovanne Borges Bertonha. For privacy requests, write to contact@environmentmarker.io.
+This notice covers the browser extension, including the optional team connection added in version 1.3.1. Environment Marker is operated by Geovanne Borges Bertonha. For privacy requests, write to contact@environmentmarker.io.
 
 **Personal labels.** The extension compares the current page address with your rules inside the browser and draws the matching label. Page addresses you visit, page content and browsing history are never sent to Environment Marker. The extension saves personal rules and preferences in browser extension storage. Your browser may synchronize them across devices according to your browser settings. You can edit or remove your rules in the extension options.
 
