@@ -765,10 +765,13 @@ test('bridge: in a private window it says so and never forwards a connect', asyn
   assert.equal(result.ok, false);
   assert.equal(result.status, 'private_window');
   assert.match(result.message, /normal window/);
-  w.chrome.runtime.sendMessage = (msg, cb) => cb({ok: true, connected: true, uid: 'u1', sessionId: 's1', email: null, privateWindow: false});
+  w.chrome.runtime.sendMessage = () => assert.fail('private status must not read the normal profile');
   post({source: 'environment-marker-app', type: 'status'});
   await tick();
-  assert.equal(replies.find((r) => r.type === 'status').privateWindow, true);
+  const status = replies.find((r) => r.type === 'status');
+  assert.equal(status.privateWindow, true);
+  assert.equal(status.connected, false);
+  for (const field of ['uid', 'sessionId', 'email']) assert.equal(status[field], null);
   dom.window.close();
 });
 
@@ -826,7 +829,11 @@ test('worker: status names the connected e-mail only for the same account, and f
   assert.equal((await w.connectionStatus(sender, {...base, loadManaged: managed('u9', 'other@acme.test')})).email, null);
   assert.equal((await w.connectionStatus(sender, {...base, loadManaged: async () => null})).email, null);
   const incognito = {...sender, tab: {id: 1, incognito: true}};
-  assert.equal((await w.connectionStatus(incognito, {...base, loadManaged: async () => null})).privateWindow, true);
+  const privateStatus = await w.connectionStatus(incognito, {
+    ...base, getSession: () => assert.fail('no session read for a private tab'),
+  });
+  assert.equal(privateStatus.connected, false);
+  for (const field of ['uid', 'sessionId', 'email']) assert.equal(privateStatus[field], null);
   const none = await w.connectionStatus(incognito, {...base, getSession: async () => null});
   assert.equal(none.connected, false);
   assert.equal(none.privateWindow, true);

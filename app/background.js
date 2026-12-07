@@ -282,7 +282,8 @@ async function connectionStatus(sender, deps) {
 		return {ok: false, message: 'Refused: unexpected sender.'};
 	}
 	var privateWindow = _fromPrivateTab(sender);
-	var session = await (deps.getSession || _getSession)((deps.now || Date.now)());
+	// The app in a private tab must not learn the normal profile's identity.
+	var session = privateWindow ? null : await (deps.getSession || _getSession)((deps.now || Date.now)());
 	if (!session || !session.token) {
 		return {ok: true, connected: false, uid: null, sessionId: null, email: null, privateWindow: privateWindow};
 	}

@@ -67,6 +67,11 @@
 			return;
 		}
 		if (data.type === 'status') {
+			if (privateWindow) {
+				reply({type: 'status', connected: false, uid: null, sessionId: null, email: null,
+					privateWindow: true, needsReconnect: false});
+				return;
+			}
 			// Lets the app mark "This browser"; never includes the token.
 			send({action: 'connectionStatus'}, function (response) {
 				var ok = !chrome.runtime.lastError && response && response.ok;

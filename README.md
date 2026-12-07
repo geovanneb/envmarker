@@ -246,7 +246,7 @@ labels centrally at [environmentmarker.io](https://environmentmarker.io)
   can turn a team's labels off for one person.
 - **Privacy:** the extension downloads rules and reports only that the
   browser is connected and when. It never sends the pages you visit. See
-  [What we collect and why](https://environmentmarker.io/docs/privacy-and-data).
+  [Extension privacy notice](PRIVACY.md).
 
 Help and docs: [environmentmarker.io/help](https://environmentmarker.io/help).
 Team rules are tested on Chrome 111 or newer; the Firefox build includes
