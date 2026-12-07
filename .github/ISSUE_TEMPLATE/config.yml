@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/geovanneb/envmarker/security/advisories/new
+    about: Report it privately, never in a public issue.
+  - name: Team account or billing
+    url: https://environmentmarker.io
+    about: Questions about Environment Marker for Teams go to contact@environmentmarker.io, not here. Issues are public.

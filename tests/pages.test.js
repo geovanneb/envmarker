@@ -1132,6 +1132,31 @@ test('options: on Firefox 140+ the switch keeps the browser permission in step',
   page.dom.window.close();
 });
 
+test('options: on Firefox 140+ a failed request leaves the switch off and says why', async () => {
+  for (const mode of ['lastError', 'throws']) {
+    const permissions = firefoxPermissions({dataCollection: []});
+    const fake = fakeChrome({manifest: FIREFOX_MANIFEST});
+    permissions.api.request = (req, cb) => {
+      permissions.calls.requested++;
+      if (mode === 'throws') throw new Error('permissions.request may only be called from a user input handler');
+      fake.chrome.runtime.lastError = {message: 'permissions.request may only be called from a user input handler'};
+      cb(undefined);
+      fake.chrome.runtime.lastError = undefined;
+    };
+    fake.chrome.permissions = permissions.api;
+    const {w, dom, $} = openPage('html/options.html', OPTIONS, fake);
+    const warnings = [];
+    w.console.warn = (...args) => warnings.push(args.join(' '));
+    await w.load_remote_consent();
+    $('remote-consent').click();
+    assert.equal(permissions.calls.requested, 1, mode);
+    assert.equal($('remote-consent').checked, false, mode);
+    assert.equal(fake.local.remote_config_consent, undefined, mode);
+    assert.match(warnings.join('\n'), /user input handler/, mode);
+    dom.window.close();
+  }
+});
+
 test('util: a random rule color is always valid, even when the draw is tiny (v1.2.1 crash)', () => {
   const fake = fakeChrome();
   const {w, dom} = openPage('html/popup.html', ['scripts/util.js'], fake);
