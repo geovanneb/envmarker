@@ -1,171 +1,424 @@
 {
-    "appName": {
-      "message": "Environment Marker",
-      "description": "Environment Marker Chrome Extension"
-    },
-    "appDescription": {
-      "message": "Environment Marker 확장 프로그램을 사용하여 (프로그래밍) 환경에서의 실수를 방지하세요.",
-      "description": "Environment Marker Chrome Extension description"
-    },
-    "__Options__": {
-      "message": "옵션",
-      "description": "Options h1 title."
-    },
-    "__MarkerSettings__": {
-      "message": "마커 설정",
-      "description": "Marker settings h2."
-    },
-    "__Name__": {
-      "message": "이름",
-      "description": "Name column name."
-    },
-    "__URL__": {
-      "message": "URL ('regex:' 접두사를 사용하여 정규식으로 호스트를 일치)",
-      "description": "URL column name."
-    },
-    "__Color__": {
-      "message": "색상",
-      "description": "Color column name."
-    },
-    "__FontSize__": {
-      "message": "글꼴 크기",
-      "description": "Font Size column name."
-    },
-    "__Position__": {
-      "message": "위치",
-      "description": "Position column name."
-    },
-    "__Preview__": {
-      "message": "미리보기",
-      "description": "Preview column name."
-    },
-    "__SuccessfullyUpdated__": {
-      "message": "성공적으로 업데이트되었습니다!",
-      "description": "Successfully updated message."
-    },
-    "__ErrorUpdating__": {
-      "message": "업데이트 중 오류가 발생했습니다!",
-      "description": "Error updating message."
-    },
-    "__Save__": {
-      "message": "저장",
-      "description": "Save button label."
-    },
-    "__ImportExportSettings__": {
-      "message": "가져오기/내보내기 설정",
-      "description": "Import/Export settings h2 title."
-    },
-    "__ImportExportInstructions__": {
-      "message": "설정을 가져오거나 내보내어 팀과 공유할 수 있습니다.",
-      "description": "Import/Export section instructions text."
-    },
-    "__Import__": {
-      "message": "가져오기",
-      "description": "Import h3 title."
-    },
-    "__ImportInstructions__": {
-      "message": "로컬 파일이나 호스팅된 파일을 사용하여 가져올 수 있습니다.",
-      "description": "Import section instructions text."
-    },
-    "__ImportUsingLocalFile__": {
-      "message": "로컬 파일을 사용하여 가져오기: ",
-      "description": "Import using a local file instructions text."
-    },
-    "__ImportSuccessMessage__": {
-      "message": "성공적으로 가져왔습니다! 새로 고침 중...",
-      "description": "Import success message."
-    },
-    "__ImportErrorMessage__": {
-      "message": "파일을 가져오는 중에 예상치 못한 오류가 발생했습니다.",
-      "description": "Import error message."
-    },
-    "__ImportInvalidJsonMessage__": {
-      "message": "구성 파일이 유효하지 않습니다.",
-      "description": "Import error Json message."
-    },
-    "__ImportHostedFile__": {
-      "message": "호스팅된 파일을 가져오기 (http://example.com/my-file.json): ",
-      "description": "Import a hosted file label message."
-    },
-    "__Loading__": {
-      "message": "로딩 중...",
-      "description": "Loading message."
-    },
-    "__URLNotValid__": {
-      "message": "URL이 유효하지 않습니다.",
-      "description": "The URL is not valid message."
-    },
-    "__AutomaticallyImport__": {
-      "message": "호스팅된 파일에 변경이 있으면 자동으로 가져옵니다.",
-      "description": "Automatically import checkbox label message."
-    },
-    "__Export__": {
-      "message": "내보내기",
-      "description": "Export h3 title."
-    },
-    "__ExportInstructions__": {
-      "message": "아래 버튼을 클릭하여 현재 설정을 내보내세요.",
-      "description": "Export instructions text."
-    },
-    "__ToggleVisibility__": {
-      "message": "표시 전환",
-      "description": "Toggle visibility message."
-    },
-    "__ToggleInstructions__": {
-      "message": "다음 버튼을 클릭하여 레이블을 임시로 숨기거나 표시하세요:",
-      "description": "Toggle visibility instructions text."
-    },
-    "__ShowLabel__": {
-      "message": "레이블 표시",
-      "description": "Show Label button text."
-    },
-    "__HideLabel__": {
-      "message": "레이블 숨기기",
-      "description": "Hide Label button text."
-    },
-    "__QuickConfiguration__": {
-      "message": "빠른 설정",
-      "description": "Quick configuration h3 text."
-    },
-    "__Add__": {
-      "message": "추가",
-      "description": "Add button label."
-    },
-    "__GoToConfiguration__": {
-      "message": "또는 <a id=\"go-to-options\" href=\"#\">설정 페이지로 이동</a>",
-      "description": "Go to the configuration page text."
-    },
-    "__ToggleNotPossible__": {
-      "message": "아직 이 URL을 구성하지 않아 표시 전환이 불가능합니다.",
-      "description": "Toggle not possible message."
-    },
-    "__TemporarilyToggle__": {
-      "message": "다음 버튼을 클릭하여 레이블을 임시로 숨기거나 표시하세요:",
-      "description": "Temporarily toggle instructions message."
-    },
-    "__EnvMarkerNotAvailableError__": {
-      "message": "이 페이지에서 Environment Marker를 사용할 수 없습니다. 이 확장 프로그램은 웹 페이지에서만 작동합니다. 페이지를 새로 고치세요.",
-      "description": "Environment Marker is not available error message."
-    },
-    "__TopRight__": {
-      "message": "오른쪽 상단",
-      "description": "Top-Right select option text."
-    },
-    "__TopLeft__": {
-      "message": "왼쪽 상단",
-      "description": "Top-Left select option text."
-    },
-    "__BottomRight__": {
-      "message": "오른쪽 하단",
-      "description": "Bottom-Right select option text."
-    },
-    "__BottomLeft__": {
-      "message": "왼쪽 하단",
-      "description": "Bottom-Left select option text."
-    },
-    "__Moldure__": {
-      "message": "테두리",
-      "description": "Moldure select option text."
+  "__HostedMigration__": {
+    "message": "자동 가져오기가 일시 중지되었습니다. HTTPS URL을 사용하면 다시 시작됩니다. 저장된 규칙은 계속 작동합니다."
+  },
+  "appName": {
+    "message": "Environment Marker",
+    "description": "Environment Marker Chrome Extension"
+  },
+  "appDescription": {
+    "message": "Environment Marker 확장 프로그램을 사용하여 (프로그래밍) 환경에서의 실수를 방지하세요.",
+    "description": "Environment Marker Chrome Extension description"
+  },
+  "__Options__": {
+    "message": "옵션",
+    "description": "Options h1 title."
+  },
+  "__MarkerSettings__": {
+    "message": "마커 설정",
+    "description": "Marker settings h2."
+  },
+  "__Name__": {
+    "message": "이름",
+    "description": "Name column name."
+  },
+  "__URL__": {
+    "message": "URL ('regex:' 접두사를 사용하여 정규식으로 호스트를 일치)",
+    "description": "URL column name."
+  },
+  "__Color__": {
+    "message": "색상",
+    "description": "Color column name."
+  },
+  "__FontSize__": {
+    "message": "글꼴 크기",
+    "description": "Font Size column name."
+  },
+  "__Position__": {
+    "message": "위치",
+    "description": "Position column name."
+  },
+  "__Preview__": {
+    "message": "미리보기",
+    "description": "Preview column name."
+  },
+  "__SuccessfullyUpdated__": {
+    "message": "성공적으로 업데이트되었습니다!",
+    "description": "Successfully updated message."
+  },
+  "__ErrorUpdating__": {
+    "message": "업데이트 중 오류가 발생했습니다!",
+    "description": "Error updating message."
+  },
+  "__Save__": {
+    "message": "저장",
+    "description": "Save button label."
+  },
+  "__ImportExportSettings__": {
+    "message": "가져오기/내보내기 설정",
+    "description": "Import/Export settings h2 title."
+  },
+  "__ImportExportInstructions__": {
+    "message": "설정을 가져오거나 내보내어 팀과 공유할 수 있습니다.",
+    "description": "Import/Export section instructions text."
+  },
+  "__Import__": {
+    "message": "가져오기",
+    "description": "Import h3 title."
+  },
+  "__ImportInstructions__": {
+    "message": "로컬 파일이나 호스팅된 파일을 사용하여 가져올 수 있습니다.",
+    "description": "Import section instructions text."
+  },
+  "__ImportUsingLocalFile__": {
+    "message": "로컬 파일을 사용하여 가져오기: ",
+    "description": "Import using a local file instructions text."
+  },
+  "__ImportSuccessMessage__": {
+    "message": "성공적으로 가져왔습니다! 새로 고침 중...",
+    "description": "Import success message."
+  },
+  "__ImportErrorMessage__": {
+    "message": "파일을 가져오는 중에 예상치 못한 오류가 발생했습니다.",
+    "description": "Import error message."
+  },
+  "__ImportInvalidJsonMessage__": {
+    "message": "구성 파일이 유효하지 않습니다.",
+    "description": "Import error Json message."
+  },
+  "__ImportHostedFile__": {
+    "message": "호스팅된 파일을 가져오기 (https://example.com/my-file.json): ",
+    "description": "Import a hosted file label message."
+  },
+  "__Loading__": {
+    "message": "로딩 중...",
+    "description": "Loading message."
+  },
+  "__URLNotValid__": {
+    "message": "URL이 유효하지 않습니다.",
+    "description": "The URL is not valid message."
+  },
+  "__AutomaticallyImport__": {
+    "message": "호스팅된 파일에 변경이 있으면 자동으로 가져옵니다.",
+    "description": "Automatically import checkbox label message."
+  },
+  "__Export__": {
+    "message": "내보내기",
+    "description": "Export h3 title."
+  },
+  "__ExportInstructions__": {
+    "message": "아래 버튼을 클릭하여 현재 설정을 내보내세요.",
+    "description": "Export instructions text."
+  },
+  "__ToggleVisibility__": {
+    "message": "표시 전환",
+    "description": "Toggle visibility message."
+  },
+  "__ToggleInstructions__": {
+    "message": "다음 버튼을 클릭하여 레이블을 임시로 숨기거나 표시하세요:",
+    "description": "Toggle visibility instructions text."
+  },
+  "__ShowLabel__": {
+    "message": "레이블 표시",
+    "description": "Show Label button text."
+  },
+  "__HideLabel__": {
+    "message": "레이블 숨기기",
+    "description": "Hide Label button text."
+  },
+  "__QuickConfiguration__": {
+    "message": "빠른 설정",
+    "description": "Quick configuration h3 text."
+  },
+  "__Add__": {
+    "message": "추가",
+    "description": "Add button label."
+  },
+  "__GoToConfiguration__": {
+    "message": "또는 <a id=\"go-to-options\" href=\"#\">설정 페이지로 이동</a>",
+    "description": "Go to the configuration page text."
+  },
+  "__ToggleNotPossible__": {
+    "message": "아직 이 URL을 구성하지 않아 표시 전환이 불가능합니다.",
+    "description": "Toggle not possible message."
+  },
+  "__TemporarilyToggle__": {
+    "message": "다음 버튼을 클릭하여 레이블을 임시로 숨기거나 표시하세요:",
+    "description": "Temporarily toggle instructions message."
+  },
+  "__EnvMarkerNotAvailableError__": {
+    "message": "이 페이지에서 Environment Marker를 사용할 수 없습니다. 이 확장 프로그램은 웹 페이지에서만 작동합니다. 페이지를 새로 고치세요.",
+    "description": "Environment Marker is not available error message."
+  },
+  "__TopRight__": {
+    "message": "오른쪽 상단",
+    "description": "Top-Right select option text."
+  },
+  "__TopLeft__": {
+    "message": "왼쪽 상단",
+    "description": "Top-Left select option text."
+  },
+  "__BottomRight__": {
+    "message": "오른쪽 하단",
+    "description": "Bottom-Right select option text."
+  },
+  "__BottomLeft__": {
+    "message": "왼쪽 하단",
+    "description": "Bottom-Left select option text."
+  },
+  "__Moldure__": {
+    "message": "테두리",
+    "description": "Moldure select option text."
+  },
+  "__TeamTitle__": {
+    "message": "팀용 Environment Marker"
+  },
+  "__TeamPitch__": {
+    "message": "팀 전체의 라벨 규칙을 한곳에서 관리하세요. 모두가 같은 라벨을 보고, 누군가 떠나면 접근 권한도 종료됩니다."
+  },
+  "__TeamOptional__": {
+    "message": "선택 사항: 계정이 없어도 확장 프로그램은 지금과 똑같이 작동합니다."
+  },
+  "__TeamLearnMore__": {
+    "message": "팀용 Environment Marker 알아보기"
+  },
+  "__TeamConnect__": {
+    "message": "계정 연결"
+  },
+  "__TeamNotNow__": {
+    "message": "나중에"
+  },
+  "__TeamRules__": {
+    "message": "팀 규칙"
+  },
+  "__TeamSyncNow__": {
+    "message": "지금 동기화"
+  },
+  "__TeamSyncing__": {
+    "message": "동기화 중…"
+  },
+  "__TeamDisconnect__": {
+    "message": "이 브라우저 연결 해제"
+  },
+  "__TeamReconnect__": {
+    "message": "다시 연결"
+  },
+  "__TeamOpenWebApp__": {
+    "message": "웹 앱 열기"
+  },
+  "__TeamStatusNotConnected__": {
+    "message": "팀에 연결되어 있지 않습니다."
+  },
+  "__TeamStatusActiveOne__": {
+    "message": "활성 팀 규칙 1개"
+  },
+  "__TeamStatusActiveMany__": {
+    "message": "활성 팀 규칙 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
     }
+  },
+  "__TeamStatusExpired__": {
+    "message": "팀 규칙이 만료되었습니다. 다음 동기화를 기다리는 중입니다."
+  },
+  "__TeamStatusUnavailable__": {
+    "message": "팀 규칙을 사용할 수 없습니다: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusLastSyncFailed__": {
+    "message": "마지막 동기화 실패: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamManagedNote__": {
+    "message": "이 페이지의 \"$NAME$\" 라벨은 $ORG$ / $PROJECT$에서 온 것입니다. 팀 규칙은 웹 앱에서만 변경할 수 있습니다.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "org": {
+        "content": "$2"
+      },
+      "project": {
+        "content": "$3"
+      }
+    }
+  },
+  "__AddRule__": {
+    "message": "규칙 추가"
+  },
+  "__RemoveRule__": {
+    "message": "규칙 삭제"
+  },
+  "__OpensInNewTab__": {
+    "message": "(새 탭에서 열림)"
+  },
+  "__ToggleHint__": {
+    "message": "이 페이지의 라벨을 잠시 표시하거나 숨깁니다."
+  },
+  "__TeamActionFailed__": {
+    "message": "확장 프로그램이 응답하지 않았습니다. 다시 시도하세요."
+  },
+  "__AccountTitle__": {
+    "message": "팀 계정"
+  },
+  "__AccountConnectedAs__": {
+    "message": "$EMAIL$(으)로 연결됨",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      }
+    }
+  },
+  "__AccountConnectedNoEmail__": {
+    "message": "팀 계정에 연결됨"
+  },
+  "__TabThisBrowser__": {
+    "message": "이 브라우저"
+  },
+  "__TabTeam__": {
+    "message": "팀"
+  },
+  "__LocalRulesHint__": {
+    "message": "이 브라우저에만 있는 규칙입니다. 팀은 볼 수 없습니다."
+  },
+  "__TeamRulesTitle__": {
+    "message": "팀 규칙"
+  },
+  "__TeamRulesHint__": {
+    "message": "팀이 웹 앱에서 설정한 규칙입니다. 여기서는 읽기 전용입니다."
+  },
+  "__TeamRulesPrecedence__": {
+    "message": "팀 규칙과 내 규칙이 같은 페이지에 해당하면 팀 규칙이 표시됩니다."
+  },
+  "__TeamRulesEmpty__": {
+    "message": "아직 내 프로젝트에 대한 팀 규칙이 없습니다."
+  },
+  "__TeamEditInApp__": {
+    "message": "웹 앱에서 팀 규칙 편집"
+  },
+  "__DisconnectConfirm__": {
+    "message": "이 브라우저의 연결을 해제할까요? 팀 규칙은 더 이상 여기에 표시되지 않습니다. 내 규칙은 그대로 남습니다."
+  },
+  "__Cancel__": {
+    "message": "취소"
+  },
+  "__LastSynced__": {
+    "message": "마지막 동기화: $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchUrlContains__": {
+    "message": "URL에 $TEXT$ 포함",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchHostRegex__": {
+    "message": "호스트 이름이 $TEXT$와 일치",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ColumnLabel__": {
+    "message": "라벨"
+  },
+  "__ColumnMatches__": {
+    "message": "대상"
+  },
+  "__SeeTeamRules__": {
+    "message": "모든 팀 규칙 보기"
+  },
+  "__ReadOnly__": {
+    "message": "읽기 전용"
+  },
+  "__ReadOnlyHidden__": {
+    "message": "(읽기 전용)"
+  },
+  "__TeamManagedTitle__": {
+    "message": "팀이 웹 앱에서 관리합니다"
+  },
+  "__TeamManagedBody__": {
+    "message": "여기서는 이 규칙을 변경할 수 없습니다. 수정하려면 웹 앱에서 해당 프로젝트를 여세요."
+  },
+  "__EditProjectInApp__": {
+    "message": "웹 앱에서 편집"
+  },
+  "__HelpLink__": {
+    "message": "도움말 및 문서"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "내 화면의 모서리"
+  },
+  "__CornerTeamDefault__": {
+    "message": "팀 모서리 사용"
+  },
+  "__CornerNotSaved__": {
+    "message": "모서리를 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "__CornerForYou__": {
+    "message": "나에게만, 내 모든 브라우저에 적용됩니다. 이름과 색상은 팀 설정 그대로입니다."
+  },
+  "__CornerSaving__": {
+    "message": "저장 중…"
+  },
+  "__CornerOf__": {
+    "message": "내 화면에서 $NAME$의 위치",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "팀 위치($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "이 버전의 확장 프로그램은 팀 규칙을 읽을 수 없습니다. 확장 프로그램을 업데이트하세요"
+  },
+  "__TeamReasonExpired__": {
+    "message": "90일 동안 사용하지 않아 연결이 종료되었습니다. 다시 연결을 선택하세요"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "비밀번호 또는 이메일이 변경되었습니다. 이 브라우저에서 웹 앱을 열면 다시 연결됩니다"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "이 브라우저의 연결이 해제되었습니다. 다시 연결을 선택하세요"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "Environment Marker에 연결할 수 없습니다. 인터넷 연결을 확인하세요"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "공지 및 새 기능"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "공지와 팀 규칙 같은 새 기능을 받기 위해 Google Firebase에 연결합니다."
+  },
+  "__RemoteConsentHint__": {
+    "message": "페이지 주소와 규칙은 전송되지 않습니다. 끄면 요청이 중단되고 이 브라우저에 저장된 Firebase 데이터가 삭제됩니다."
+  },
+  "__PrivacyNotice__": {
+    "message": "개인정보 처리방침"
+  }
 }
-  

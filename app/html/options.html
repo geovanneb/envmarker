@@ -4,133 +4,167 @@
 	<meta charset="UTF-8">
 	<title>Environment Marker</title>
 	<link type="text/css" rel="stylesheet" href="/styles/layout.css" media="all">
+	<link type="text/css" rel="stylesheet" href="/styles/design.css" media="all">
 	<link type="text/css" rel="stylesheet" href="/styles/options.css" media="all">
 	<link type="text/css" rel="stylesheet" href="/styles/preview.css" media="all">
-	<link href="https://fonts.googleapis.com/css?family=DM+Sans&display=swap" rel="stylesheet">
 </head>
 
 <body id="options">
-	<div class="container-md">
-		<div class="row">
-			<header class="col-12">
-				<img src="/images/logo.svg" height="70" alt="logo" class="auth-logo">
-			</header>
-		</div>
-		<div class="options-sections row justify-content-center">
-			<div class="col-9">
-				<h1 class="top-title">
-					<amr data-i18n="__Options__">Options</amr>
-				</h1>
-			</div>		
-		</div>
-		<div class="row justify-content-center">
-			<div id="notifications-container" class="col-9">
-		    </div>	
-		</div>
-		<div class="options-sections row justify-content-center">
-			<div class="col-9">
-				<div class="border row"></div>
-			</div>
-		</div>
-		<div class="options-sections row justify-content-center">
-			<div class="col-9">
-				<section class="setup-section">
-					<h2>
-						<amr data-i18n="__MarkerSettings__">Marker settings</amr>
-					</h2>
-					<div class="config-container">
-						<div class="table-responsive">
-							<table id="table">
-								<thead>
-									<tr>
-										<td data-i18n="__Name__">Name</td>
-										<td data-i18n="__URL__">URL (use 'regex:' prefix to match a host by RegEx)</td> 
-										<td data-i18n="__Color__">Color</td>
-										<td data-i18n="__FontSize__">Font Size</td>
-										<td data-i18n="__Position__">Position</td>
-										<td></td>
-									</tr>
-								</thead>
-								<tbody id="tbody">
-								</tbody>
-							</table>
-						</div>
+	<main class="options-page">
+		<header class="options-header">
+			<img src="/images/logo.svg" height="48" alt="Environment Marker" class="auth-logo">
+			<a class="text-link options-help" id="help-link" hidden href="https://environmentmarker.io/help?from=extension" target="_blank" rel="noopener noreferrer"><span data-i18n="__HelpLink__">Help and docs</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a>
+		</header>
+		<h1 class="options-title" data-i18n="__Options__">Options</h1>
+		<div id="notifications-container"></div>
 
-						<div class="controls">
-							<button class="btn-design" id="more">+</button>
-						</div>
-
-						<div id="status" class="status">
-							<div class="alert alert-success-light success" role="alert" style="display: none;" data-i18n="__SuccessfullyUpdated__">Successfully updated!</div>
-							<div class="alert alert-danger-light" role="alert" style="display: none;" data-i18n="__ErrorUpdating__">Error updating!</div>
-						</div>
-						<button id="save" class="btn btn-design btn-save mt-10" data-i18n="__Save__">Save</button>
-					</div>
-				</section>
+		<!-- Shown once this browser is connected to an account (EXT-01). -->
+		<section class="ui-card options-card account-card" id="account-card" aria-labelledby="account-title" hidden>
+			<h2 id="account-title" data-i18n="__AccountTitle__">Your team account</h2>
+			<p class="account-email" id="account-email"></p>
+			<p class="ui-text-meta" id="account-status" role="status"></p>
+			<div class="options-actions">
+				<button type="button" class="btn-design" id="account-sync" data-i18n="__TeamSyncNow__">Sync now</button>
+				<a href="#" class="text-link" id="account-open-app" data-i18n="__TeamOpenWebApp__">Open the web app</a>
 			</div>
-		</div>
-		<div class="options-sections row justify-content-center">
-			<div class="col-9">
-				<div class="border row"></div>
-			</div>
-		</div>
-		<div class="options-sections row justify-content-center">
-			<div class="col-9">
-				<div class="row">
-					<h2>
-						<amr data-i18n="__ImportExportSettings__">Import/Export settings</amr>
-					</h2>
-					<p data-i18n="__ImportExportInstructions__">You can import or export your configurations to share with your team.</p>
-				</div>
-				<div class="row import-export-row">
-					<h3 data-i18n="__Import__">Import</h3>
-					<p data-i18n="__ImportInstructions__">You can either import using a local file or a hosted file.</p>
-					<div class="col-6 mt-10">
-						<div class="p-15 border">
-							<label class="import-label" for="file" data-i18n="__ImportUsingLocalFile__">Import using a local file: </label>
-							<input class="import-label mt-10" name="file" type="file" accept=".json" id="import"/>
-							<div id="local-import-status" class="status">
-								<div class="alert alert-success-light success" role="alert" style="display: none;" data-i18n="__ImportSuccessMessage__">Successfully imported! Refreshing...</div>
-								<div class="alert alert-danger-light" role="alert" style="display: none;" data-i18n="__ImportErrorMessage__">An unexpected error occoured while importing the file.</div>
-								<div class="alert alert-danger-light error-parsing-json" role="alert" style="display: none;" data-i18n="__ImportInvalidJsonMessage__">The configuration file is not valid.</div>
-							</div>
-					   </div>
-					</div>
-					<div class="col-6">
-						<div class="p-15 border">
-							<label class="import-label" for="hosted-file" data-i18n="__ImportHostedFile__">Import a hosted file (http://example.com/my-file.json): </label>
-							<input class="mt-10 import-label hosted-file form-input" name="hosted-file" type="text" id="hosted-file"/>
-							<button class="btn-import btn-design" name="btn-import" id="btn-import" data-i18n="__Import__">Import</button>
-							<br />
-							<div id="import-status" class="status">
-								<div class="alert alert-success-light loading" role="alert" style="display: none;" data-i18n="__Loading__">Loading...</div>
-								<div class="alert alert-success-light success" role="alert" style="display: none;" data-i18n="__ImportSuccessMessage__">Successfully imported! Refreshing...</div>
-								<div class="alert alert-danger-light" role="alert" style="display: none;" data-i18n="__ImportErrorMessage__">An unexpected error occoured while importing the file.</div>
-								<div class="alert alert-danger-light error-url" role="alert" style="display: none;" data-i18n="__URLNotValid__">The URL is not valid.</div>
-							</div>
-							<div class="mt-10">
-								<input type="checkbox" id="auto-import" value="1" /><label class="auto-import-label" for="auto-import" data-i18n="__AutomaticallyImport__">Automatically import in case of changes in the hosted file.</label>
-							</div>
-						</div>
+			<div class="danger-zone">
+				<button type="button" class="btn-link-danger" id="account-disconnect" data-i18n="__TeamDisconnect__">Disconnect this browser</button>
+				<div class="account-confirm" id="account-confirm" role="group" aria-labelledby="account-confirm-text" hidden>
+					<p id="account-confirm-text" data-i18n="__DisconnectConfirm__">Disconnect this browser? Your team’s rules stop showing here. Your own rules stay.</p>
+					<div class="options-actions">
+						<button type="button" class="btn-design btn-danger" id="account-confirm-yes" data-i18n="__TeamDisconnect__">Disconnect this browser</button>
+						<button type="button" class="btn-design" id="account-confirm-no" data-i18n="__Cancel__">Cancel</button>
 					</div>
 				</div>
-				<div class="row">
-					<div class="col-12">
-						<h3 data-i18n="__Export__">Export</h3>
-						<p data-i18n="__ExportInstructions__">Click the button below to export your current settings.</p>
-						<button class="btn-export btn-design" name="export" id="export" data-i18n="__Export__">Export</button>
+			</div>
+		</section>
+
+		<!-- Two owners, two tabs: what lives only in this browser, and what the team manages. -->
+		<div class="rule-tabs" id="rule-tabs" role="tablist" aria-label="Rules" hidden>
+			<button type="button" role="tab" id="tab-local" aria-controls="panel-local" aria-selected="true">
+				<span data-i18n="__TabThisBrowser__">This browser</span> <span class="tab-count" id="count-local"></span>
+			</button>
+			<button type="button" role="tab" id="tab-team" aria-controls="panel-team" aria-selected="false" tabindex="-1">
+				<svg class="icon-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 11V7a4 4 0 1 1 8 0v4"/></svg><span data-i18n="__TabTeam__">Team</span> <span class="tab-count" id="count-team"></span>
+				<span class="visually-hidden" data-i18n="__ReadOnlyHidden__">(read-only)</span>
+			</button>
+		</div>
+
+		<div id="panel-local" class="options-panel">
+			<section class="ui-card options-card" aria-labelledby="local-title">
+				<h2 id="local-title" data-i18n="__MarkerSettings__">Marker settings</h2>
+				<p class="section-hint" id="local-hint" hidden data-i18n="__LocalRulesHint__">Only in this browser. Your team does not see them.</p>
+				<div class="table-responsive">
+					<table id="table" class="rules-table">
+						<thead>
+							<tr>
+								<th scope="col" data-i18n="__Name__">Name</th>
+								<th scope="col" data-i18n="__URL__">URL (use 'regex:' prefix to match a host by RegEx)</th>
+								<th scope="col" data-i18n="__Color__">Color</th>
+								<th scope="col" data-i18n="__FontSize__">Font Size</th>
+								<th scope="col" data-i18n="__Position__">Position</th>
+								<th scope="col"><span class="visually-hidden" data-i18n="__RemoveRule__">Remove rule</span></th>
+							</tr>
+						</thead>
+						<tbody id="tbody">
+						</tbody>
+					</table>
+				</div>
+				<div id="status" class="status">
+					<div class="alert alert-success-light success" role="alert" style="display: none;" data-i18n="__SuccessfullyUpdated__">Successfully updated!</div>
+					<div class="alert alert-danger-light" role="alert" style="display: none;" data-i18n="__ErrorUpdating__">Error updating!</div>
+				</div>
+				<div class="options-actions">
+					<button type="button" id="save" class="btn-design btn-save" data-i18n="__Save__">Save</button>
+					<button type="button" class="btn-design" id="more"><span aria-hidden="true">+</span> <span data-i18n="__AddRule__">Add rule</span></button>
+				</div>
+			</section>
+
+			<!-- Optional cloud product (EXT-01). Without an account nothing here changes how the extension works. -->
+			<section class="ui-card options-card team-section" id="team-section" aria-labelledby="team-title" hidden>
+				<h2 id="team-title" data-i18n="__TeamTitle__">Environment Marker for teams</h2>
+				<p data-i18n="__TeamPitch__">Manage label rules for your whole team in one place. Everyone sees the same labels, and access ends when someone leaves.</p>
+				<p class="ui-text-meta"><span id="team-status" role="status">Not connected to a team.</span></p>
+				<div class="options-actions">
+					<a class="btn-design btn-save" id="team-learn" href="https://environmentmarker.io" target="_blank" rel="noopener noreferrer"><span data-i18n="__TeamLearnMore__">Learn about Environment Marker for teams</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a>
+					<a href="#" class="text-link" id="team-connect" data-i18n="__TeamConnect__">Connect an account</a>
+				</div>
+				<p class="ui-text-meta section-footnote" id="team-optional" data-i18n="__TeamOptional__">Optional: without an account, the extension keeps working exactly as it does today.</p>
+			</section>
+
+			<section class="ui-card options-card" aria-labelledby="import-export-title">
+				<h2 id="import-export-title" data-i18n="__ImportExportSettings__">Import/Export settings</h2>
+				<p class="section-hint" data-i18n="__ImportExportInstructions__">You can import or export your configurations to share with your team.</p>
+				<h3 data-i18n="__Import__">Import</h3>
+				<p class="section-hint" data-i18n="__ImportInstructions__">You can either import using a local file or a hosted file.</p>
+				<div class="import-grid">
+					<div class="import-box">
+						<label class="import-label" for="import" data-i18n="__ImportUsingLocalFile__">Import using a local file: </label>
+						<input name="file" type="file" accept=".json" id="import"/>
+						<div id="local-import-status" class="status">
+							<div class="alert alert-success-light success" role="alert" style="display: none;" data-i18n="__ImportSuccessMessage__">Successfully imported! Refreshing...</div>
+							<div class="alert alert-danger-light" role="alert" style="display: none;" data-i18n="__ImportErrorMessage__">An unexpected error occoured while importing the file.</div>
+							<div class="alert alert-danger-light error-parsing-json" role="alert" style="display: none;" data-i18n="__ImportInvalidJsonMessage__">The configuration file is not valid.</div>
+						</div>
 					</div>
-				</div>	
-			</div>
+					<div class="import-box">
+						<label class="import-label" for="hosted-file" data-i18n="__ImportHostedFile__">Import a hosted file (https://example.com/my-file.json): </label>
+						<div class="import-row">
+							<input class="hosted-file form-input" name="hosted-file" type="text" id="hosted-file"/>
+							<button type="button" class="btn-design" name="btn-import" id="btn-import" data-i18n="__Import__">Import</button>
+						</div>
+						<p id="hosted-migration" role="status" hidden data-i18n="__HostedMigration__">Automatic import is paused. Use an HTTPS URL to resume. Your saved rules still work.</p>
+						<div id="import-status" class="status">
+							<div class="alert alert-success-light loading" role="alert" style="display: none;" data-i18n="__Loading__">Loading...</div>
+							<div class="alert alert-success-light success" role="alert" style="display: none;" data-i18n="__ImportSuccessMessage__">Successfully imported! Refreshing...</div>
+							<div class="alert alert-danger-light" role="alert" style="display: none;" data-i18n="__ImportErrorMessage__">An unexpected error occoured while importing the file.</div>
+							<div class="alert alert-danger-light error-url" role="alert" style="display: none;" data-i18n="__URLNotValid__">The URL is not valid.</div>
+						</div>
+						<label class="checkbox-label"><input type="checkbox" id="auto-import" value="1" /> <span data-i18n="__AutomaticallyImport__">Automatically import in case of changes in the hosted file.</span></label>
+					</div>
+				</div>
+				<h3 data-i18n="__Export__">Export</h3>
+				<p class="section-hint" data-i18n="__ExportInstructions__">Click the button below to export your current settings.</p>
+				<div class="options-actions">
+					<button type="button" class="btn-design" name="export" id="export" data-i18n="__Export__">Export</button>
+				</div>
+			</section>
+
+			<!-- Firefox only: the Remote Config choice made in the popup, changeable here (07/12/2026). -->
+			<section class="ui-card options-card" id="remote-consent-section" aria-labelledby="remote-consent-title" hidden>
+				<h2 id="remote-consent-title" data-i18n="__RemoteConsentTitle__">Notices and new features</h2>
+				<label class="checkbox-label"><input type="checkbox" id="remote-consent" /> <span data-i18n="__RemoteConsentCheckbox__">Contact Google Firebase for notices and new features, such as team rules.</span></label>
+				<p class="section-hint"><span data-i18n="__RemoteConsentHint__">Page addresses and your rules are never sent. Turning this off stops the requests and deletes the Firebase data stored in this browser.</span> <a class="text-link" id="remote-consent-privacy" href="https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md" target="_blank" rel="noopener noreferrer"><span data-i18n="__PrivacyNotice__">Privacy notice</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a></p>
+			</section>
 		</div>
-		<div class="mt-20 options-sections row justify-content-center">
-			<div class="col-9">
-				<div class="border row"></div>
-			</div>
+
+		<div id="panel-team" class="options-panel" hidden>
+			<section class="ui-card options-card team-rules" aria-labelledby="team-rules-title">
+				<div class="section-header">
+					<h2 id="team-rules-title"><span data-i18n="__TeamRulesTitle__">Team rules</span></h2>
+					<span class="badge-readonly"><svg class="icon-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 11V7a4 4 0 1 1 8 0v4"/></svg><span data-i18n="__ReadOnly__">Read-only</span></span>
+				</div>
+				<!-- Why nothing here is editable, and where to go instead. -->
+				<div class="readonly-banner" role="note">
+					<svg class="icon-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 11V7a4 4 0 1 1 8 0v4"/></svg>
+					<div class="readonly-banner-text">
+						<p class="readonly-banner-title" data-i18n="__TeamManagedTitle__">Managed by your team in the web app</p>
+						<p data-i18n="__TeamManagedBody__">You can’t change these rules here. To edit one, open its project in the web app.</p>
+					</div>
+					<a href="#" class="btn-design btn-save" id="team-rules-edit"><span data-i18n="__TeamEditInApp__">Edit team rules in the web app</span><svg class="icon-external" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M11 13l9-9M15 4h5v5"/></svg><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a>
+				</div>
+				<p class="section-hint" data-i18n="__TeamRulesPrecedence__">When a team rule and one of your rules match the same page, the team rule is shown.</p>
+				<p class="ui-text-meta" id="team-rules-status" role="status"></p>
+				<div id="team-rules-list"></div>
+				<p class="team-rules-empty" id="team-rules-empty" hidden data-i18n="__TeamRulesEmpty__">Your team has no rules for your projects yet.</p>
+			</section>
 		</div>
-	</div>
+	</main>
 	<script src="/scripts/libs/@eastdesire/jscolor/jscolor.min.js"></script>
+	<script src="/scripts/defaults.js"></script>
 	<script src="/scripts/util.js"></script>
+	<script src="/scripts/env.js"></script>
+	<script src="/scripts/managed.js"></script>
 	<script src="/scripts/options.js"></script>
 </body>
 </html>

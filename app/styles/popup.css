@@ -1,23 +1,87 @@
+/* Popup. Tokens, typography and buttons come from design.css.
+ *
+ * Size (01/12/2026): Chrome and Firefox clamp popups to 800x600 and scroll
+ * past that. The popup is 440px wide (two form columns without cutting
+ * an rgba() color or a host name) and every state (no account, connected,
+ * team rule on the page) stays under 600px high, so "Add/Save" is never
+ * below the fold. Order: what concerns this page first (hide/show, Quick
+ * configuration or the team rule note), then the account, then help. */
 body {
   padding: 0px;
   margin: 0px;
-  min-width: 470px;
-  font-size: 13px;
+  width: 440px;
 }
 
-#popup-text {
-    display: block;
-}
+/* The popup grows with its content; the shared min-height is for full pages. */
+.container-md { min-height: 0; }
 
-button.btn-save.btn-design, button.btn-design {
-  font-size: 13px;
-}
+.popup-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.brand { margin: 0; line-height: 0; }
+.auth-logo { display: block; }
 
-#add {
-  width: 100px;
-}
+#popup-text { display: block; }
+#add { width: auto; min-width: 96px; margin: 0; }
+#notifications-container { margin: 0; width: 100%; }
+/* Remote notices are secondary here: compact, so they never push the form down. */
+#notifications-container .alert { margin: 0 0 6px; padding: 6px 10px; font-size: 13px; }
+#error-message:empty { display: none; }
 
-#notifications-container {
-  margin: 0px 0px 10px 0px;
-  width: 100%;
-}
+/* Section titles: h2 in the outline, subsection size (16px) as in the web app. */
+.ui-title-sub { margin: 6px 0 4px; }
+
+/* Hide/show: one compact row, only when the page has a label. */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0; padding-top: 6px !important; padding-bottom: 6px !important; }
+.toggle-row #popup-text { flex: 1; font-size: 13px; }
+.toggle-row .btn-design { flex: none; margin: 0; }
+
+/* A team rule labels this page: the note takes the Quick configuration slot. */
+.managed-card { margin: 0 0 4px; }
+.managed-card .managed-note { margin: 0; color: var(--em-heading); }
+.team-corner { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--em-border); }
+.team-corner label { margin-bottom: 2px; }
+.team-corner-row { display: flex; align-items: center; gap: 12px; }
+.container-md .team-corner-row select { flex: 1; width: auto; }
+.team-corner-row .btn-link { flex: none; min-height: 32px; padding: 0; border: 0; background: none; color: var(--em-primary); text-decoration: underline; cursor: pointer; font: inherit; }
+.team-corner p { margin: 4px 0 0; font-size: 13px; }
+
+/* Quick configuration: two equal columns without the legacy grid offsets. */
+#quick-configuration .row.mt-5 { margin-top: 4px; }
+#quick-configuration .col-6 { width: 50%; padding-right: calc(var(--bs-gutter-x) * .5); }
+#quick-configuration label { margin-bottom: 2px; }
+#quick-configuration input.form-input, #quick-configuration select { padding-top: .3rem; padding-bottom: .3rem; }
+.position-container { display: flex; align-items: center; gap: 10px; }
+/* QA 01/12/2026 (Edge, pt-BR): a flex item never shrinks below its longest
+   option ("Superior Esquerdo"), so the select overflowed its column and the
+   preview landed on the Font select (pt-BR, es, it, ru, vi). The select
+   shrinks and cuts its text; the 30px preview keeps its size. */
+.container-md .position-container select.position { flex: 1; width: auto; min-width: 0; float: none; text-overflow: ellipsis; }
+.position-container .position-preview { flex: none; }
+/* The Font select only shows "Auto" or "60px": Position takes the room its
+   longest label needs (164px in pt-BR and vi). */
+#quick-configuration .col-position { width: 60%; }
+#quick-configuration .col-font { width: 40%; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
+
+/* Team rules (connected, EXT-01): secondary, compact. Disconnecting is rare
+   and destructive: it lives on the options page ("See all team rules"),
+   with its confirmation. */
+.team-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.team-actions .btn-design { margin: 0; }
+.team-status .ui-title-sub { margin: 0 0 2px; font-size: 14px; }
+.team-status { margin-top: 6px; }
+.team-status p { margin: 0 0 6px; }
+.team-status .account-email { margin: 0 0 2px; font-size: 13px; color: var(--em-text-muted); overflow-wrap: anywhere; }
+
+/* Environment Marker for teams (optional, dismissible). */
+.team-promo { position: relative; margin: 10px 0 4px; padding: 10px 14px; border: 1px solid var(--em-border); border-radius: var(--em-radius-card); background: #f8f9fc; }
+.team-promo .ui-title-sub { margin: 0 28px 4px 0; font-size: 14px; }
+.team-promo p { margin: 0 0 6px; font-size: 13px; color: var(--em-heading); }
+.team-promo .team-learn { font-weight: 600; }
+.team-promo-close { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--em-radius); background: none; color: var(--em-text-muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.team-promo-close:hover { background: var(--em-card-border); }
+.team-cta { margin: 10px 0 6px; font-size: 13px; color: var(--em-text-muted); }
+
+[hidden] { display: none !important; }
+
+.p-15 { padding: 12px 14px; }
+.popup-help { font-size: 13px; }

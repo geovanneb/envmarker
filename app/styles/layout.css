@@ -181,7 +181,6 @@ body {
   }
 
   h2 {
-    line-height: 35px;
     font-size: 1.625rem;
     line-height: 40px;
     font-weight: 700;
@@ -282,7 +281,6 @@ input[type="checkbox"] {
   text-align: center;
   text-decoration: none;
   vertical-align: middle;
-  cursor: pointer;
   user-select: none;
   border-radius: 0.25rem;
   transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
@@ -307,14 +305,16 @@ input[type="checkbox"] {
   cursor: not-allowed;
 }
 
+/* Primary button: colors come from design.css tokens (same blue as the web app). */
 .btn-save.btn-design {
-  background-color: rgb(254, 77, 76);
+  background-color: var(--em-primary);
+  border-color: var(--em-primary);
   color: white;
 }
 
 .btn-save.btn-design:hover {
-  background-color: #d61f1f;
-  border: 1px solid #d61f1f;
+  background-color: var(--em-primary-hover);
+  border: 1px solid var(--em-primary-hover);
   color: #fff
 }
 
@@ -426,4 +426,3 @@ div.status.error-parsing-json .alert-danger-light.error-parsing-json {
   margin: 5px 5px 5px 0;
   width: 100%;
 }
-  

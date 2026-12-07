@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_appName__",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "__MSG_appDescription__",
   "icons": {
     "16": "/images/icon-16.png",
@@ -28,8 +28,21 @@
     {
       "matches": ["<all_urls>"],
       "js": [
+        "scripts/history-hook.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": [
         "scripts/libs/textfit/textFit.min.js",
-        "scripts/modal.js"
+        "scripts/defaults.js",
+        "scripts/env.js",
+        "scripts/matcher.js",
+        "scripts/managed.js",
+        "scripts/modal.js",
+        "scripts/connect-bridge.js"
       ]
     }
   ],
@@ -37,12 +50,12 @@
     "service_worker": "background.js"
   },
   "permissions": [
-    "activeTab",
     "storage",
     "alarms"
   ],
   "host_permissions": [
     "<all_urls>"
   ],
-  "options_page": "html/options.html"
+  "options_page": "html/options.html",
+  "minimum_chrome_version": "111"
 }

@@ -1,26 +1,51 @@
 {
   "name": "environment-marker",
-  "version": "1.1",
+  "version": "1.3.0",
   "description": "This extension allows you to flag specified websites by adding a colored label depending on the URL configuration.",
-  "scripts": {},
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "gulp build",
+    "build:dev": "node --env-file=.env.dev node_modules/gulp/bin/gulp.js build",
+    "build:firefox": "gulp build:firefox",
+    "package": "gulp package",
+    "package:firefox": "gulp package:firefox",
+    "package:edge": "gulp package:edge",
+    "package:opera": "gulp package:opera",
+    "package:safari": "bash build/package-safari.sh",
+    "package:all": "gulp package:all",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=90 --test-coverage-exclude='tests/**' --test-coverage-exclude='node_modules/**' tests/*.test.js",
+    "check:compat": "es-check checkBrowser --checkFeatures 'dist/**/*.js'"
+  },
   "devDependencies": {
-    "archiver": "^7.0.1",
-    "del": "^8.0.0",
+    "@fontsource/dm-sans": "^5.3.0",
+    "archiver": "^8.0.0",
+    "del": "^9.0.1",
+    "es-check": "^9.9.0",
     "fancy-log": "^2.0.0",
-    "gulp": "^5.0.0",
-    "gulp-copy": "^5.0.0",
+    "gulp": "^5.0.1",
     "gulp-npm-dist": "^1.0.4",
     "gulp-plumber": "^1.2.1",
-    "gulp-rename": "^2.0.0",
+    "gulp-rename": "^2.1.0",
     "gulp-replace": "^1.1.4",
-    "gulp-sourcemaps": "^2.6.5",
     "gulp-terser": "^2.1.0",
     "gulp-uglifycss": "^1.1.0",
+    "jsdom": "^31.0.1",
     "merge-stream": "^2.0.0"
   },
   "dependencies": {
     "@eastdesire/jscolor": "^2.5.2",
-    "firebase": "^11.3.1",
+    "firebase": "^13.4.0",
     "textfit": "^2.4.0"
-  }
+  },
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "minimatch@>=7 <11.0.1": "^11.0.9"
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "firefox >= 109"
+  ]
 }

@@ -1,0 +1,171 @@
+name: Release
+
+# Push a tag like v1.3.0 (the same version as app/manifest.json) to build,
+# test and package the extension for every store and attach the packages to
+# a GitHub release:
+#   Environment Marker-<version>-chrome.zip        Chrome Web Store
+#   Environment Marker-<version>-edge.zip          Edge Add-ons (same build)
+#   Environment Marker-<version>-opera.zip         Opera add-ons (same build)
+#   Environment Marker-<version>-firefox.zip       Firefox Add-ons (AMO)
+#   Environment Marker-<version>-safari-xcode.zip  Xcode project for the Mac
+#                                                  App Store (signed and
+#                                                  uploaded by a maintainer)
+# Publishing to the Chrome Web Store waits for a maintainer to approve the
+# "chrome-web-store" environment, which holds the store credentials. The
+# other stores are uploaded by hand from the release.
+#
+# Repository variable (Settings > Secrets and variables > Actions > Variables):
+#   FIREBASE_CONFIG_JSON   Production Firebase web config for remote alert
+#                          messages. A variable, not a secret: it ships inside
+#                          every published package, so hiding it protects
+#                          nothing. Its API key is restricted in Google Cloud
+#                          to Remote Config and Installations. It stays out of
+#                          the repository so forks and local builds never
+#                          talk to the official project by accident.
+# Environment "chrome-web-store" variable: CWS_PUBLISHER_ID (Developer Dashboard).
+# Environment "chrome-web-store" secrets:
+#   CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN
+#   (Chrome Web Store API: developer.chrome.com/docs/webstore/using-api)
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Tag matches the manifest versions
+        run: |
+          version="$(node -p "require('./app/manifest.json').version")"
+          firefox="$(node -p "require('./app/manifest_firefox.json').version")"
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "::error::Tag ${GITHUB_REF_NAME} != manifest ${version}"; exit 1; }
+          test "${firefox}" = "${version}" || { echo "::error::manifest_firefox.json ${firefox} != manifest.json ${version}"; exit 1; }
+      - run: npm ci
+      - run: npm run test:coverage
+      # An official release must carry the remote alert messages: this fails
+      # instead of shipping a build where they are silently off.
+      - name: Firebase config for remote alert messages
+        env:
+          FIREBASE_CONFIG_JSON: ${{ vars.FIREBASE_CONFIG_JSON }}
+        run: node build/write-firebase-config.mjs
+      - run: npm run package
+      - run: npm run check:compat
+      - run: npm run package:edge
+      - run: npm run package:opera
+      - run: npm run package:firefox
+      - run: node build/verify-store.mjs chrome edge opera firefox
+      - run: bash build/package-firefox-source.sh
+      - run: npm run check:compat
+      - uses: actions/upload-artifact@v6
+        with:
+          name: packages-web
+          path: package/*.zip
+          retention-days: 90
+
+  # Safari takes the Chromium build converted into a macOS app by Xcode's
+  # safari-web-extension-converter. The job proves the project compiles
+  # (unsigned); signing and the App Store upload stay with the maintainer.
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - name: Firebase config for remote alert messages
+        env:
+          FIREBASE_CONFIG_JSON: ${{ vars.FIREBASE_CONFIG_JSON }}
+        run: node build/write-firebase-config.mjs
+      - run: npm run package:safari
+      - run: node build/verify-store.mjs safari-xcode
+      - uses: actions/upload-artifact@v6
+        with:
+          name: packages-safari
+          path: package/*.zip
+          retention-days: 90
+
+  github-release:
+    needs: [package, safari]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the GitHub release
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: package
+      - name: Every store has its package
+        run: |
+          set -euo pipefail
+          for store in chrome edge opera firefox safari-xcode; do
+            ls package/*-"${store}".zip >/dev/null || { echo "::error::Missing the ${store} package"; exit 1; }
+          done
+      - name: GitHub release with the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" package/*.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+
+  chrome-web-store:
+    needs: github-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: chrome-web-store # required reviewer approves before this runs
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: packages-web
+          path: package
+      - name: Upload and publish
+        env:
+          PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${PUBLISHER_ID:?Set CWS_PUBLISHER_ID in the chrome-web-store environment}"
+          zip="$(ls package/*-chrome.zip)"
+          token="$(curl -fsS https://oauth2.googleapis.com/token \
+            --data-urlencode "client_id=${CLIENT_ID}" \
+            --data-urlencode "client_secret=${CLIENT_SECRET}" \
+            --data-urlencode "refresh_token=${REFRESH_TOKEN}" \
+            --data-urlencode "grant_type=refresh_token" | jq -er .access_token)"
+          echo "::add-mask::${token}"
+          api="https://chromewebstore.googleapis.com"
+          item="v2/publishers/${PUBLISHER_ID}/items/${EXTENSION_ID}"
+          auth="Authorization: Bearer ${token}"
+          state=$(curl -fsS -X POST -H "$auth" -H 'Content-Type: application/zip' \
+            -T "$zip" "${api}/upload/${item}:upload" | jq -er '.uploadState')
+          for ((i=0; i<60; i++)); do
+            [[ "$state" == IN_PROGRESS ]] || break
+            sleep 5
+            state=$(curl -fsS -H "$auth" "${api}/${item}:fetchStatus" | jq -er '.lastAsyncUploadState')
+          done
+          [[ "$state" == SUCCEEDED ]] || { echo "::error::Upload state: $state"; exit 1; }
+          # Approval must leave this release staged until the operator opens it.
+          curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
+            -d '{"publishType":"STAGED_PUBLISH"}' "${api}/${item}:publish" | tee publish.json
+          jq -e '.state == "PENDING_REVIEW" or .state == "STAGED"' publish.json

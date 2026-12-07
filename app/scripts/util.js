@@ -1,3 +1,18 @@
+// Marketing page for the team/business product (opens in a new tab).
+var ENVMARKER_MARKETING_URL = 'https://environmentmarker.io';
+
+// Translated text with an English fallback (keys missing in older builds).
+function _t(key, fallback, subs) {
+	var text = chrome.i18n && chrome.i18n.getMessage ? chrome.i18n.getMessage(key, subs) : '';
+	return text || fallback;
+}
+
+// A random opaque color for a new rule. Always 6 hex digits: a plain
+// toString(16) drops leading zeros and hexToRgba rejects the short value.
+function randomRuleColor() {
+	return hexToRgba(Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, '0'));
+}
+
 // Generates a new uuid
 function uuidv4() {
 	var dt = new Date().getTime();
@@ -9,29 +24,56 @@ function uuidv4() {
 	return uuid;
 }
 
-// Checks if URL is valid
+// Checks if URL is valid (http/https, no embedded credentials)
 function _validateURL(url) {
-	if(!url) {
-		console.log('Environment Marker: Missing URL address.');
+	try {
+		var parsed = new URL(url);
+		// Imported rules are applied as the user's own (no slow-regex check),
+		// so they must not be changeable on the way: plain http only for this
+		// computer (security audit 04/12/2026).
+		var local = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]';
+		return (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && local)) &&
+			!parsed.username && !parsed.password;
+	} catch (error) {
+		console.log('Environment Marker: Invalid URL format.');
 		return false;
 	}
-	var pattern = new RegExp('^(https?:\\/\\/)?'+ // protocol
-		'((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+ // domain name
-		'((\\d{1,3}\\.){3}\\d{1,3}))|' + // OR ip (v4) address
-		'localhost' + // OR localhost
-		'(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+ // port and path
-		'(\\?[;&a-z\\d%_.~+=-]*)?'+ // query string
-		'(\\#[-a-z\\d_]*)?$', 'i'); // fragment locator
-	var result = pattern.test(url);
-	if(!result) {
-		console.log('Environment Marker: Invalid URL format.');
-	}
-	return result;
+}
+
+var RULE_COLOR = /^(#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\))$/i;
+var RULE_FONT_SIZE = /^(auto|\d{1,3}px)$/;
+
+// Validate a whole import before writing anything to synchronized storage.
+// Imported files (local or hosted) are untrusted: only known fields with
+// plain values are kept.
+function _normalizeSettings(settings) {
+	if (!Array.isArray(settings)) throw new Error('Settings must be an array.');
+	var ids = new Set();
+	return settings.map(function(item) {
+		var position = Number(item && item.position || 1);
+		if (!item || typeof item.name !== 'string' || !item.name.trim() ||
+				typeof item.address !== 'string' || !item.address.trim() ||
+				typeof item.color !== 'string' || !RULE_COLOR.test(item.color.trim()) ||
+				![1, 2, 3, 4, 5].includes(position) ||
+				(item.fontSize !== undefined && !RULE_FONT_SIZE.test(String(item.fontSize)))) {
+			throw new Error('Invalid environment rule.');
+		}
+		if (item.address.startsWith('regex:') && !isCompilableRegex(item.address.slice(6))) {
+			throw new Error('Invalid environment rule.');
+		}
+		var id = item.uuid || uuidv4();
+		if (typeof id !== 'string' || ids.has(id)) throw new Error('Invalid or duplicate rule ID.');
+		ids.add(id);
+		var color = item.color.trim();
+		return {uuid: id, name: item.name, address: item.address,
+			color: /^#/.test(color) ? color.slice(1) : color,
+			fontSize: item.fontSize || 'auto', position: position};
+	});
 }
 
 // Gets the index of an array of configuration based on uuid
 function _get_index(uuid, config) {
-	i = 0;
+	var i = 0;
 	for(var item in config) {
 	    if(config[item].uuid == uuid)
 	        break;
@@ -40,17 +82,31 @@ function _get_index(uuid, config) {
 	return i;
 }
 
+/** True for the first-run example rule exactly as installed (defaults.js). */
+function _isPristineExample(rule) {
+	var example = envmarkerDefaultState().env_settings[0];
+	return !!rule && rule.uuid === example.uuid && rule.name === example.name &&
+		rule.address === example.address && String(rule.position) === String(example.position) &&
+		String(rule.color).replace(/\s/g, '') === example.color.replace(/\s/g, '');
+}
+
 // Merges imported settings with current one
 function _mergeSettings(newconfig, env_settings, hosted_file, auto_import, callback) {
-	var config = newconfig.slice();
+	newconfig = _normalizeSettings(newconfig);
+	var config = newconfig.map(function(item) { return Object.assign({}, item); });
 
 	for(var i = 0; i<env_settings.length; i++) {
 		var exists = false;
+		// The untouched first-run example is not a choice the person made.
+		// Its id is the same in every install, so a file exported from an
+		// edited example carries it too (Web Store support, 04/09/2026: an
+		// imported frame came back as the example's ribbon).
+		var pristine = _isPristineExample(env_settings[i]);
 		for(var j = 0; j<newconfig.length; j++) {
 			if(env_settings[i].uuid && env_settings[i].uuid == newconfig[j].uuid) {
 				exists = true;
 				// Keep position set locally
-				config[_get_index(env_settings[i].uuid, config)].position = env_settings[i].position;
+				if (!pristine) config[_get_index(env_settings[i].uuid, config)].position = env_settings[i].position;
 			}
 		}
 		if(!exists) {
@@ -59,30 +115,69 @@ function _mergeSettings(newconfig, env_settings, hosted_file, auto_import, callb
 	}
 	
 	// Set configuration.
-	chrome.storage.sync.set({current_state: {
+	// Large lists go to chrome.storage.local (issues #32, #15; see EnvState).
+	EnvState.write({
 		last_update: new Date().getTime(),
 		env_settings: config,
 		hosted_file: hosted_file,
 		auto_import: auto_import
-	}}, function() {
-		console.log('Environment Marker: Successfully merged config.');
-		callback();
+	}, function(error) {
+		callback(error || undefined);
 	});
 
 }
 
+var ALERT_TYPES = ['success', 'warning', 'danger', 'info'];
+var ALERT_INLINE_TAGS = ['B', 'STRONG', 'I', 'EM', 'BR', 'SPAN', 'P'];
+
+// Copies only an allowlist of the remote markup: text, simple emphasis and
+// https links (new tab). Anything else becomes its plain text, so a bad
+// Remote Config value can never inject markup into extension pages.
+function _appendSafeContent(target, source) {
+	Array.prototype.forEach.call(source.childNodes, function(node) {
+		if (node.nodeType === 3) {
+			target.appendChild(document.createTextNode(node.nodeValue));
+			return;
+		}
+		if (node.nodeType !== 1) return;
+		var tag = node.tagName;
+		if (tag === 'A') {
+			var href = node.getAttribute('href') || '';
+			var link;
+			try { link = new URL(href); } catch (e) { link = null; }
+			if (link && link.protocol === 'https:') {
+				var a = document.createElement('a');
+				a.href = link.href;
+				a.target = '_blank';
+				a.rel = 'noopener noreferrer';
+				_appendSafeContent(a, node);
+				target.appendChild(a);
+				return;
+			}
+		} else if (ALERT_INLINE_TAGS.indexOf(tag) > -1) {
+			var copy = document.createElement(tag);
+			_appendSafeContent(copy, node);
+			target.appendChild(copy);
+			return;
+		}
+		target.appendChild(document.createTextNode(node.textContent));
+	});
+}
+
 function _updateAlertMessages(messages) {
+	// Nothing stored yet (first run, or a build without Firebase config).
+	messages = Array.isArray(messages) ? messages : [];
 	var message_container = document.createElement('div');
-	message_container.innerHTML = '';
-	for(var i = 0; i<messages.length; i++) {
-		var message = messages[i];
+	messages.forEach(function(message) {
+		if (!message || typeof message.content !== 'string') return;
 		var div = document.createElement('div');
-		div.className = 'alert alert-' + message.type;
-		div.role = 'alert';
-		// Add message content, but prevent remote scripts from being executed
-		div.innerHTML = message.content.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+		var type = ALERT_TYPES.indexOf(message.type) > -1 ? message.type : 'info';
+		div.className = 'alert alert-' + type;
+		div.setAttribute('role', 'alert');
+		var parsed = new DOMParser().parseFromString(message.content, 'text/html');
+		_appendSafeContent(div, parsed.body);
 		message_container.appendChild(div);
-	}
+	});
 	return message_container;
 }
 
@@ -151,3 +246,12 @@ function hexToRgba(hex) {
   
 	return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
+
+/** True when the text compiles as a regular expression (imports refuse a broken one). */
+function isCompilableRegex(source) {
+	try {
+		return RegExp(source) instanceof RegExp;
+	} catch (e) {
+		return false;
+	}
+}

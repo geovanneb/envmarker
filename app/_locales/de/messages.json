@@ -1,171 +1,424 @@
 {
-    "appName": {
-      "message": "Environment Marker",
-      "description": "Environment Marker Chrome Extension"
-    },
-    "appDescription": {
-      "message": "Verwenden Sie die Environment Marker-Erweiterung und vermeiden Sie Fehler in den (Programm-)Umgebungen.",
-      "description": "Environment Marker Chrome Extension description"
-    },
-    "__Options__": {
-      "message": "Optionen",
-      "description": "Options h1 title."
-    },
-    "__MarkerSettings__": {
-      "message": "Marker-Einstellungen",
-      "description": "Marker settings h2."
-    },
-    "__Name__": {
-      "message": "Name",
-      "description": "Name column name."
-    },
-    "__URL__": {
-      "message": "URL (verwenden Sie das Präfix 'regex:' um einen Host mittels RegEx abzugleichen)",
-      "description": "URL column name."
-    },
-    "__Color__": {
-      "message": "Farbe",
-      "description": "Color column name."
-    },
-    "__FontSize__": {
-      "message": "Schriftgröße",
-      "description": "Font Size column name."
-    },
-    "__Position__": {
-      "message": "Position",
-      "description": "Position column name."
-    },
-    "__Preview__": {
-      "message": "Vorschau",
-      "description": "Preview column name."
-    },
-    "__SuccessfullyUpdated__": {
-      "message": "Erfolgreich aktualisiert!",
-      "description": "Successfully updated message."
-    },
-    "__ErrorUpdating__": {
-      "message": "Fehler beim Aktualisieren!",
-      "description": "Error updating message."
-    },
-    "__Save__": {
-      "message": "Speichern",
-      "description": "Save button label."
-    },
-    "__ImportExportSettings__": {
-      "message": "Import-/Export-Einstellungen",
-      "description": "Import/Export settings h2 title."
-    },
-    "__ImportExportInstructions__": {
-      "message": "Sie können Ihre Konfigurationen importieren oder exportieren, um sie mit Ihrem Team zu teilen.",
-      "description": "Import/Export section instructions text."
-    },
-    "__Import__": {
-      "message": "Importieren",
-      "description": "Import h3 title."
-    },
-    "__ImportInstructions__": {
-      "message": "Sie können entweder eine lokale Datei oder eine gehostete Datei importieren.",
-      "description": "Import section instructions text."
-    },
-    "__ImportUsingLocalFile__": {
-      "message": "Mit einer lokalen Datei importieren: ",
-      "description": "Import using a local file instructions text."
-    },
-    "__ImportSuccessMessage__": {
-      "message": "Erfolgreich importiert! Aktualisiere...",
-      "description": "Import success message."
-    },
-    "__ImportErrorMessage__": {
-      "message": "Beim Import der Datei ist ein unerwarteter Fehler aufgetreten.",
-      "description": "Import error message."
-    },
-    "__ImportInvalidJsonMessage__": {
-      "message": "Die Konfigurationsdatei ist ungültig.",
-      "description": "Import error Json message."
-    },
-    "__ImportHostedFile__": {
-      "message": "Eine gehostete Datei importieren (http://example.com/my-file.json): ",
-      "description": "Import a hosted file label message."
-    },
-    "__Loading__": {
-      "message": "Laden...",
-      "description": "Loading message."
-    },
-    "__URLNotValid__": {
-      "message": "Die URL ist ungültig.",
-      "description": "The URL is not valid message."
-    },
-    "__AutomaticallyImport__": {
-      "message": "Automatisch importieren bei Änderungen an der gehosteten Datei.",
-      "description": "Automatically import checkbox label message."
-    },
-    "__Export__": {
-      "message": "Exportieren",
-      "description": "Export h3 title."
-    },
-    "__ExportInstructions__": {
-      "message": "Klicken Sie auf die Schaltfläche unten, um Ihre aktuellen Einstellungen zu exportieren.",
-      "description": "Export instructions text."
-    },
-    "__ToggleVisibility__": {
-      "message": "Sichtbarkeit umschalten",
-      "description": "Toggle visibility message."
-    },
-    "__ToggleInstructions__": {
-      "message": "Klicken Sie auf die folgende Schaltfläche, um die Beschriftung vorübergehend auszublenden/einzublenden:",
-      "description": "Toggle visibility instructions text."
-    },
-    "__ShowLabel__": {
-      "message": "Beschriftung anzeigen",
-      "description": "Show Label button text."
-    },
-    "__HideLabel__": {
-      "message": "Beschriftung ausblenden",
-      "description": "Hide Label button text."
-    },
-    "__QuickConfiguration__": {
-      "message": "Schnelle Konfiguration",
-      "description": "Quick configuration h3 text."
-    },
-    "__Add__": {
-      "message": "Hinzufügen",
-      "description": "Add button label."
-    },
-    "__GoToConfiguration__": {
-      "message": "oder <a id=\"go-to-options\" href=\"#\">zur Konfigurationsseite gehen.</a>",
-      "description": "Go to the configuration page text."
-    },
-    "__ToggleNotPossible__": {
-      "message": "Die Sichtbarkeit für diese URL kann nicht umgeschaltet werden, da sie noch nicht konfiguriert wurde.",
-      "description": "Toggle not possible message."
-    },
-    "__TemporarilyToggle__": {
-      "message": "Klicken Sie auf die folgende Schaltfläche, um die Beschriftung vorübergehend auszublenden/einzublenden:",
-      "description": "Temporarily toggle instructions message."
-    },
-    "__EnvMarkerNotAvailableError__": {
-      "message": "Environment Marker ist auf dieser Seite nicht verfügbar. Die Erweiterung funktioniert nur auf Webseiten. Bitte aktualisieren Sie die Seite.",
-      "description": "Environment Marker is not available error message."
-    },
-    "__TopRight__": {
-      "message": "Oben rechts",
-      "description": "Top-Right select option text."
-    },
-    "__TopLeft__": {
-      "message": "Oben links",
-      "description": "Top-Left select option text."
-    },
-    "__BottomRight__": {
-      "message": "Unten rechts",
-      "description": "Bottom-Right select option text."
-    },
-    "__BottomLeft__": {
-      "message": "Unten links",
-      "description": "Bottom-Left select option text."
-    },
-    "__Moldure__": {
-      "message": "Rahmen",
-      "description": "Moldure select option text."
+  "__HostedMigration__": {
+    "message": "Der automatische Import pausiert. Verwende eine HTTPS-URL, um ihn fortzusetzen. Deine gespeicherten Regeln funktionieren weiterhin."
+  },
+  "appName": {
+    "message": "Environment Marker",
+    "description": "Environment Marker Chrome Extension"
+  },
+  "appDescription": {
+    "message": "Mit der Erweiterung Environment Marker vermeiden Sie Verwechslungen zwischen Ihren Programmierumgebungen.",
+    "description": "Environment Marker Chrome Extension description"
+  },
+  "__Options__": {
+    "message": "Optionen",
+    "description": "Options h1 title."
+  },
+  "__MarkerSettings__": {
+    "message": "Marker-Einstellungen",
+    "description": "Marker settings h2."
+  },
+  "__Name__": {
+    "message": "Name",
+    "description": "Name column name."
+  },
+  "__URL__": {
+    "message": "URL (mit dem Präfix 'regex:' den Hostnamen oder die URL mit einem regulären Ausdruck vergleichen)",
+    "description": "URL column name."
+  },
+  "__Color__": {
+    "message": "Farbe",
+    "description": "Color column name."
+  },
+  "__FontSize__": {
+    "message": "Schriftgröße",
+    "description": "Font Size column name."
+  },
+  "__Position__": {
+    "message": "Position",
+    "description": "Position column name."
+  },
+  "__Preview__": {
+    "message": "Vorschau",
+    "description": "Preview column name."
+  },
+  "__SuccessfullyUpdated__": {
+    "message": "Erfolgreich aktualisiert!",
+    "description": "Successfully updated message."
+  },
+  "__ErrorUpdating__": {
+    "message": "Fehler beim Aktualisieren!",
+    "description": "Error updating message."
+  },
+  "__Save__": {
+    "message": "Speichern",
+    "description": "Save button label."
+  },
+  "__ImportExportSettings__": {
+    "message": "Import-/Export-Einstellungen",
+    "description": "Import/Export settings h2 title."
+  },
+  "__ImportExportInstructions__": {
+    "message": "Sie können Ihre Konfigurationen importieren oder exportieren, um sie mit Ihrem Team zu teilen.",
+    "description": "Import/Export section instructions text."
+  },
+  "__Import__": {
+    "message": "Importieren",
+    "description": "Import h3 title."
+  },
+  "__ImportInstructions__": {
+    "message": "Sie können entweder eine lokale Datei oder eine gehostete Datei importieren.",
+    "description": "Import section instructions text."
+  },
+  "__ImportUsingLocalFile__": {
+    "message": "Mit einer lokalen Datei importieren: ",
+    "description": "Import using a local file instructions text."
+  },
+  "__ImportSuccessMessage__": {
+    "message": "Erfolgreich importiert! Aktualisiere...",
+    "description": "Import success message."
+  },
+  "__ImportErrorMessage__": {
+    "message": "Beim Import der Datei ist ein unerwarteter Fehler aufgetreten.",
+    "description": "Import error message."
+  },
+  "__ImportInvalidJsonMessage__": {
+    "message": "Die Konfigurationsdatei ist ungültig.",
+    "description": "Import error Json message."
+  },
+  "__ImportHostedFile__": {
+    "message": "Eine gehostete Datei importieren (https://example.com/my-file.json): ",
+    "description": "Import a hosted file label message."
+  },
+  "__Loading__": {
+    "message": "Laden...",
+    "description": "Loading message."
+  },
+  "__URLNotValid__": {
+    "message": "Die URL ist ungültig.",
+    "description": "The URL is not valid message."
+  },
+  "__AutomaticallyImport__": {
+    "message": "Automatisch importieren bei Änderungen an der gehosteten Datei.",
+    "description": "Automatically import checkbox label message."
+  },
+  "__Export__": {
+    "message": "Exportieren",
+    "description": "Export h3 title."
+  },
+  "__ExportInstructions__": {
+    "message": "Klicken Sie auf die Schaltfläche unten, um Ihre aktuellen Einstellungen zu exportieren.",
+    "description": "Export instructions text."
+  },
+  "__ToggleVisibility__": {
+    "message": "Sichtbarkeit umschalten",
+    "description": "Toggle visibility message."
+  },
+  "__ToggleInstructions__": {
+    "message": "Klicken Sie auf die folgende Schaltfläche, um das Label vorübergehend ein- oder auszublenden:",
+    "description": "Toggle visibility instructions text."
+  },
+  "__ShowLabel__": {
+    "message": "Label anzeigen",
+    "description": "Show Label button text."
+  },
+  "__HideLabel__": {
+    "message": "Label ausblenden",
+    "description": "Hide Label button text."
+  },
+  "__QuickConfiguration__": {
+    "message": "Schnelle Konfiguration",
+    "description": "Quick configuration h3 text."
+  },
+  "__Add__": {
+    "message": "Hinzufügen",
+    "description": "Add button label."
+  },
+  "__GoToConfiguration__": {
+    "message": "oder <a id=\"go-to-options\" href=\"#\">zur Konfigurationsseite gehen.</a>",
+    "description": "Go to the configuration page text."
+  },
+  "__ToggleNotPossible__": {
+    "message": "Die Sichtbarkeit für diese URL kann nicht umgeschaltet werden, da sie noch nicht konfiguriert wurde.",
+    "description": "Toggle not possible message."
+  },
+  "__TemporarilyToggle__": {
+    "message": "Klicken Sie auf die folgende Schaltfläche, um das Label vorübergehend ein- oder auszublenden:",
+    "description": "Temporarily toggle instructions message."
+  },
+  "__EnvMarkerNotAvailableError__": {
+    "message": "Environment Marker ist auf dieser Seite nicht verfügbar. Die Erweiterung funktioniert nur auf Webseiten. Bitte aktualisieren Sie die Seite.",
+    "description": "Environment Marker is not available error message."
+  },
+  "__TopRight__": {
+    "message": "Oben rechts",
+    "description": "Top-Right select option text."
+  },
+  "__TopLeft__": {
+    "message": "Oben links",
+    "description": "Top-Left select option text."
+  },
+  "__BottomRight__": {
+    "message": "Unten rechts",
+    "description": "Bottom-Right select option text."
+  },
+  "__BottomLeft__": {
+    "message": "Unten links",
+    "description": "Bottom-Left select option text."
+  },
+  "__Moldure__": {
+    "message": "Rahmen",
+    "description": "Moldure select option text."
+  },
+  "__TeamTitle__": {
+    "message": "Environment Marker für Teams"
+  },
+  "__TeamPitch__": {
+    "message": "Verwalten Sie die Label-Regeln Ihres ganzen Teams an einem Ort. Alle sehen dieselben Labels, und der Zugriff endet, wenn jemand das Team verlässt."
+  },
+  "__TeamOptional__": {
+    "message": "Optional: Ohne Konto funktioniert die Erweiterung genau wie bisher."
+  },
+  "__TeamLearnMore__": {
+    "message": "Environment Marker für Teams kennenlernen"
+  },
+  "__TeamConnect__": {
+    "message": "Konto verbinden"
+  },
+  "__TeamNotNow__": {
+    "message": "Nicht jetzt"
+  },
+  "__TeamRules__": {
+    "message": "Team-Regeln"
+  },
+  "__TeamSyncNow__": {
+    "message": "Jetzt synchronisieren"
+  },
+  "__TeamSyncing__": {
+    "message": "Wird synchronisiert…"
+  },
+  "__TeamDisconnect__": {
+    "message": "Diesen Browser trennen"
+  },
+  "__TeamReconnect__": {
+    "message": "Erneut verbinden"
+  },
+  "__TeamOpenWebApp__": {
+    "message": "Web-App öffnen"
+  },
+  "__TeamStatusNotConnected__": {
+    "message": "Mit keinem Team verbunden."
+  },
+  "__TeamStatusActiveOne__": {
+    "message": "1 Team-Regel aktiv."
+  },
+  "__TeamStatusActiveMany__": {
+    "message": "$COUNT$ Team-Regeln aktiv.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
     }
+  },
+  "__TeamStatusExpired__": {
+    "message": "Team-Regeln abgelaufen. Warte auf die nächste Synchronisierung."
+  },
+  "__TeamStatusUnavailable__": {
+    "message": "Team-Regeln sind nicht verfügbar: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusLastSyncFailed__": {
+    "message": "Letzte Synchronisierung fehlgeschlagen: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamManagedNote__": {
+    "message": "Das Label „$NAME$“ auf dieser Seite stammt aus $ORG$ / $PROJECT$. Team-Regeln lassen sich nur in der Web-App ändern.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "org": {
+        "content": "$2"
+      },
+      "project": {
+        "content": "$3"
+      }
+    }
+  },
+  "__AddRule__": {
+    "message": "Regel hinzufügen"
+  },
+  "__RemoveRule__": {
+    "message": "Regel entfernen"
+  },
+  "__OpensInNewTab__": {
+    "message": "(öffnet in einem neuen Tab)"
+  },
+  "__ToggleHint__": {
+    "message": "Label auf dieser Seite vorübergehend ein- oder ausblenden."
+  },
+  "__TeamActionFailed__": {
+    "message": "Die Erweiterung hat nicht geantwortet. Versuchen Sie es erneut."
+  },
+  "__AccountTitle__": {
+    "message": "Ihr Team-Konto"
+  },
+  "__AccountConnectedAs__": {
+    "message": "Verbunden als $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      }
+    }
+  },
+  "__AccountConnectedNoEmail__": {
+    "message": "Mit Ihrem Team-Konto verbunden"
+  },
+  "__TabThisBrowser__": {
+    "message": "Dieser Browser"
+  },
+  "__TabTeam__": {
+    "message": "Vom Team"
+  },
+  "__LocalRulesHint__": {
+    "message": "Nur in diesem Browser. Ihr Team sieht sie nicht."
+  },
+  "__TeamRulesTitle__": {
+    "message": "Team-Regeln"
+  },
+  "__TeamRulesHint__": {
+    "message": "Von Ihrem Team in der Web-App eingerichtet. Hier sind sie schreibgeschützt."
+  },
+  "__TeamRulesPrecedence__": {
+    "message": "Passen eine Team-Regel und eine eigene Regel auf dieselbe Seite, wird die Team-Regel angezeigt."
+  },
+  "__TeamRulesEmpty__": {
+    "message": "Ihr Team hat noch keine Regeln für Ihre Projekte."
+  },
+  "__TeamEditInApp__": {
+    "message": "Team-Regeln in der Web-App bearbeiten"
+  },
+  "__DisconnectConfirm__": {
+    "message": "Diesen Browser trennen? Team-Regeln werden hier nicht mehr angezeigt. Ihre eigenen bleiben."
+  },
+  "__Cancel__": {
+    "message": "Abbrechen"
+  },
+  "__LastSynced__": {
+    "message": "Zuletzt synchronisiert: $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchUrlContains__": {
+    "message": "URL enthält $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchHostRegex__": {
+    "message": "Hostname oder URL passt zu $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ColumnLabel__": {
+    "message": "Label"
+  },
+  "__ColumnMatches__": {
+    "message": "Gilt für"
+  },
+  "__SeeTeamRules__": {
+    "message": "Alle Team-Regeln ansehen"
+  },
+  "__ReadOnly__": {
+    "message": "Schreibgeschützt"
+  },
+  "__ReadOnlyHidden__": {
+    "message": "(schreibgeschützt)"
+  },
+  "__TeamManagedTitle__": {
+    "message": "Von Ihrem Team in der Web-App verwaltet"
+  },
+  "__TeamManagedBody__": {
+    "message": "Diese Regeln lassen sich hier nicht ändern. Öffnen Sie dazu das Projekt in der Web-App."
+  },
+  "__EditProjectInApp__": {
+    "message": "In der Web-App bearbeiten"
+  },
+  "__HelpLink__": {
+    "message": "Hilfe und Doku"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Ecke auf meinem Bildschirm"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Ecke des Teams verwenden"
+  },
+  "__CornerNotSaved__": {
+    "message": "Die Ecke wurde nicht gespeichert. Versuchen Sie es erneut."
+  },
+  "__CornerForYou__": {
+    "message": "Nur für Sie, in allen Ihren Browsern. Name und Farbe bleiben die des Teams."
+  },
+  "__CornerSaving__": {
+    "message": "Wird gespeichert…"
+  },
+  "__CornerOf__": {
+    "message": "Ecke von $NAME$ auf meinem Bildschirm",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Ecke des Teams ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "Diese Version der Erweiterung kann die Regeln Ihres Teams nicht lesen. Aktualisieren Sie die Erweiterung"
+  },
+  "__TeamReasonExpired__": {
+    "message": "die Verbindung wurde nach 90 Tagen ohne Nutzung beendet. Wählen Sie Erneut verbinden"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "Ihr Passwort oder Ihre E-Mail-Adresse hat sich geändert. Öffnen Sie die Web-App in diesem Browser, um die Verbindung wiederherzustellen"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "dieser Browser wurde getrennt. Wählen Sie Erneut verbinden"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "Environment Marker war nicht erreichbar. Prüfen Sie Ihre Internetverbindung"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "Hinweise und neue Funktionen"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "Google Firebase für Hinweise und neue Funktionen wie Teamregeln kontaktieren."
+  },
+  "__RemoteConsentHint__": {
+    "message": "Seitenadressen und Ihre Regeln werden nie gesendet. Beim Ausschalten enden die Anfragen, und die in diesem Browser gespeicherten Firebase-Daten werden gelöscht."
+  },
+  "__PrivacyNotice__": {
+    "message": "Datenschutzhinweis"
+  }
 }
-  

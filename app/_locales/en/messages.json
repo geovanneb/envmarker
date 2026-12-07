@@ -1,4 +1,7 @@
 {
+  "__HostedMigration__": {
+    "message": "Automatic import is paused. Use an HTTPS URL to resume. Your saved rules still work."
+  },
   "appName": {
     "message": "Environment Marker",
     "description": "Environment Marker Chrome Extension"
@@ -20,7 +23,7 @@
     "description": "Name column name."
   },
   "__URL__": {
-    "message": "URL (use 'regex:' prefix to match a host by RegEx)",
+    "message": "URL (use 'regex:' prefix to match the host or URL by RegEx)",
     "description": "URL column name."
   },
   "__Color__": {
@@ -84,7 +87,7 @@
     "description": "Import error Json message."
   },
   "__ImportHostedFile__": {
-    "message": "Import a hosted file (http://example.com/my-file.json): ",
+    "message": "Import a hosted file (https://example.com/my-file.json): ",
     "description": "Import a hosted file label message."
   },
   "__Loading__": {
@@ -164,7 +167,258 @@
     "description": "Bottom-Left select option text."
   },
   "__Moldure__": {
-    "message": "Moldure",
+    "message": "Frame",
     "description": "Moldure select option text."
+  },
+  "__TeamTitle__": {
+    "message": "Environment Marker for teams"
+  },
+  "__TeamPitch__": {
+    "message": "Manage label rules for your whole team in one place. Everyone sees the same labels, and access ends when someone leaves."
+  },
+  "__TeamOptional__": {
+    "message": "Optional: without an account, the extension keeps working exactly as it does today."
+  },
+  "__TeamLearnMore__": {
+    "message": "Learn about Environment Marker for teams"
+  },
+  "__TeamConnect__": {
+    "message": "Connect an account"
+  },
+  "__TeamNotNow__": {
+    "message": "Not now"
+  },
+  "__TeamRules__": {
+    "message": "Team rules"
+  },
+  "__TeamSyncNow__": {
+    "message": "Sync now"
+  },
+  "__TeamSyncing__": {
+    "message": "Syncing…"
+  },
+  "__TeamDisconnect__": {
+    "message": "Disconnect this browser"
+  },
+  "__TeamReconnect__": {
+    "message": "Reconnect"
+  },
+  "__TeamOpenWebApp__": {
+    "message": "Open the web app"
+  },
+  "__TeamStatusNotConnected__": {
+    "message": "Not connected to a team."
+  },
+  "__TeamStatusActiveOne__": {
+    "message": "1 team rule active."
+  },
+  "__TeamStatusActiveMany__": {
+    "message": "$COUNT$ team rules active.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusExpired__": {
+    "message": "Team rules expired. Waiting for the next sync."
+  },
+  "__TeamStatusUnavailable__": {
+    "message": "Team rules are unavailable: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamStatusLastSyncFailed__": {
+    "message": "Last sync failed: $ERROR$.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamManagedNote__": {
+    "message": "The \"$NAME$\" label on this page comes from $ORG$ / $PROJECT$. Team rules can only be changed in the web app.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "org": {
+        "content": "$2"
+      },
+      "project": {
+        "content": "$3"
+      }
+    }
+  },
+  "__AddRule__": {
+    "message": "Add rule"
+  },
+  "__RemoveRule__": {
+    "message": "Remove rule"
+  },
+  "__OpensInNewTab__": {
+    "message": "(opens in a new tab)"
+  },
+  "__ToggleHint__": {
+    "message": "Show or hide the label on this page for now."
+  },
+  "__TeamActionFailed__": {
+    "message": "The extension did not respond. Try again."
+  },
+  "__AccountTitle__": {
+    "message": "Your team account"
+  },
+  "__AccountConnectedAs__": {
+    "message": "Connected as $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      }
+    }
+  },
+  "__AccountConnectedNoEmail__": {
+    "message": "Connected to your team account"
+  },
+  "__TabThisBrowser__": {
+    "message": "This browser"
+  },
+  "__TabTeam__": {
+    "message": "Team"
+  },
+  "__LocalRulesHint__": {
+    "message": "Only in this browser. Your team does not see them."
+  },
+  "__TeamRulesTitle__": {
+    "message": "Team rules"
+  },
+  "__TeamRulesHint__": {
+    "message": "Set up by your team in the web app. Read-only here."
+  },
+  "__TeamRulesPrecedence__": {
+    "message": "When a team rule and one of your rules match the same page, the team rule is shown."
+  },
+  "__TeamRulesEmpty__": {
+    "message": "Your team has no rules for your projects yet."
+  },
+  "__TeamEditInApp__": {
+    "message": "Edit team rules in the web app"
+  },
+  "__DisconnectConfirm__": {
+    "message": "Disconnect this browser? Your team’s rules stop showing here. Your own rules stay."
+  },
+  "__Cancel__": {
+    "message": "Cancel"
+  },
+  "__LastSynced__": {
+    "message": "Last synced $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchUrlContains__": {
+    "message": "URL contains $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__MatchHostRegex__": {
+    "message": "Hostname or URL matches $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ColumnLabel__": {
+    "message": "Label"
+  },
+  "__ColumnMatches__": {
+    "message": "Matches"
+  },
+  "__SeeTeamRules__": {
+    "message": "See all team rules"
+  },
+  "__ReadOnly__": {
+    "message": "Read-only"
+  },
+  "__ReadOnlyHidden__": {
+    "message": "(read-only)"
+  },
+  "__TeamManagedTitle__": {
+    "message": "Managed by your team in the web app"
+  },
+  "__TeamManagedBody__": {
+    "message": "You can’t change these rules here. To edit one, open its project in the web app."
+  },
+  "__EditProjectInApp__": {
+    "message": "Edit in the web app"
+  },
+  "__HelpLink__": {
+    "message": "Help and docs"
+  },
+  "__CornerOnMyScreen__": {
+    "message": "Corner on my screen"
+  },
+  "__CornerTeamDefault__": {
+    "message": "Use the team’s corner"
+  },
+  "__CornerNotSaved__": {
+    "message": "The corner was not saved. Try again."
+  },
+  "__CornerForYou__": {
+    "message": "Only for you, in all your browsers. The name and color stay your team’s."
+  },
+  "__CornerSaving__": {
+    "message": "Saving…"
+  },
+  "__CornerOf__": {
+    "message": "Corner of $NAME$ on my screen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__CornerTeamOption__": {
+    "message": "Team’s corner ($CORNER$)",
+    "placeholders": {
+      "corner": {
+        "content": "$1"
+      }
+    }
+  },
+  "__TeamReasonUpdateRequired__": {
+    "message": "This version of the extension can’t read your team’s rules. Update the extension"
+  },
+  "__TeamReasonExpired__": {
+    "message": "the connection ended after 90 days without use. Choose Reconnect"
+  },
+  "__TeamReasonAccountChanged__": {
+    "message": "your password or e-mail changed. Open the web app in this browser to reconnect"
+  },
+  "__TeamReasonNotConnected__": {
+    "message": "this browser was disconnected. Choose Reconnect"
+  },
+  "__TeamReasonUnreachable__": {
+    "message": "Environment Marker could not be reached. Check your internet connection"
+  },
+  "__RemoteConsentTitle__": {
+    "message": "Notices and new features"
+  },
+  "__RemoteConsentCheckbox__": {
+    "message": "Contact Google Firebase for notices and new features, such as team rules."
+  },
+  "__RemoteConsentHint__": {
+    "message": "Page addresses and your rules are never sent. Turning this off stops the requests and deletes the Firebase data stored in this browser."
+  },
+  "__PrivacyNotice__": {
+    "message": "Privacy notice"
   }
 }
