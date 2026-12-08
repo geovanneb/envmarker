@@ -47,6 +47,11 @@ project, version, build, host = sys.argv[1:]
 file = Path(project)
 settings = file.read_text()
 settings = re.sub(r'MARKETING_VERSION = [^;]+;', f'MARKETING_VERSION = {version};', settings)
+# The Mac App Store refuses an upload without a category (error 90242); the
+# converter sets none. Same category as the App Store Connect listing.
+settings = re.sub(r'(MARKETING_VERSION = [^;]+;)',
+                  r'\1\n\t\t\t\tINFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";',
+                  settings)
 # Keep the published app's macOS deployment target on the host as well.
 settings = re.sub(r'MACOSX_DEPLOYMENT_TARGET = [^;]+;', 'MACOSX_DEPLOYMENT_TARGET = 10.14;', settings)
 settings = re.sub(r'CURRENT_PROJECT_VERSION = [^;]+;', f'CURRENT_PROJECT_VERSION = {build};', settings)
@@ -76,6 +81,7 @@ for bundle in "$app" "$app/Contents/PlugIns/$APP_NAME Extension.appex"; do
   [[ "$(plutil -extract LSMinimumSystemVersion raw "$plist")" == "10.14" ]]
   [[ "$(plutil -extract CFBundleVersion raw "$plist")" == "$BUILD_NUMBER" ]]
 done
+[[ "$(plutil -extract LSApplicationCategoryType raw "$app/Contents/Info.plist")" == "public.app-category.developer-tools" ]]
 
 mkdir -p package
 out="$ROOT/package/$APP_NAME-$version-safari-xcode.zip"
