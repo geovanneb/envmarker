@@ -1,4 +1,4 @@
-Version 1.3.1. Thank you for reviewing.
+Version 1.3.2. Fixes two consent edge cases: the add-on now fails closed when the data-collection permission cannot be read, and stops in-flight Firebase requests when consent is revoked during a fetch. Thank you for reviewing.
 
 BUILD FROM SOURCE
 Node.js 26 and npm. In the attached source package run: npm ci && npm run package:firefox
