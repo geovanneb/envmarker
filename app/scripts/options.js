@@ -101,7 +101,7 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
 });
 
 // Firefox only: Remote Config is on unless turned off here or in the
-// browser's data collection dialog (see EnvManaged.remoteAllowed).
+// browser's data collection dialog (see EnvManaged.readRemoteConsent).
 var BUILT_IN_CONSENT = false;  // Firefox 140+: the browser keeps its own switch
 
 function load_remote_consent() {
@@ -111,16 +111,15 @@ function load_remote_consent() {
 		return Promise.resolve();
 	}
 	section.hidden = false;
-	return Promise.all([
-		new Promise(function(resolve) {
-			chrome.storage.local.get(EnvManaged.REMOTE_CONSENT_KEY, function(data) {
-				resolve(data ? data[EnvManaged.REMOTE_CONSENT_KEY] : undefined);
-			});
-		}),
-		EnvManaged.grantedPermissions()
-	]).then(function(values) {
-		BUILT_IN_CONSENT = EnvManaged.hasBuiltInConsent(values[1]);
-		document.getElementById('remote-consent').checked = EnvManaged.remoteAllowed(values[0], values[1]);
+	var box = document.getElementById('remote-consent');
+	return EnvManaged.readRemoteConsent().then(function(choice) {
+		BUILT_IN_CONSENT = choice.builtIn;
+		box.checked = choice.allowed;
+		box.disabled = false;
+	}, function(error) {
+		box.checked = false;
+		box.disabled = true;
+		console.warn('Environment Marker: could not read the Firebase choice.', error);
 	});
 }
 

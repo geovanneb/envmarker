@@ -358,16 +358,25 @@ var EnvManaged = (function () {
 		return !hasBuiltInConsent(all) || all.data_collection.indexOf(DATA_COLLECTION) > -1;
 	}
 
-	/** permissions.getAll as a promise; null where the API is missing or fails. */
-	function grantedPermissions() {
-		return new Promise(function(resolve) {
-			var api = typeof chrome !== 'undefined' && chrome.permissions;
-			if (!api || !api.getAll) return resolve(null);
-			try {
-				api.getAll(function(all) { resolve(all || null); });
-			} catch (e) {
-				resolve(null);
-			}
+	// A successful read with no preference uses the product default. An API
+	// failure gives no evidence of consent, even if it supplies an empty object.
+	function readRemoteConsent() {
+		var local = new Promise(function(resolve, reject) {
+			chrome.storage.local.get(REMOTE_CONSENT_KEY, function(data) {
+				if (chrome.runtime.lastError || !data) return reject(new Error('Cannot read the local Firebase preference.'));
+				resolve(data[REMOTE_CONSENT_KEY]);
+			});
+		});
+		var permissions = new Promise(function(resolve, reject) {
+			var api = chrome.permissions;
+			if (!api || !api.getAll) return resolve({}); // no browser switch on older builds
+			api.getAll(function(all) {
+				if (chrome.runtime.lastError || !all) return reject(new Error('Cannot read the browser permissions.'));
+				resolve(all);
+			});
+		});
+		return Promise.all([local, permissions]).then(function(values) {
+			return {allowed: remoteAllowed(values[0], values[1]), builtIn: hasBuiltInConsent(values[1])};
 		});
 	}
 
@@ -378,9 +387,7 @@ var EnvManaged = (function () {
 		LAUNCH_FALLBACK_AT: LAUNCH_FALLBACK_AT,
 		launchedWithoutRemoteConfig: launchedWithoutRemoteConfig,
 		needsRemoteConsent: needsRemoteConsent,
-		hasBuiltInConsent: hasBuiltInConsent,
-		remoteAllowed: remoteAllowed,
-		grantedPermissions: grantedPermissions,
+		readRemoteConsent: readRemoteConsent,
 		teamUiVisible: teamUiVisible,
 		isRibbon: isRibbon,
 		setCorner: setCorner,

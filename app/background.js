@@ -185,9 +185,8 @@ chrome.runtime.onStartup.addListener(function() {
 
 chrome.alarms.onAlarm.addListener(function(alarm) {
 	if (alarm.name === 'remote_config') {
-		if (launchRemoteConfig) refreshRemoteConfig();
-		// Firefox with Firebase off: re-check the go-live date every hour.
-		else if (typeof importScripts !== 'function') refreshRemoteConsent();
+		if (typeof importScripts !== 'function') refreshRemoteConsent();
+		else if (launchRemoteConfig) refreshRemoteConfig();
 	}
 	if (alarm.name === 'auto_import') _importHostedFile();
 	if (alarm.name === MANAGED_SYNC_ALARM) syncManagedConfig();
@@ -414,16 +413,23 @@ function closeLaunchOffer(error) {
 
 function refreshRemoteConfig() {
 	if (remoteConfigRefresh) return remoteConfigRefresh;
-	remoteConfigRefresh = launchRemoteConfig.fetchAndActivate().then(async function() {
-		await _localSet(EnvManaged.LAUNCH_KEY, launchRemoteConfig.getString(EnvManaged.LAUNCH_KEY) === 'true');
+	var config = launchRemoteConfig;
+	remoteConfigRefresh = config.fetchAndActivate().then(async function() {
+		if (config !== launchRemoteConfig) return;
+		await _localSet(EnvManaged.LAUNCH_KEY, config.getString(EnvManaged.LAUNCH_KEY) === 'true');
+		if (config !== launchRemoteConfig) return;
 		// An invalid legacy banner does not override a valid launch decision.
 		try {
-			var alerts = JSON.parse(launchRemoteConfig.getString('alert_messages'));
+			var alerts = JSON.parse(config.getString('alert_messages'));
 			if (Array.isArray(alerts.messages)) chrome.storage.sync.set({alert_messages: alerts.messages});
 		} catch (error) {
 			console.warn('Environment Marker: invalid remote alert messages.');
 		}
-	}, closeLaunchOffer).finally(function() { remoteConfigRefresh = null; });
+	}).catch(function(error) {
+		if (config === launchRemoteConfig) return closeLaunchOffer(error);
+	}).finally(function() {
+		if (config === launchRemoteConfig) remoteConfigRefresh = null;
+	});
 	return remoteConfigRefresh;
 }
 
@@ -434,7 +440,8 @@ function initializeFirebase() {
 	launchRemoteConfig = firebase.remoteConfig();
 	launchRemoteConfig.settings.minimumFetchIntervalMillis = 3600000;
 	launchRemoteConfig.defaultConfig = {alert_messages: '{"messages":[]}', [EnvManaged.LAUNCH_KEY]: 'false'};
-	return refreshRemoteConfig();
+	// Keep the consent queue independent of network latency.
+	refreshRemoteConfig();
 }
 
 var firefoxFirebaseLoad = null;
@@ -458,9 +465,12 @@ var remoteConsentChain = Promise.resolve();
  */
 function refreshRemoteConsent() {
 	remoteConsentChain = remoteConsentChain.then(function() {
-		return Promise.all([_localGet(EnvManaged.REMOTE_CONSENT_KEY), EnvManaged.grantedPermissions()]);
-	}).then(function(values) {
-		return applyRemoteConsent(EnvManaged.remoteAllowed(values[0], values[1]));
+		return EnvManaged.readRemoteConsent();
+	}).then(function(choice) {
+		return applyRemoteConsent(choice.allowed);
+	}, function(error) {
+		console.warn('Environment Marker: could not read the Firebase choice.', error);
+		return stopRemoteConfig(false);
 	}).catch(function(error) {
 		console.error('Environment Marker: could not apply the Firebase choice.', error);
 	});
@@ -469,22 +479,26 @@ function refreshRemoteConsent() {
 
 /**
  * Firefox only. true starts Remote Config; false keeps it off: no fetch,
- * the team offer closed, the stored notices cleared, and the Firebase app
+ * the stored notices cleared, and the Firebase app
  * with its local installation data deleted so turning it on starts clean.
  */
 function applyRemoteConsent(allowed) {
 	if (allowed === true) {
-		if (launchRemoteConfig) return refreshRemoteConfig();
+		if (launchRemoteConfig) {
+			refreshRemoteConfig();
+			return;
+		}
 		return _loadFirefoxFirebase().then(initializeFirebase).catch(function(err) {
 			closeLaunchOffer(err);
 			console.error('Error loading Firebase scripts:', err);
 		});
 	}
-	return stopRemoteConfig();
+	return stopRemoteConfig(true);
 }
 
-function stopRemoteConfig() {
-	launchRemoteConfig = null;  // the hourly alarm stops fetching
+function stopRemoteConfig(optedOut) {
+	launchRemoteConfig = null;  // ignore late responses from the revoked instance
+	remoteConfigRefresh = null;
 	chrome.storage.sync.set({alert_messages: []});
 	var app = (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) ? firebase.app() : null;
 	return Promise.resolve(app && app.delete()).catch(function() {}).then(function() {
@@ -492,9 +506,8 @@ function stopRemoteConfig() {
 			['firebase-installations-database', 'firebase_remote_config', 'firebase-heartbeat-database']
 				.forEach(function(name) { indexedDB.deleteDatabase(name); });
 		}
-		// Turned off by the person, not failed: the connection to a team
-		// account opens at go-live anyway (EnvManaged.launchedWithoutRemoteConfig).
-		return _localSet(EnvManaged.LAUNCH_KEY, EnvManaged.launchedWithoutRemoteConfig(Date.now()));
+		// Only a confirmed opt-out uses the scheduled launch fallback.
+		return _localSet(EnvManaged.LAUNCH_KEY, optedOut && EnvManaged.launchedWithoutRemoteConfig(Date.now()));
 	});
 }
 
@@ -510,7 +523,7 @@ function stopRemoteConfig() {
 	  initializeFirebase();
 	} else {
 	  // Firefox (background page): on unless the person turned it off, in the
-	  // options or in the browser's data collection dialog (EnvManaged.remoteAllowed).
+	  // options or in the browser's data collection dialog (EnvManaged.readRemoteConsent).
 	  chrome.storage.onChanged.addListener(function(changes, area) {
 		if (area === 'local' && changes[EnvManaged.REMOTE_CONSENT_KEY]) refreshRemoteConsent();
 	  });

@@ -942,6 +942,7 @@ function firefoxWorker(fake, {firebaseConfig = 'null', loadScript = 'fail', fire
   if (permissions) fake.chrome.permissions = permissions.api;
   const dom = new JSDOM('<head></head>', {url: 'moz-extension://ext/', runScripts: 'outside-only'});
   const w = dom.window;
+  w.Date.now = () => Date.UTC(2026, 11, 7); // before launch unless the test advances the clock
   w.chrome = fake.chrome;
   const errors = [];
   const loaded = [];
@@ -1061,6 +1062,81 @@ test('Firefox: turning it off stops Remote Config and deletes its local data; on
   assert.equal(counters.appDeleted, 2);
   assert.equal(fake.local.team_launch_enabled, false);
   ff.dom.window.close();
+});
+
+test('Firefox pauses Firebase when reading either privacy switch fails and recovers on the next alarm', async () => {
+  for (const source of ['permissions', 'storage']) {
+    const fake = fakeChrome();
+    const permissions = firefoxPermissions({dataCollection: ['technicalAndInteraction']});
+    const counters = {initialized: 0, appDeleted: 0, fetches: 0};
+    const target = source === 'permissions' ? permissions.api : fake.chrome.storage.local;
+    const key = source === 'permissions' ? 'getAll' : 'get';
+    const read = target[key];
+    let fail = true;
+    target[key] = (...args) => {
+      if (!fail) return read.apply(target, args);
+      fake.chrome.runtime.lastError = {message: 'unavailable'};
+      try { args.at(-1)({}); } finally { fake.chrome.runtime.lastError = undefined; }
+    };
+    const ff = firefoxWorker(fake, {permissions, firebaseConfig: CONFIG, loadScript: 'ok', firebase: fakeFirebase(counters)});
+    ff.w.Date.now = () => Date.UTC(2026, 11, 14);
+    await flush(12);
+    assert.equal(counters.fetches, 0, source);
+    assert.equal(fake.local.team_launch_enabled, false, 'an unreadable choice is not a deliberate opt-out');
+    fail = false;
+    fake.listeners.alarm({name: 'remote_config'});
+    await flush(12);
+    assert.equal(counters.fetches, 1);
+    fail = true;
+    fake.listeners.alarm({name: 'remote_config'});
+    await flush(12);
+    assert.equal(counters.fetches, 1, 'hourly refresh also respects a failed read');
+    assert.equal(counters.appDeleted, 1);
+    ff.dom.window.close();
+  }
+});
+
+test('Firefox applies opt-out before an in-flight fetch settles and ignores its result', async () => {
+  for (const result of ['resolve', 'reject']) {
+    const fake = fakeChrome();
+    const counters = {initialized: 0, appDeleted: 0, fetches: 0};
+    const firebase = fakeFirebase(counters);
+    let finish;
+    const config = firebase.remoteConfig();
+    config.fetchAndActivate = () => new Promise((resolve, reject) => {
+      finish = result === 'resolve' ? resolve : () => reject(new Error('offline'));
+    });
+    firebase.remoteConfig = () => config;
+    const ff = firefoxWorker(fake, {firebaseConfig: CONFIG, loadScript: 'ok', firebase});
+    ff.w.Date.now = () => Date.UTC(2026, 11, 14);
+    await flush(12);
+    assert.equal(typeof finish, 'function');
+    ff.setChoice(false);
+    await flush(12);
+    assert.equal(counters.appDeleted, 1, 'revoking does not wait for the network');
+    finish();
+    await flush();
+    assert.equal(fake.local.team_launch_enabled, true, 'keep the scheduled fallback');
+    assert.deepEqual(JSON.parse(JSON.stringify(fake.sync.alert_messages)), []);
+    ff.dom.window.close();
+  }
+});
+
+test('options: a failed consent read disables the switch until a successful read', async () => {
+  const permissions = firefoxPermissions({dataCollection: ['technicalAndInteraction']});
+  const read = permissions.api.getAll;
+  const fake = fakeChrome({manifest: FIREFOX_MANIFEST});
+  fake.chrome.permissions = permissions.api;
+  permissions.api.getAll = () => { throw new Error('unavailable'); };
+  const page = openPage('html/options.html', OPTIONS, fake);
+  await page.w.load_remote_consent();
+  assert.equal(page.$('remote-consent').disabled, true);
+  assert.equal(page.$('remote-consent').checked, false);
+  permissions.api.getAll = read;
+  await page.w.load_remote_consent();
+  assert.equal(page.$('remote-consent').disabled, false);
+  assert.equal(page.$('remote-consent').checked, true);
+  page.dom.window.close();
 });
 
 test('Firefox: start-up and a change arriving together start Firebase once', async () => {
