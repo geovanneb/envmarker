@@ -48,6 +48,34 @@ test('build: a real build has every runtime library and verifies itself', { time
   }
 });
 
+// 08/12/2026: the go-live smoke build (runbook) uses the prelaunch app and
+// site with the production API. Naming the production API on purpose is
+// allowed; a production app or site link left in that build still fails.
+test('build: prelaunch app and site with the production API pass; other production links fail', { timeout: 180000 }, async () => {
+  const {execFileSync} = await import('node:child_process');
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const root = path.join(__dirname, '..');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'envmarker-build-prelaunch-'));
+  const PRELAUNCH = {
+    ENVMARKER_API_BASE: 'https://us-central1-environment-marker-app.cloudfunctions.net/',
+    ENVMARKER_APP_ORIGIN: 'https://app-prelaunch.example.test',
+    ENVMARKER_SITE_URL: 'https://site-prelaunch.example.test',
+  };
+  const run = (task, env) => execFileSync('npx', ['gulp', task], {cwd: root, env: {...process.env, ENVMARKER_OUT_DIR: out, ...env}, stdio: 'pipe'});
+  try {
+    run('build', PRELAUNCH);
+    const envJs = fs.readFileSync(path.join(out, 'scripts/env.js'), 'utf8');
+    assert.match(envJs, /"apiBase":"https:\/\/us-central1-environment-marker-app\.cloudfunctions\.net"/);
+    assert.match(envJs, /"appOrigin":"https:\/\/app-prelaunch\.example\.test"/);
+    fs.appendFileSync(path.join(out, 'scripts/popup.js'), '\n// https://app.environmentmarker.io\n');
+    assert.throws(() => run('verify-build', PRELAUNCH), /Production links in a non-production build: scripts\/popup\.js: https:\/\/app\.environmentmarker\.io/);
+  } finally {
+    fs.rmSync(out, {recursive: true, force: true});
+  }
+});
+
 // QA 01/12/2026: a DEV build sent "Help and docs" and "for Teams" links to
 // production. A DEV build points every link at DEV, a half-configured build
 // is refused, and a production link left in a DEV build fails the build.
