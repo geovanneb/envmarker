@@ -1,0 +1,30 @@
+Environment Marker mette un’etichetta colorata sui siti che scegli, così sai sempre se sei in produzione, staging, QA o dev. Basta con il "test veloce" nell’ambiente sbagliato.
+
+Nella maggior parte dei progetti, produzione, staging e dev sono identici. L’unica differenza è un piccolo indirizzo nella barra del browser, ed è così che nascono gli errori. Environment Marker rende questa differenza impossibile da non notare.
+
+COME FUNZIONA
+• Apri un sito, clicca sull’icona di Environment Marker e aggiungi un’etichetta, per esempio PRODUCTION in rosso.
+• L’etichetta compare subito sul sito: un nastro in qualsiasi angolo o una cornice intorno all’intera pagina.
+• Riconosci un sito dal suo indirizzo, oppure usa un’espressione regolare (inizia con "regex:") per coprire più host o percorsi con una sola regola.
+
+FUNZIONALITÀ
+✅ Qualsiasi colore, con trasparenza
+✅ Un nastro in qualsiasi angolo o una cornice intorno alla pagina
+✅ Dimensione del carattere automatica o fissa
+✅ Configurazione rapida dal popup
+✅ Nascondi per un attimo l’etichetta di una pagina
+✅ Importa ed esporta le regole in un file JSON
+✅ Tieni le regole in un file HTTPS ospitato e aggiornale in automatico
+✅ Funziona con le applicazioni a pagina singola
+✅ Disponibile in 11 lingue
+
+NOVITÀ DELLA VERSIONE 1.3
+• Le espressioni regolari possono confrontare l’URL completo, e vince la regola più specifica
+• Le etichette seguono la navigazione nelle applicazioni a pagina singola
+• Più veloce con lunghe liste di regole
+
+PRIVACY
+Le tue regole e le pagine che visiti restano nel browser. L’estensione contatta Google Firebase solo per avvisi e disponibilità delle funzioni, e il servizio per i team solo se colleghi un account. Leggi l’informativa sulla privacy: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md
+In Firefox puoi disattivare gli avvisi di Firebase nella pagina Opzioni o nei permessi del componente aggiuntivo.
+
+Gratuito e open source: https://github.com/geovanneb/envmarker

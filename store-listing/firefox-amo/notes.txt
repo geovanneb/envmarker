@@ -1,0 +1,4 @@
+• Regular expressions can match the full URL, and the most specific rule wins
+• Labels follow navigation in single-page apps
+• Faster with large rule lists
+• New option to turn off the Firebase notices in Firefox

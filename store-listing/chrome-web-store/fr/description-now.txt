@@ -1,0 +1,29 @@
+Environment Marker ajoute une étiquette de couleur sur les sites de votre choix, pour savoir à tout moment si vous êtes en production, en préproduction, en QA ou en dev. Fini le « petit test » dans le mauvais environnement.
+
+Dans la plupart des projets, la production, la préproduction et le dev se ressemblent trait pour trait. La seule différence est une petite adresse dans la barre du navigateur, et c’est comme ça que les erreurs arrivent. Environment Marker rend cette différence impossible à manquer.
+
+COMMENT ÇA MARCHE
+• Ouvrez un site, cliquez sur l’icône d’Environment Marker et ajoutez une étiquette, par exemple PRODUCTION en rouge.
+• L’étiquette s’affiche tout de suite sur le site : un ruban dans n’importe quel coin, ou un cadre autour de toute la page.
+• Reconnaissez un site par son adresse, ou utilisez une expression régulière (commencez par « regex: ») pour couvrir plusieurs hôtes ou chemins avec une seule règle.
+
+FONCTIONNALITÉS
+✅ N’importe quelle couleur, avec transparence
+✅ Un ruban dans n’importe quel coin, ou un cadre autour de la page
+✅ Taille de police automatique ou fixe
+✅ Configuration rapide depuis la fenêtre de l’extension
+✅ Masquez l’étiquette d’une page un instant
+✅ Importez et exportez vos règles dans un fichier JSON
+✅ Gardez vos règles dans un fichier HTTPS hébergé, mis à jour automatiquement
+✅ Fonctionne avec les applications monopages
+✅ Disponible en 11 langues
+
+NOUVEAUTÉS DE LA VERSION 1.3
+• Les expressions régulières peuvent comparer l’URL complète, et la règle la plus précise l’emporte
+• Les étiquettes suivent la navigation dans les applications monopages
+• Plus rapide avec de longues listes de règles
+
+CONFIDENTIALITÉ
+Vos règles et les pages que vous visitez restent dans votre navigateur. L’extension contacte Google Firebase uniquement pour les annonces et la disponibilité des fonctionnalités, et le service d’équipe uniquement si vous connectez un compte. Lire l’avis de confidentialité : https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md
+
+Gratuit et open source : https://github.com/geovanneb/envmarker

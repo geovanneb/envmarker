@@ -1,0 +1,35 @@
+Environment Marker pone una etiqueta de color en los sitios que elijas, para que siempre sepas si estás en producción, staging, QA o dev. Se acabó la "prueba rápida" en el entorno equivocado.
+
+En la mayoría de los proyectos, producción, staging y dev se ven exactamente igual. La única diferencia es una dirección pequeña en la barra del navegador, y así es como ocurren los errores. Environment Marker hace que esa diferencia sea imposible de pasar por alto.
+
+CÓMO FUNCIONA
+• Abre un sitio, haz clic en el icono de Environment Marker y crea una etiqueta, por ejemplo PRODUCTION en rojo.
+• La etiqueta aparece en el sitio al instante: una cinta en cualquier esquina o un marco alrededor de toda la página.
+• Identifica un sitio por su dirección o usa una expresión regular (empieza con "regex:") para cubrir varios hosts o rutas con una sola regla.
+
+FUNCIONES
+✅ Cualquier color, con transparencia
+✅ Cinta en cualquier esquina o marco alrededor de la página
+✅ Tamaño de letra automático o fijo
+✅ Configuración rápida desde el popup
+✅ Oculta la etiqueta de una página por un momento
+✅ Importa y exporta tus reglas en un archivo JSON
+✅ Guarda tus reglas en un archivo HTTPS alojado y actualízalas automáticamente
+✅ Funciona en aplicaciones de una sola página
+✅ Disponible en 11 idiomas
+
+ENVIRONMENT MARKER FOR TEAMS (OPCIONAL)
+Gestiona un único conjunto de reglas para todo tu equipo en la aplicación web de environmentmarker.io. Conecta tu navegador con un clic y las etiquetas del equipo aparecen y se mantienen al día. Cuando alguien deja el equipo, su acceso termina. Sin cuenta, la extensión sigue funcionando exactamente como hoy.
+
+NOVEDADES DE LA VERSIÓN 1.3
+• Reglas de equipo opcionales con Environment Marker for Teams
+• Las expresiones regulares pueden comparar la URL completa, y gana la regla más específica
+• Las etiquetas siguen la navegación en aplicaciones de una sola página
+• Más rápida con listas grandes de reglas
+• Enlaces de ayuda y documentación en el popup y en las opciones
+
+PRIVACIDAD
+Tus reglas y las páginas que visitas se quedan en tu navegador. La extensión consulta Google Firebase solo para avisos y disponibilidad de funciones, y el servicio de equipos solo si conectas una cuenta. Lee el aviso de privacidad: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md
+
+Gratis y de código abierto: https://github.com/geovanneb/envmarker
+Ayuda y documentación: https://environmentmarker.io/help

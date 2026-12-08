@@ -1,0 +1,35 @@
+O Environment Marker coloca um rótulo colorido nos sites que você escolher, para você saber sempre se está em produção, homologação, QA ou dev. Chega de "teste rápido" no ambiente errado.
+
+Na maioria dos projetos, produção, homologação e dev são idênticos. A única diferença é um endereço pequeno na barra do navegador, e é assim que os erros acontecem. O Environment Marker deixa essa diferença impossível de ignorar.
+
+COMO FUNCIONA
+• Abra um site, clique no ícone do Environment Marker e crie um rótulo, por exemplo PRODUCTION em vermelho.
+• O rótulo aparece no site na hora: uma faixa em qualquer canto ou uma moldura em volta da página inteira.
+• Identifique um site pelo endereço ou use uma expressão regular (comece com "regex:") para cobrir vários hosts ou caminhos com uma só regra.
+
+RECURSOS
+✅ Qualquer cor, com transparência
+✅ Faixa em qualquer canto ou moldura em volta da página
+✅ Tamanho de fonte automático ou fixo
+✅ Configuração rápida pelo popup
+✅ Esconda o rótulo de uma página por um momento
+✅ Importe e exporte suas regras em um arquivo JSON
+✅ Mantenha as regras em um arquivo HTTPS hospedado e atualize automaticamente
+✅ Funciona em aplicações de página única
+✅ Disponível em 11 idiomas
+
+ENVIRONMENT MARKER FOR TEAMS (OPCIONAL)
+Gerencie um único conjunto de regras para todo o time no app web em environmentmarker.io. Conecte o seu navegador com um clique e os rótulos do time aparecem e ficam sempre atualizados. Quando alguém sai do time, o acesso termina. Sem conta, a extensão continua funcionando exatamente como hoje.
+
+NOVIDADES DA VERSÃO 1.3
+• Regras de time opcionais com o Environment Marker for Teams
+• Expressões regulares podem comparar a URL completa, e a regra mais específica vence
+• Os rótulos acompanham a navegação em aplicações de página única
+• Mais rápido com listas grandes de regras
+• Links de ajuda e documentação no popup e nas opções
+
+PRIVACIDADE
+Suas regras e as páginas que você visita ficam no seu navegador. A extensão consulta o Google Firebase só para avisos e disponibilidade de recursos, e o serviço de times só se você conectar uma conta. Leia o aviso de privacidade: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md
+
+Grátis e de código aberto: https://github.com/geovanneb/envmarker
+Ajuda e documentação: https://environmentmarker.io/help

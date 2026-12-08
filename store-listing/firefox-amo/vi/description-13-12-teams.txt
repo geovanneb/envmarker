@@ -1,0 +1,36 @@
+Environment Marker gắn nhãn màu lên các trang bạn chọn, để bạn luôn biết mình đang ở production, staging, QA hay dev. Không còn cảnh "thử nhanh một chút" nhầm môi trường.
+
+Trong hầu hết dự án, production, staging và dev trông y hệt nhau. Điểm khác duy nhất là một địa chỉ nhỏ trên thanh trình duyệt, và sai sót bắt đầu từ đó. Với Environment Marker, bạn không thể bỏ lỡ sự khác biệt ấy.
+
+CÁCH HOẠT ĐỘNG
+• Mở một trang, bấm vào biểu tượng Environment Marker và thêm nhãn, ví dụ PRODUCTION màu đỏ.
+• Nhãn hiện ngay trên trang: một dải nhãn ở bất kỳ góc nào, hoặc một khung bao quanh cả trang.
+• Nhận diện trang theo địa chỉ, hoặc dùng biểu thức chính quy (bắt đầu bằng "regex:") để áp dụng một quy tắc cho nhiều host hoặc đường dẫn.
+
+TÍNH NĂNG
+✅ Mọi màu sắc, có độ trong suốt
+✅ Dải nhãn ở bất kỳ góc nào, hoặc khung quanh trang
+✅ Cỡ chữ tự động hoặc cố định
+✅ Cấu hình nhanh từ cửa sổ bật lên
+✅ Tạm ẩn nhãn trên một trang
+✅ Nhập và xuất quy tắc bằng tệp JSON
+✅ Lưu quy tắc trong tệp HTTPS trực tuyến và tự động cập nhật
+✅ Hoạt động với ứng dụng một trang
+✅ Hỗ trợ 11 ngôn ngữ
+
+ENVIRONMENT MARKER FOR TEAMS (TÙY CHỌN)
+Quản lý một bộ quy tắc chung cho cả nhóm trong ứng dụng web tại environmentmarker.io. Kết nối trình duyệt chỉ với một cú bấm, nhãn của nhóm sẽ hiện ra và luôn được cập nhật. Khi ai đó rời nhóm, quyền truy cập của họ kết thúc. Không cần tài khoản, tiện ích vẫn hoạt động y như hiện nay.
+
+CÓ GÌ MỚI TRONG PHIÊN BẢN 1.3
+• Quy tắc nhóm tùy chọn với Environment Marker for Teams
+• Biểu thức chính quy có thể so khớp toàn bộ URL, và quy tắc cụ thể nhất sẽ được ưu tiên
+• Nhãn đi theo điều hướng trong ứng dụng một trang
+• Nhanh hơn với danh sách quy tắc dài
+• Liên kết đến trợ giúp và tài liệu trong cửa sổ bật lên và trang tùy chọn
+
+QUYỀN RIÊNG TƯ
+Quy tắc của bạn và các trang bạn truy cập vẫn nằm trong trình duyệt. Tiện ích chỉ kết nối Google Firebase để nhận thông báo và biết tính năng nào đang có, và chỉ kết nối dịch vụ nhóm khi bạn kết nối tài khoản. Đọc thông báo quyền riêng tư: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md
+Trên Firefox, bạn có thể tắt thông báo Firebase trong trang Tùy chọn hoặc trong quyền của tiện ích.
+
+Miễn phí và mã nguồn mở: https://github.com/geovanneb/envmarker
+Trợ giúp và tài liệu: https://environmentmarker.io/help

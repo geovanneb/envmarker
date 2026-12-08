@@ -1,0 +1,145 @@
+{
+  "en": {
+    "font": "",
+    "tagline": "No more screw-ups in production.",
+    "taglineSub": "A colored label on production, staging and dev. Free and open source.",
+    "tile": "Know which environment you are in",
+    "slides": [
+      ["Know which environment you are in, at a glance", "A colored label on production, staging and dev."],
+      ["Add a label in seconds", "Click the icon, give it a name, pick a color."],
+      ["Colors, corners, frames and regex", "A ribbon in any corner or a frame around the page. Match sites by address or regex."],
+      ["Every environment gets its own color", "PRODUCTION in red, STAGING in orange, DEV in green."],
+      ["Optional: one set of rules for your whole team", "Environment Marker for Teams keeps everyone’s labels in sync."]
+    ]
+  },
+  "pt_BR": {
+    "font": "",
+    "tagline": "Chega de erro em produção.",
+    "taglineSub": "Um rótulo colorido em produção, homologação e dev. Grátis e de código aberto.",
+    "tile": "Saiba em qual ambiente você está",
+    "slides": [
+      ["Saiba em qual ambiente você está, num piscar de olhos", "Um rótulo colorido em produção, homologação e dev."],
+      ["Crie um rótulo em segundos", "Clique no ícone, dê um nome e escolha uma cor."],
+      ["Cores, cantos, molduras e regex", "Uma faixa em qualquer canto ou uma moldura na página. Compare sites por endereço ou regex."],
+      ["Cada ambiente com a sua cor", "PRODUCTION em vermelho, STAGING em laranja, DEV em verde."],
+      ["Opcional: as mesmas regras para todo o time", "O Environment Marker for Teams mantém os rótulos de todos sincronizados."]
+    ]
+  },
+  "es": {
+    "font": "",
+    "tagline": "Se acabaron los errores en producción.",
+    "taglineSub": "Una etiqueta de color en producción, staging y dev. Gratis y de código abierto.",
+    "tile": "Sabe en qué entorno estás",
+    "slides": [
+      ["Sabe en qué entorno estás, de un vistazo", "Una etiqueta de color en producción, staging y dev."],
+      ["Crea una etiqueta en segundos", "Haz clic en el icono, ponle un nombre y elige un color."],
+      ["Colores, esquinas, marcos y regex", "Una cinta en cualquier esquina o un marco en la página. Identifica sitios por dirección o regex."],
+      ["Cada entorno con su propio color", "PRODUCTION en rojo, STAGING en naranja, DEV en verde."],
+      ["Opcional: las mismas reglas para todo el equipo", "Environment Marker for Teams mantiene sincronizadas las etiquetas de todos."]
+    ]
+  },
+  "fr": {
+    "font": "",
+    "tagline": "Fini les erreurs en production.",
+    "taglineSub": "Une étiquette de couleur sur la production, la préproduction et le dev. Gratuit et open source.",
+    "tile": "Sachez dans quel environnement vous êtes",
+    "slides": [
+      ["Sachez d’un coup d’œil dans quel environnement vous êtes", "Une étiquette de couleur sur la production, la préproduction et le dev."],
+      ["Ajoutez une étiquette en quelques secondes", "Cliquez sur l’icône, donnez un nom, choisissez une couleur."],
+      ["Couleurs, coins, cadres et regex", "Un ruban dans n’importe quel coin ou un cadre autour de la page. Reconnaissez les sites par adresse ou regex."],
+      ["Chaque environnement a sa couleur", "PRODUCTION en rouge, STAGING en orange, DEV en vert."],
+      ["En option : les mêmes règles pour toute l’équipe", "Environment Marker for Teams garde les étiquettes de chacun synchronisées."]
+    ]
+  },
+  "de": {
+    "font": "",
+    "tagline": "Schluss mit Fehlern in der Produktion.",
+    "taglineSub": "Ein farbiges Label für Produktion, Staging und Dev. Kostenlos und Open Source.",
+    "tile": "Wissen, in welcher Umgebung Sie sind",
+    "slides": [
+      ["Auf einen Blick wissen, in welcher Umgebung Sie sind", "Ein farbiges Label für Produktion, Staging und Dev."],
+      ["Ein Label in Sekunden", "Auf das Symbol klicken, einen Namen geben, eine Farbe wählen."],
+      ["Farben, Ecken, Rahmen und Regex", "Ein Band in jeder Ecke oder ein Rahmen um die Seite. Seiten per Adresse oder Regex erkennen."],
+      ["Jede Umgebung in ihrer eigenen Farbe", "PRODUCTION in Rot, STAGING in Orange, DEV in Grün."],
+      ["Optional: dieselben Regeln für das ganze Team", "Environment Marker for Teams hält die Labels aller synchron."]
+    ]
+  },
+  "it": {
+    "font": "",
+    "tagline": "Basta errori in produzione.",
+    "taglineSub": "Un’etichetta colorata su produzione, staging e dev. Gratuito e open source.",
+    "tile": "Sai sempre in quale ambiente sei",
+    "slides": [
+      ["Capisci al volo in quale ambiente sei", "Un’etichetta colorata su produzione, staging e dev."],
+      ["Aggiungi un’etichetta in pochi secondi", "Clicca sull’icona, dai un nome, scegli un colore."],
+      ["Colori, angoli, cornici e regex", "Un nastro in qualsiasi angolo o una cornice intorno alla pagina. Riconosci i siti per indirizzo o regex."],
+      ["Ogni ambiente ha il suo colore", "PRODUCTION in rosso, STAGING in arancione, DEV in verde."],
+      ["Facoltativo: le stesse regole per tutto il team", "Environment Marker for Teams tiene sincronizzate le etichette di tutti."]
+    ]
+  },
+  "ja": {
+    "font": "\"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\",",
+    "tagline": "本番環境でのミスをなくそう。",
+    "taglineSub": "本番・ステージング・開発環境に色付きラベル。無料でオープンソース。",
+    "tile": "今どの環境か、ひと目でわかる",
+    "slides": [
+      ["今どの環境にいるか、ひと目でわかる", "本番・ステージング・開発環境に色付きラベルを表示します。"],
+      ["ラベルは数秒で追加", "アイコンをクリックして、名前を付けて、色を選ぶだけ。"],
+      ["色、位置、枠、正規表現", "四隅のリボンかページ全体の枠を選べます。サイトはアドレスか正規表現で指定。"],
+      ["環境ごとに自分の色を", "PRODUCTION は赤、STAGING はオレンジ、DEV は緑。"],
+      ["オプション：チーム全員で同じルールを", "Environment Marker for Teams で全員のラベルを同期します。"]
+    ]
+  },
+  "ko": {
+    "font": "\"Apple SD Gothic Neo\",",
+    "tagline": "운영 환경 실수는 이제 그만.",
+    "taglineSub": "운영, 스테이징, 개발 환경에 색깔 라벨을. 무료 오픈 소스.",
+    "tile": "지금 어느 환경인지 한눈에",
+    "slides": [
+      ["지금 어느 환경인지 한눈에", "운영, 스테이징, 개발 환경에 색깔 라벨을 붙여 줍니다."],
+      ["몇 초 만에 라벨 추가", "아이콘을 누르고, 이름을 정하고, 색을 고르세요."],
+      ["색상, 위치, 테두리, 정규식", "모서리 리본이나 페이지 테두리를 고를 수 있어요. 주소나 정규식으로 사이트를 지정합니다."],
+      ["환경마다 고유한 색", "PRODUCTION은 빨강, STAGING은 주황, DEV는 초록."],
+      ["선택 사항: 팀 전체가 같은 규칙으로", "Environment Marker for Teams가 모두의 라벨을 동기화합니다."]
+    ]
+  },
+  "ru": {
+    "font": "",
+    "tagline": "Больше никаких ошибок в продакшене.",
+    "taglineSub": "Цветная метка на продакшене, стейджинге и деве. Бесплатно и с открытым кодом.",
+    "tile": "Всегда видно, в каком вы окружении",
+    "slides": [
+      ["С первого взгляда видно, в каком вы окружении", "Цветная метка на продакшене, стейджинге и деве."],
+      ["Метка за пару секунд", "Нажмите на значок, задайте имя и выберите цвет."],
+      ["Цвета, углы, рамки и regex", "Лента в любом углу или рамка вокруг страницы. Сайты по адресу или по регулярному выражению."],
+      ["У каждого окружения свой цвет", "PRODUCTION красным, STAGING оранжевым, DEV зелёным."],
+      ["Дополнительно: одни правила для всей команды", "Environment Marker for Teams синхронизирует метки у всех."]
+    ]
+  },
+  "vi": {
+    "font": "",
+    "tagline": "Không còn sai sót trên production.",
+    "taglineSub": "Nhãn màu trên production, staging và dev. Miễn phí và mã nguồn mở.",
+    "tile": "Biết ngay bạn đang ở môi trường nào",
+    "slides": [
+      ["Nhìn là biết bạn đang ở môi trường nào", "Nhãn màu trên production, staging và dev."],
+      ["Thêm nhãn trong vài giây", "Bấm vào biểu tượng, đặt tên và chọn màu."],
+      ["Màu sắc, góc, khung và regex", "Dải nhãn ở bất kỳ góc nào hoặc khung quanh trang. Nhận diện trang theo địa chỉ hoặc regex."],
+      ["Mỗi môi trường một màu", "PRODUCTION màu đỏ, STAGING màu cam, DEV màu xanh lá."],
+      ["Tùy chọn: cùng một bộ quy tắc cho cả nhóm", "Environment Marker for Teams giữ nhãn của mọi người luôn đồng bộ."]
+    ]
+  },
+  "zh_CN": {
+    "font": "\"PingFang SC\",",
+    "tagline": "告别生产环境误操作。",
+    "taglineSub": "在生产、预发布和开发环境显示彩色标签。免费且开源。",
+    "tile": "一眼看出当前所在环境",
+    "slides": [
+      ["一眼看出你在哪个环境", "在生产、预发布和开发环境显示彩色标签。"],
+      ["几秒钟添加标签", "点击图标，起个名字，选个颜色。"],
+      ["颜色、角落、边框和正则", "四角丝带或整页边框任你选。按地址或正则表达式匹配网站。"],
+      ["每个环境都有自己的颜色", "PRODUCTION 红色，STAGING 橙色，DEV 绿色。"],
+      ["可选：全团队共用一套规则", "Environment Marker for Teams 让每个人的标签保持同步。"]
+    ]
+  }
+}
