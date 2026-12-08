@@ -1,6 +1,6 @@
 {
   "name": "environment-marker",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Browser extension that puts a colored label on production, staging, QA and development, so you always know which environment you are in.",
   "keywords": ["browser-extension", "chrome-extension", "firefox-addon", "safari-extension", "edge-extension", "environment", "production", "staging", "devtools", "developer-tools"],
   "homepage": "https://environmentmarker.io",

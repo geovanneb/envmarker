@@ -1,0 +1,30 @@
+Environment Marker puts a colored label on the sites you choose, so you always know whether you are on production, staging, QA or dev. No more "quick test" in the wrong environment.
+
+In most projects, production, staging and dev look exactly the same. The only difference is a small address in the browser bar, and that is how mistakes happen. Environment Marker makes the difference impossible to miss.
+
+HOW IT WORKS
+• Open a site, click the Environment Marker icon and add a label, for example PRODUCTION in red.
+• The label shows on that site right away: a ribbon in any corner, or a frame around the whole page.
+• Match a site by its address, or use a regular expression (start with "regex:") to cover many hosts or paths with one rule.
+
+FEATURES
+✅ Any color, with transparency
+✅ A ribbon in any corner, or a frame around the page
+✅ Automatic or fixed font size
+✅ Quick configuration from the popup
+✅ Hide the label on a page for a moment
+✅ Import and export your rules as a JSON file
+✅ Keep your rules in a hosted HTTPS file and update them automatically
+✅ Works on single-page apps
+✅ Available in 11 languages
+
+WHAT'S NEW IN 1.3
+• Regular expressions can match the full URL, and the most specific rule wins
+• Labels follow navigation in single-page apps
+• Faster with large rule lists
+
+PRIVACY
+Your rules and the pages you visit stay in your browser. The extension contacts Google Firebase only for notices and feature availability, and the team service only if you connect an account. Read the privacy notice: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md
+In Firefox you can turn off the Firebase notices in the Options page or in the add-on permissions.
+
+Free and open source: https://github.com/geovanneb/envmarker

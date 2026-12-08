@@ -1,0 +1,35 @@
+Environment Marker zeigt auf den Seiten Ihrer Wahl ein farbiges Label, damit Sie immer wissen, ob Sie in der Produktion, im Staging, in QA oder in Dev sind. Schluss mit dem „schnellen Test“ in der falschen Umgebung.
+
+In den meisten Projekten sehen Produktion, Staging und Dev genau gleich aus. Der einzige Unterschied ist eine kleine Adresse in der Adressleiste, und genau so passieren Fehler. Environment Marker macht diesen Unterschied unübersehbar.
+
+SO FUNKTIONIERT ES
+• Öffnen Sie eine Seite, klicken Sie auf das Symbol von Environment Marker und legen Sie ein Label an, zum Beispiel PRODUCTION in Rot.
+• Das Label erscheint sofort auf der Seite: als Band in einer beliebigen Ecke oder als Rahmen um die ganze Seite.
+• Erkennen Sie eine Seite an ihrer Adresse, oder nutzen Sie einen regulären Ausdruck (beginnend mit „regex:“), um viele Hosts oder Pfade mit einer Regel abzudecken.
+
+FUNKTIONEN
+✅ Jede Farbe, mit Transparenz
+✅ Ein Band in jeder Ecke oder ein Rahmen um die Seite
+✅ Automatische oder feste Schriftgröße
+✅ Schnellkonfiguration im Popup
+✅ Das Label auf einer Seite kurz ausblenden
+✅ Regeln als JSON-Datei importieren und exportieren
+✅ Regeln in einer gehosteten HTTPS-Datei pflegen und automatisch aktualisieren
+✅ Funktioniert mit Single-Page-Apps
+✅ In 11 Sprachen verfügbar
+
+ENVIRONMENT MARKER FOR TEAMS (OPTIONAL)
+Verwalten Sie einen gemeinsamen Satz Regeln für Ihr ganzes Team in der Web-App auf environmentmarker.io. Verbinden Sie Ihren Browser mit einem Klick, und die Labels Ihres Teams erscheinen und bleiben aktuell. Verlässt jemand das Team, endet der Zugriff. Ohne Konto funktioniert die Erweiterung genau wie bisher.
+
+NEU IN VERSION 1.3
+• Optionale Teamregeln mit Environment Marker for Teams
+• Reguläre Ausdrücke können die vollständige URL prüfen, und die genaueste Regel gewinnt
+• Labels folgen der Navigation in Single-Page-Apps
+• Schneller bei langen Regellisten
+• Links zu Hilfe und Doku im Popup und in den Optionen
+
+DATENSCHUTZ
+Ihre Regeln und die besuchten Seiten bleiben in Ihrem Browser. Die Erweiterung kontaktiert Google Firebase nur für Hinweise und die Verfügbarkeit von Funktionen, und den Team-Dienst nur, wenn Sie ein Konto verbinden. Zum Datenschutzhinweis: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md
+
+Kostenlos und Open Source: https://github.com/geovanneb/envmarker
+Hilfe und Doku: https://environmentmarker.io/help

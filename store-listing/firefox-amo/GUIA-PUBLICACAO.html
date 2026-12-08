@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Guia: Firefox Add-ons (AMO), Environment Marker 1.3.1</title>
+<style>
+  :root{--navy:#26324f;--muted:#5f6b85;--red:#d63a39;--line:#e2e6ef;--soft:#f6f7fb;--ok:#1f7a3d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--soft);color:var(--navy);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:32px 24px 80px}
+  h1{font-size:28px;margin:0 0 6px} h2{font-size:21px;margin:40px 0 10px;padding-top:12px;border-top:4px solid var(--red);display:inline-block}
+  h3{font-size:17px;margin:26px 0 8px}
+  .muted{color:var(--muted);font-weight:400;font-size:13.5px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+  .dont{border-left:5px solid var(--red)} .note{border-left:5px solid #3b5bdb} .ok{border-left:5px solid var(--ok)}
+  code{background:#eef1f7;border-radius:5px;padding:1px 6px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{width:30%;color:var(--muted);font-weight:600}
+  .copy{font:600 12.5px inherit;border:1px solid #24358f;color:#24358f;background:#fff;border-radius:7px;padding:3px 10px;cursor:pointer;margin-left:6px}
+  .copy.done{background:var(--ok);border-color:var(--ok);color:#fff}
+  details.lang{background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px 14px}
+  summary{cursor:pointer;font-size:15.5px} .check{margin-right:6px}
+  .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+  figure{margin:0;width:210px} figure img{width:210px;border:1px solid var(--line);border-radius:6px;display:block}
+  figcaption{font-size:12px;color:var(--muted);word-break:break-all}
+  pre.preview{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:10px;font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto}
+  ol li{margin:6px 0}
+  .progress{position:sticky;top:0;background:var(--soft);padding:10px 0;z-index:2;font-size:14px;border-bottom:1px solid var(--line)}
+</style></head><body><main>
+<div class="progress" id="progress"></div>
+<h1>Firefox Add-ons (AMO): publicar a 1.3.1</h1>
+<p class="muted">Add-on <code>environment-marker-extension</code> · Developer Hub › My Add-ons › Environment Marker. Hoje no ar: 1.2.1. Os quadradinhos marcados ficam salvos neste navegador.</p>
+
+<div class="card note">
+  <b>Diferenças em relação à Chrome Web Store</b>
+  <ul>
+    <li><b>Não existe publicação adiada.</b> A versão entra no ar assim que passa na revisão automática, às vezes em minutos. Isso é seguro, porque a flag de times está desligada.</li>
+    <li><b>A AMO pede o código-fonte,</b> porque os scripts são minificados. Você envia o ZIP <code>firefox-source</code> junto.</li>
+    <li><b>Versão e página são separadas.</b> Primeiro você envia a versão (Parte A) e depois edita a página da extensão (Parte B). Editar a página não precisa de nova versão.</li>
+    <li><b>Capturas não têm idioma.</b> São as mesmas para todos. Não existem tiles promocionais.</li>
+    <li>O selo "Featured" e o número de usuários são do Chrome. Não use na AMO.</li>
+  </ul>
+</div>
+
+<div class="card dont">
+  <b>Não faça</b>
+  <ul>
+    <li>Não envie o ZIP do Chrome, do Edge nem o <code>firefox-dev</code>. O pacote é só o <code>Environment Marker-1.3.1-firefox.zip</code> do release v1.3.1.</li>
+    <li>Não envie o <code>Environment Marker-1.3.1-firefox-source.zip</code> no campo do pacote. Ele vai só na pergunta do código-fonte.</li>
+    <li>Não troque a forma de distribuição (<b>On this site</b>) nem a licença (MIT).</li>
+    <li>Não marque Android, a não ser que você queira dar suporte. A 1.2.1 é só para Firefox desktop.</li>
+    <li>Não use a descrição de 13/12 nem a captura 05 antes do corte.</li>
+    <li>Não apague a versão 1.2.1 nem desative o add-on.</li>
+  </ul>
+</div>
+
+<h2>Parte A: nova versão</h2>
+
+<h3><label class="check"><input type="checkbox" data-done="pre"> Passo 0. Antes de começar</label></h3>
+<div class="card"><ul>
+  <li>Você testou o <code>Environment Marker-1.3.1-firefox.zip</code> no Firefox: o rótulo funciona, e o checkbox "Avisos e novidades" nas Opções marca e desmarca.</li>
+  <li>Os dois arquivos estão em <code>/tmp/em-1.3.1-verify.2ljf/dl/</code> (baixados do release e verificados).</li>
+</ul></div>
+
+<h3><label class="check"><input type="checkbox" data-done="upload"> Passo 1. Upload New Version</label></h3>
+<div class="card"><ol>
+  <li>No Developer Hub, abra o Environment Marker e clique em <b>Upload New Version</b>.</li>
+  <li>Escolha <code>Environment Marker-1.3.1-firefox.zip</code>.</li>
+  <li><b>Compatible platforms</b>: só <b>Firefox</b> (desktop).</li>
+  <li>Espere a validação. <b>Avisos</b> amarelos (por exemplo, sobre <code>innerHTML</code> ou código minificado) são normais e não bloqueiam. Se aparecer um <b>erro</b> vermelho, pare e me mande o print.</li>
+  <li>Confira que a versão mostrada é <b>1.3.1</b> e clique em <b>Continue</b>.</li>
+</ol></div>
+
+<h3><label class="check"><input type="checkbox" data-done="source"> Passo 2. Código-fonte</label></h3>
+<div class="card"><ol>
+  <li>Em "Do you need to submit source code?", escolha <b>Yes</b>.</li>
+  <li>Envie <code>Environment Marker-1.3.1-firefox-source.zip</code>.</li>
+  <li><b>Continue</b>.</li>
+</ol></div>
+
+<h3><label class="check"><input type="checkbox" data-done="describe"> Passo 3. Describe version</label></h3>
+<div class="card"><table>
+  <tr><th>Release notes</th><td><pre class="preview">• Regular expressions can match the full URL, and the most specific rule wins
+• Labels follow navigation in single-page apps
+• Faster with large rule lists
+• New option to turn off the Firebase notices in Firefox</pre><button class="copy" data-key="notes">Copiar</button><br><span class="muted">Basta em inglês.</span></td></tr>
+  <tr><th>License</th><td>Mantenha <b>MIT</b>.</td></tr>
+  <tr><th>This add-on has a Privacy Policy</th><td>Mantenha marcado. O texto é atualizado na Parte B.</td></tr>
+  <tr><th>Notes to Reviewer</th><td><pre class="preview">Version 1.3.1. Thank you for reviewing.
+
+BUILD FROM SOURCE
+Node.js 26 and npm. In the attached source package run: npm ci &amp;&amp; npm run package:firefox
+The add-on zip is written to package/. Scripts in app/ are minified with terser. Third-party libraries are copied unmodified from node_modules: Firebase JS SDK (Installations and Remote Config) and textFit.
+
+HOW TO TEST
+Open any site, click the toolbar icon, enter a name…</pre><button class="copy" data-key="reviewer">Copiar notas para o revisor</button></td></tr>
+</table>
+<p>Clique em <b>Submit Version</b>.</p></div>
+
+<h3><label class="check"><input type="checkbox" data-done="live"> Passo 4. Depois do envio</label></h3>
+<div class="card ok"><ol>
+  <li>A versão aparece em <b>Manage Status &amp; Versions</b> como "Awaiting Review" e depois "Approved". Normalmente leva de minutos a algumas horas.</li>
+  <li>A Mozilla pode fazer uma revisão manual depois, às vezes dias mais tarde. Se pedirem algo, chega por e-mail: me mande a mensagem.</li>
+  <li>Quando aprovar, confira a página pública: versão 1.3.1.</li>
+</ol></div>
+
+<h2>Parte B: página da extensão</h2>
+<p>Abra <b>Edit Product Page</b>. Pode fazer enquanto a versão está em revisão.</p>
+
+<h3><label class="check"><input type="checkbox" data-done="basic"> Passo 5. Describe Add-on: campos gerais (só no inglês)</label></h3>
+<div class="card"><table>
+  <tr><th>Name</th><td>Mantenha <b>Environment Marker</b>.</td></tr>
+  <tr><th>Add-on URL</th><td>Mantenha <code>environment-marker-extension</code>. Mudar quebra os links existentes.</td></tr>
+  <tr><th>Categories</th><td>Mantenha: <b>Web Development</b>, <b>Appearance</b>, <b>Tabs</b>.</td></tr>
+  <tr><th>Tags</th><td>Mantenha <b>security</b>. Se quiser, adicione <b>developer tools</b> (só vale tag da lista da AMO).</td></tr>
+</table>
+<p><b>Save Changes</b>.</p></div>
+
+<h3>Passo 6. Resumo e descrição, um idioma por vez</h3>
+<div class="card note"><p>O resumo tem limite de 250 caracteres, e todos os textos abaixo cabem. A descrição é a mesma da Chrome Web Store, com uma frase a mais sobre como desligar os avisos do Firebase no Firefox.</p></div>
+
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-en"> </label><b>Inglês (idioma padrão)</b> <span class="muted">no menu de idioma: <code>English (US) · en-US</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>English (US) · en-US</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="en:summary">Copiar resumo</button>
+          <pre class="preview">No more screw-ups in production. A colored label on production, staging and dev. Free and open source.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="en:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker puts a colored label on the sites you choose, so you always know whether you are on production, staging, QA or dev. No more &quot;quick test&quot; in the wrong environment.
+
+In most projects, production, staging and dev look exactly the same. The only difference is a small address in the browser bar, and that is how mistakes happen. Environment Marker makes the differe…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-pt_BR"> </label><b>Português (Brasil)</b> <span class="muted">no menu de idioma: <code>Português (do Brasil) · pt-BR</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>Português (do Brasil) · pt-BR</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="pt_BR:summary">Copiar resumo</button>
+          <pre class="preview">Chega de erro em produção. Um rótulo colorido em produção, homologação e dev. Grátis e de código aberto.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="pt_BR:now">Copiar descrição (agora)</button>
+          <pre class="preview">O Environment Marker coloca um rótulo colorido nos sites que você escolher, para você saber sempre se está em produção, homologação, QA ou dev. Chega de &quot;teste rápido&quot; no ambiente errado.
+
+Na maioria dos projetos, produção, homologação e dev são idênticos. A única diferença é um endereço pequeno na barra do navegador, e é assim que os erros acontecem. O Environment Marker deixa…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-es"> </label><b>Espanhol</b> <span class="muted">no menu de idioma: <code>Español (de España) · es-ES</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>Español (de España) · es-ES</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="es:summary">Copiar resumo</button>
+          <pre class="preview">Se acabaron los errores en producción. Una etiqueta de color en producción, staging y dev. Gratis y de código abierto.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="es:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker pone una etiqueta de color en los sitios que elijas, para que siempre sepas si estás en producción, staging, QA o dev. Se acabó la &quot;prueba rápida&quot; en el entorno equivocado.
+
+En la mayoría de los proyectos, producción, staging y dev se ven exactamente igual. La única diferencia es una dirección pequeña en la barra del navegador, y así es como ocurren los error…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-fr"> </label><b>Francês</b> <span class="muted">no menu de idioma: <code>Français · fr</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>Français · fr</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="fr:summary">Copiar resumo</button>
+          <pre class="preview">Fini les erreurs en production. Une étiquette de couleur sur la production, la préproduction et le dev. Gratuit et open source.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="fr:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker ajoute une étiquette de couleur sur les sites de votre choix, pour savoir à tout moment si vous êtes en production, en préproduction, en QA ou en dev. Fini le « petit test » dans le mauvais environnement.
+
+Dans la plupart des projets, la production, la préproduction et le dev se ressemblent trait pour trait. La seule différence est une petite adresse dans la …</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-de"> </label><b>Alemão</b> <span class="muted">no menu de idioma: <code>Deutsch · de</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>Deutsch · de</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="de:summary">Copiar resumo</button>
+          <pre class="preview">Schluss mit Fehlern in der Produktion. Ein farbiges Label für Produktion, Staging und Dev. Kostenlos und Open Source.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="de:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker zeigt auf den Seiten Ihrer Wahl ein farbiges Label, damit Sie immer wissen, ob Sie in der Produktion, im Staging, in QA oder in Dev sind. Schluss mit dem „schnellen Test“ in der falschen Umgebung.
+
+In den meisten Projekten sehen Produktion, Staging und Dev genau gleich aus. Der einzige Unterschied ist eine kleine Adresse in der Adressleiste, und genau so pass…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-it"> </label><b>Italiano</b> <span class="muted">no menu de idioma: <code>Italiano · it</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>Italiano · it</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="it:summary">Copiar resumo</button>
+          <pre class="preview">Basta errori in produzione. Un’etichetta colorata su produzione, staging e dev. Gratuito e open source.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="it:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker mette un’etichetta colorata sui siti che scegli, così sai sempre se sei in produzione, staging, QA o dev. Basta con il &quot;test veloce&quot; nell’ambiente sbagliato.
+
+Nella maggior parte dei progetti, produzione, staging e dev sono identici. L’unica differenza è un piccolo indirizzo nella barra del browser, ed è così che nascono gli errori. Environment Marker rende q…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-ja"> </label><b>Japonês</b> <span class="muted">no menu de idioma: <code>日本語 · ja</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>日本語 · ja</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="ja:summary">Copiar resumo</button>
+          <pre class="preview">本番環境でのミスをなくそう。 本番・ステージング・開発環境に色付きラベル。無料でオープンソース。</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="ja:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker は、指定したサイトに色付きのラベルを表示します。今いるのが本番、ステージング、QA、開発のどの環境か、いつでもすぐにわかります。違う環境での「ちょっとしたテスト」はもう起きません。
+
+多くのプロジェクトでは、本番・ステージング・開発の画面はまったく同じに見えます。違いはブラウザのアドレスバーの小さな URL だけで、ミスはそこから生まれます。Environment Marker なら、その違いを見逃しません。
+
+使い方
+• サイトを開き、Environment Marker のアイコンをクリックしてラベルを追加します。たとえば赤い PRODUCTION。
+• ラベルはすぐにサイトに表示されます。四隅のどこかにリボン、またはページ全体を囲む枠を選べます。
+• サイトはアドレスで指定できます。正規表現（「regex:…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-ko"> </label><b>Coreano</b> <span class="muted">no menu de idioma: <code>한국어 · ko</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>한국어 · ko</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="ko:summary">Copiar resumo</button>
+          <pre class="preview">운영 환경 실수는 이제 그만. 운영, 스테이징, 개발 환경에 색깔 라벨을. 무료 오픈 소스.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="ko:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker는 지정한 사이트에 색깔 라벨을 붙여서, 지금 운영, 스테이징, QA, 개발 중 어느 환경에 있는지 언제나 알 수 있게 해 줍니다. 엉뚱한 환경에서 하는 &quot;잠깐 테스트&quot;는 이제 그만.
+
+대부분의 프로젝트에서 운영, 스테이징, 개발 환경은 똑같이 생겼습니다. 차이는 주소창의 작은 URL뿐이고, 실수는 바로 여기서 생깁니다. Environment Marker를 쓰면 그 차이를 놓칠 수 없습니다.
+
+사용 방법
+• 사이트를 열고 Environment Marker 아이콘을 눌러 라벨을 추가하세요. 예: 빨간색 PRODUCTION.
+• 라벨이 바로 사이트에 나타납니다. 모서리 리본이나 페이지 전체 테두리 중에서 고를 수 있어요.
+• 주소로 사이트를 지…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-ru"> </label><b>Russo</b> <span class="muted">no menu de idioma: <code>Русский · ru</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>Русский · ru</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="ru:summary">Copiar resumo</button>
+          <pre class="preview">Больше никаких ошибок в продакшене. Цветная метка на продакшене, стейджинге и деве. Бесплатно и с открытым кодом.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="ru:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker добавляет цветную метку на выбранные вами сайты, чтобы вы всегда знали, где находитесь: на продакшене, стейджинге, в QA или на деве. Больше никаких «быстрых тестов» не в том окружении.
+
+В большинстве проектов продакшен, стейджинг и дев выглядят одинаково. Разница только в небольшом адресе в строке браузера, и именно так случаются ошибки. С Environment Marker …</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-vi"> </label><b>Vietnamita</b> <span class="muted">no menu de idioma: <code>Tiếng Việt · vi</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>Tiếng Việt · vi</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="vi:summary">Copiar resumo</button>
+          <pre class="preview">Không còn sai sót trên production. Nhãn màu trên production, staging và dev. Miễn phí và mã nguồn mở.</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="vi:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker gắn nhãn màu lên các trang bạn chọn, để bạn luôn biết mình đang ở production, staging, QA hay dev. Không còn cảnh &quot;thử nhanh một chút&quot; nhầm môi trường.
+
+Trong hầu hết dự án, production, staging và dev trông y hệt nhau. Điểm khác duy nhất là một địa chỉ nhỏ trên thanh trình duyệt, và sai sót bắt đầu từ đó. Với Environment Marker, bạn không thể bỏ lỡ sự khác bi…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="now-zh_CN"> </label><b>Chinês (China)</b> <span class="muted">no menu de idioma: <code>中文 (简体) · zh-CN</code></span></summary>
+      <ol>
+        <li>No menu de idioma do topo do formulário, escolha <code>中文 (简体) · zh-CN</code>.</li>
+        <li><b>Summary</b>: apague e cole. <button class="copy" data-key="zh_CN:summary">Copiar resumo</button>
+          <pre class="preview">告别生产环境误操作。 在生产、预发布和开发环境显示彩色标签。免费且开源。</pre></li>
+        <li><b>Description</b>: apague e cole. <button class="copy" data-key="zh_CN:now">Copiar descrição (agora)</button>
+          <pre class="preview">Environment Marker 会在你指定的网站上显示彩色标签，让你随时知道自己是在生产、预发布、测试还是开发环境。再也不会在错误的环境里&quot;随手测一下&quot;。
+
+在大多数项目里，生产、预发布和开发环境看起来一模一样。唯一的区别只是地址栏里一小段网址，而错误往往就是这样发生的。有了 Environment Marker，这个区别一目了然。
+
+使用方法
+• 打开网站，点击 Environment Marker 图标，添加一个标签，比如红色的 PRODUCTION。
+• 标签会立即显示在网站上：可以是任意角落的丝带，也可以是整页的边框。
+• 可以按地址匹配网站，也可以用正则表达式（以&quot;regex:&quot;开头），用一条规则覆盖多个主机或路径。
+
+主要功能
+✅ 任意颜色，支持透明度
+✅ 任意角落的丝带，或整页边框
+✅ 字号自动或固定
+✅ 在弹出窗口中快速设置
+✅…</pre></li>
+        <li>Clique em <b>Save Changes</b> antes de trocar de idioma.</li>
+      </ol>
+    </details>
+
+<h3><label class="check"><input type="checkbox" data-done="media"> Passo 7. Media: capturas de tela</label></h3>
+<div class="card"><ol>
+  <li>Em <b>Screenshots</b>, apague as 3 antigas.</li>
+  <li>Envie estas 4, nesta ordem (as em inglês, porque valem para todos os idiomas):
+    <div class="thumbs"><figure><a href="../chrome-web-store/en/screenshots/01.png" target="_blank"><img src="../chrome-web-store/en/screenshots/01.png" alt=""></a><figcaption>01.png</figcaption></figure><figure><a href="../chrome-web-store/en/screenshots/02.png" target="_blank"><img src="../chrome-web-store/en/screenshots/02.png" alt=""></a><figcaption>02.png</figcaption></figure><figure><a href="../chrome-web-store/en/screenshots/03.png" target="_blank"><img src="../chrome-web-store/en/screenshots/03.png" alt=""></a><figcaption>03.png</figcaption></figure><figure><a href="../chrome-web-store/en/screenshots/04.png" target="_blank"><img src="../chrome-web-store/en/screenshots/04.png" alt=""></a><figcaption>04.png</figcaption></figure></div></li>
+  <li>Mantenha o ícone atual. <b>Save Changes</b>.</li>
+</ol></div>
+
+<h3><label class="check"><input type="checkbox" data-done="details"> Passo 8. Additional Details e suporte</label></h3>
+<div class="card"><table>
+  <tr><th>Homepage</th><td><code>https://environmentmarker.io</code> <button class="copy" data-key="homepage">Copiar</button></td></tr>
+  <tr><th>Support website</th><td><code>https://github.com/geovanneb/envmarker/issues</code> <button class="copy" data-key="support-site">Copiar</button><br><span class="muted">Hoje aponta para a página inicial do site, que não tem ajuda até 13/12.</span></td></tr>
+  <tr><th>Support email</th><td><code>contact@environmentmarker.io</code> <button class="copy" data-key="support-email">Copiar</button><br><span class="muted">Hoje está o seu Gmail pessoal, que aparece na página pública. Troque se quiser usar o e-mail do produto, o mesmo da política de privacidade.</span></td></tr>
+  <tr><th>Default locale</th><td>Mantenha <b>English (US)</b>.</td></tr>
+</table>
+<p><b>Save Changes</b>.</p></div>
+
+<h3><label class="check"><input type="checkbox" data-done="privacy"> Passo 9. Privacy Policy</label></h3>
+<div class="card"><ol>
+  <li>Em <b>Manage Privacy Policy</b> (ou no campo Privacy Policy da página), apague o texto antigo.</li>
+  <li>Cole o aviso de privacidade atual, em texto simples. <button class="copy" data-key="privacy">Copiar política de privacidade</button>
+    <pre class="preview">ENVIRONMENT MARKER EXTENSION PRIVACY NOTICE
+
+This notice covers the browser extension, including the optional team connection added in version 1.3.1. Environment Marker is operated by Geovanne Borges Bertonha. For privacy requests, write to contact@environmentmarker.io.
+
+Personal labels. The extension compares the current page address with your rules inside the browser and draws the matching label. Page addresses you visit, page content and browsing history are never sent to Environment Marker. …</pre></li>
+  <li><b>Save Changes</b>.</li>
+</ol></div>
+
+<h2>Parte C: 13/12, depois do corte</h2>
+<div class="card note"><p>Só depois de ligar <code>team_launch_enabled=true</code> e com o app e o site novos no ar. Na AMO, editar a página entra no ar na hora, sem revisão prévia, então faça no próprio dia 13.</p></div>
+
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-en"> </label><b>Inglês (idioma padrão)</b> <span class="muted"><code>English (US) · en-US</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="en:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-pt_BR"> </label><b>Português (Brasil)</b> <span class="muted"><code>Português (do Brasil) · pt-BR</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="pt_BR:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-es"> </label><b>Espanhol</b> <span class="muted"><code>Español (de España) · es-ES</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="es:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-fr"> </label><b>Francês</b> <span class="muted"><code>Français · fr</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="fr:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-de"> </label><b>Alemão</b> <span class="muted"><code>Deutsch · de</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="de:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-it"> </label><b>Italiano</b> <span class="muted"><code>Italiano · it</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="it:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-ja"> </label><b>Japonês</b> <span class="muted"><code>日本語 · ja</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="ja:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-ko"> </label><b>Coreano</b> <span class="muted"><code>한국어 · ko</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="ko:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-ru"> </label><b>Russo</b> <span class="muted"><code>Русский · ru</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="ru:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-vi"> </label><b>Vietnamita</b> <span class="muted"><code>Tiếng Việt · vi</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="vi:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+    <details class="lang">
+      <summary><label class="check"><input type="checkbox" data-done="launch-zh_CN"> </label><b>Chinês (China)</b> <span class="muted"><code>中文 (简体) · zh-CN</code></span></summary>
+      <ol>
+        <li><b>Description</b>: apague e cole a versão com Teams. <button class="copy" data-key="zh_CN:13-12-teams">Copiar descrição (13/12)</button></li>
+        <li><b>Save Changes</b>.</li>
+      </ol>
+    </details>
+<h3><label class="check"><input type="checkbox" data-done="shot5"> Captura 05</label></h3>
+<div class="card"><p>Em Media, envie a quinta captura, que fica por último.</p><div class="thumbs"><figure><a href="../chrome-web-store/en/screenshots/05-teams-only-on-13-12.png" target="_blank"><img src="../chrome-web-store/en/screenshots/05-teams-only-on-13-12.png" alt=""></a><figcaption>05-teams-only-on-13-12.png</figcaption></figure></div>
+<p>Se quiser, troque o Support website para <code>https://environmentmarker.io/help</code>, que passa a existir.</p></div>
+
+<textarea id="buffer" style="position:absolute;left:-9999px"></textarea>
+<script>
+const TEXTS = {"reviewer": "Version 1.3.1. Thank you for reviewing.\n\nBUILD FROM SOURCE\nNode.js 26 and npm. In the attached source package run: npm ci && npm run package:firefox\nThe add-on zip is written to package/. Scripts in app/ are minified with terser. Third-party libraries are copied unmodified from node_modules: Firebase JS SDK (Installations and Remote Config) and textFit.\n\nHOW TO TEST\nOpen any site, click the toolbar icon, enter a name, pick a color and click Save. A ribbon with that name appears on the page. More options (frames, regex rules, import/export) are on the Options page. No account is needed.\n\nPERMISSIONS\n<all_urls>: the content script compares the address of the current page with the user's rules inside the browser and draws the label. Users choose which sites get a label, so it must be able to run on any site. Page addresses and content are never sent anywhere.\nstorage: rules and preferences. alarms: periodic refresh of a hosted rules file the user entered, and of remote notices.\n\nDATA COLLECTION\nFirebase Remote Config returns data only (short notices and a feature flag), never code. It is declared as optional technicalAndInteraction data in data_collection_permissions and can be turned off in about:addons or on the Options page (\"Notices and new features\"). Turning it off stops the requests and deletes the Firebase data stored by the add-on.\n\nOPTIONAL TEAM SERVICE\nThe add-on can connect to an optional paid team service (app.environmentmarker.io). The offer stays hidden until the launch on 13 December 2026. Everything else works without it.\n\nPrivacy notice: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md", "notes": "• Regular expressions can match the full URL, and the most specific rule wins\n• Labels follow navigation in single-page apps\n• Faster with large rule lists\n• New option to turn off the Firebase notices in Firefox", "privacy": "ENVIRONMENT MARKER EXTENSION PRIVACY NOTICE\n\nThis notice covers the browser extension, including the optional team connection added in version 1.3.1. Environment Marker is operated by Geovanne Borges Bertonha. For privacy requests, write to contact@environmentmarker.io.\n\nPersonal labels. The extension compares the current page address with your rules inside the browser and draws the matching label. Page addresses you visit, page content and browsing history are never sent to Environment Marker. The extension saves personal rules and preferences in browser extension storage. Your browser may synchronize them across devices according to your browser settings. You can edit or remove your rules in the extension options.\n\nConfiguration and notices. Even without an account, the official build contacts Google Firebase Installations and Remote Config to retrieve notices and feature availability. Firebase uses an installation identifier and technical request information to return the configuration. Page addresses and label rules are excluded from these requests. This happens when the extension starts and about once an hour. In Firefox you can turn it off: uncheck \"technical and interaction data\" when Firefox 140 or later asks during installation or in its add-on settings, or turn off \"Notices and new features\" in the extension options. The extension then stops these requests and deletes the Firebase data stored in the browser. With it off you do not receive notices, and new features that depend on it, such as the team offer, stay hidden. Firebase data handling and retention: https://firebase.google.com/support/privacy\n\nHosted files. If you enter a hosted configuration URL, the extension contacts that server to download your rules. Automatic import repeats the download until you turn it off. The host receives the request for that URL and ordinary network information such as your IP address. Choose a host you trust.\n\nOptional team connection. If you connect a browser to your Environment Marker account, the service associates the account with a browser session, browser label, extension version and check-in times. The extension stores a session credential in the browser and periodically requests the rules assigned to you. Moving a team label sends the rule identifiers and position to the service. Team administrators can see connection information according to their role. Personal rules stay separate unless you choose to export and import them into a team project. You can disconnect in the extension or revoke a browser session in the web app. A session expires after 90 days of inactivity.\n\nGoogle Cloud and Firebase help operate the team service and remote configuration. Environment Marker does not sell personal data or use these data for advertising. Use of information received from Google APIs adheres to the Chrome Web Store User Data Policy, including its Limited Use requirements. Chrome Web Store Limited Use policy: https://developer.chrome.com/docs/webstore/program-policies/limited-use", "homepage": "https://environmentmarker.io", "support-site": "https://github.com/geovanneb/envmarker/issues", "support-email": "contact@environmentmarker.io", "en:now": "Environment Marker puts a colored label on the sites you choose, so you always know whether you are on production, staging, QA or dev. No more \"quick test\" in the wrong environment.\n\nIn most projects, production, staging and dev look exactly the same. The only difference is a small address in the browser bar, and that is how mistakes happen. Environment Marker makes the difference impossible to miss.\n\nHOW IT WORKS\n• Open a site, click the Environment Marker icon and add a label, for example PRODUCTION in red.\n• The label shows on that site right away: a ribbon in any corner, or a frame around the whole page.\n• Match a site by its address, or use a regular expression (start with \"regex:\") to cover many hosts or paths with one rule.\n\nFEATURES\n✅ Any color, with transparency\n✅ A ribbon in any corner, or a frame around the page\n✅ Automatic or fixed font size\n✅ Quick configuration from the popup\n✅ Hide the label on a page for a moment\n✅ Import and export your rules as a JSON file\n✅ Keep your rules in a hosted HTTPS file and update them automatically\n✅ Works on single-page apps\n✅ Available in 11 languages\n\nWHAT'S NEW IN 1.3\n• Regular expressions can match the full URL, and the most specific rule wins\n• Labels follow navigation in single-page apps\n• Faster with large rule lists\n\nPRIVACY\nYour rules and the pages you visit stay in your browser. The extension contacts Google Firebase only for notices and feature availability, and the team service only if you connect an account. Read the privacy notice: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nIn Firefox you can turn off the Firebase notices in the Options page or in the add-on permissions.\n\nFree and open source: https://github.com/geovanneb/envmarker", "en:13-12-teams": "Environment Marker puts a colored label on the sites you choose, so you always know whether you are on production, staging, QA or dev. No more \"quick test\" in the wrong environment.\n\nIn most projects, production, staging and dev look exactly the same. The only difference is a small address in the browser bar, and that is how mistakes happen. Environment Marker makes the difference impossible to miss.\n\nHOW IT WORKS\n• Open a site, click the Environment Marker icon and add a label, for example PRODUCTION in red.\n• The label shows on that site right away: a ribbon in any corner, or a frame around the whole page.\n• Match a site by its address, or use a regular expression (start with \"regex:\") to cover many hosts or paths with one rule.\n\nFEATURES\n✅ Any color, with transparency\n✅ A ribbon in any corner, or a frame around the page\n✅ Automatic or fixed font size\n✅ Quick configuration from the popup\n✅ Hide the label on a page for a moment\n✅ Import and export your rules as a JSON file\n✅ Keep your rules in a hosted HTTPS file and update them automatically\n✅ Works on single-page apps\n✅ Available in 11 languages\n\nENVIRONMENT MARKER FOR TEAMS (OPTIONAL)\nManage one set of rules for your whole team in the web app at environmentmarker.io. Connect your browser in one click, and your team's labels show up and stay up to date. When someone leaves the team, their access ends. Without an account, the extension keeps working exactly as it does today.\n\nWHAT'S NEW IN 1.3\n• Optional team rules with Environment Marker for Teams\n• Regular expressions can match the full URL, and the most specific rule wins\n• Labels follow navigation in single-page apps\n• Faster with large rule lists\n• Help and docs links in the popup and options\n\nPRIVACY\nYour rules and the pages you visit stay in your browser. The extension contacts Google Firebase only for notices and feature availability, and the team service only if you connect an account. Read the privacy notice: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nIn Firefox you can turn off the Firebase notices in the Options page or in the add-on permissions.\n\nFree and open source: https://github.com/geovanneb/envmarker\nHelp and docs: https://environmentmarker.io/help", "en:summary": "No more screw-ups in production. A colored label on production, staging and dev. Free and open source.", "pt_BR:now": "O Environment Marker coloca um rótulo colorido nos sites que você escolher, para você saber sempre se está em produção, homologação, QA ou dev. Chega de \"teste rápido\" no ambiente errado.\n\nNa maioria dos projetos, produção, homologação e dev são idênticos. A única diferença é um endereço pequeno na barra do navegador, e é assim que os erros acontecem. O Environment Marker deixa essa diferença impossível de ignorar.\n\nCOMO FUNCIONA\n• Abra um site, clique no ícone do Environment Marker e crie um rótulo, por exemplo PRODUCTION em vermelho.\n• O rótulo aparece no site na hora: uma faixa em qualquer canto ou uma moldura em volta da página inteira.\n• Identifique um site pelo endereço ou use uma expressão regular (comece com \"regex:\") para cobrir vários hosts ou caminhos com uma só regra.\n\nRECURSOS\n✅ Qualquer cor, com transparência\n✅ Faixa em qualquer canto ou moldura em volta da página\n✅ Tamanho de fonte automático ou fixo\n✅ Configuração rápida pelo popup\n✅ Esconda o rótulo de uma página por um momento\n✅ Importe e exporte suas regras em um arquivo JSON\n✅ Mantenha as regras em um arquivo HTTPS hospedado e atualize automaticamente\n✅ Funciona em aplicações de página única\n✅ Disponível em 11 idiomas\n\nNOVIDADES DA VERSÃO 1.3\n• Expressões regulares podem comparar a URL completa, e a regra mais específica vence\n• Os rótulos acompanham a navegação em aplicações de página única\n• Mais rápido com listas grandes de regras\n\nPRIVACIDADE\nSuas regras e as páginas que você visita ficam no seu navegador. A extensão consulta o Google Firebase só para avisos e disponibilidade de recursos, e o serviço de times só se você conectar uma conta. Leia o aviso de privacidade: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nNo Firefox, você pode desligar os avisos do Firebase na página de Opções ou nas permissões da extensão.\n\nGrátis e de código aberto: https://github.com/geovanneb/envmarker", "pt_BR:13-12-teams": "O Environment Marker coloca um rótulo colorido nos sites que você escolher, para você saber sempre se está em produção, homologação, QA ou dev. Chega de \"teste rápido\" no ambiente errado.\n\nNa maioria dos projetos, produção, homologação e dev são idênticos. A única diferença é um endereço pequeno na barra do navegador, e é assim que os erros acontecem. O Environment Marker deixa essa diferença impossível de ignorar.\n\nCOMO FUNCIONA\n• Abra um site, clique no ícone do Environment Marker e crie um rótulo, por exemplo PRODUCTION em vermelho.\n• O rótulo aparece no site na hora: uma faixa em qualquer canto ou uma moldura em volta da página inteira.\n• Identifique um site pelo endereço ou use uma expressão regular (comece com \"regex:\") para cobrir vários hosts ou caminhos com uma só regra.\n\nRECURSOS\n✅ Qualquer cor, com transparência\n✅ Faixa em qualquer canto ou moldura em volta da página\n✅ Tamanho de fonte automático ou fixo\n✅ Configuração rápida pelo popup\n✅ Esconda o rótulo de uma página por um momento\n✅ Importe e exporte suas regras em um arquivo JSON\n✅ Mantenha as regras em um arquivo HTTPS hospedado e atualize automaticamente\n✅ Funciona em aplicações de página única\n✅ Disponível em 11 idiomas\n\nENVIRONMENT MARKER FOR TEAMS (OPCIONAL)\nGerencie um único conjunto de regras para todo o time no app web em environmentmarker.io. Conecte o seu navegador com um clique e os rótulos do time aparecem e ficam sempre atualizados. Quando alguém sai do time, o acesso termina. Sem conta, a extensão continua funcionando exatamente como hoje.\n\nNOVIDADES DA VERSÃO 1.3\n• Regras de time opcionais com o Environment Marker for Teams\n• Expressões regulares podem comparar a URL completa, e a regra mais específica vence\n• Os rótulos acompanham a navegação em aplicações de página única\n• Mais rápido com listas grandes de regras\n• Links de ajuda e documentação no popup e nas opções\n\nPRIVACIDADE\nSuas regras e as páginas que você visita ficam no seu navegador. A extensão consulta o Google Firebase só para avisos e disponibilidade de recursos, e o serviço de times só se você conectar uma conta. Leia o aviso de privacidade: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nNo Firefox, você pode desligar os avisos do Firebase na página de Opções ou nas permissões da extensão.\n\nGrátis e de código aberto: https://github.com/geovanneb/envmarker\nAjuda e documentação: https://environmentmarker.io/help", "pt_BR:summary": "Chega de erro em produção. Um rótulo colorido em produção, homologação e dev. Grátis e de código aberto.", "es:now": "Environment Marker pone una etiqueta de color en los sitios que elijas, para que siempre sepas si estás en producción, staging, QA o dev. Se acabó la \"prueba rápida\" en el entorno equivocado.\n\nEn la mayoría de los proyectos, producción, staging y dev se ven exactamente igual. La única diferencia es una dirección pequeña en la barra del navegador, y así es como ocurren los errores. Environment Marker hace que esa diferencia sea imposible de pasar por alto.\n\nCÓMO FUNCIONA\n• Abre un sitio, haz clic en el icono de Environment Marker y crea una etiqueta, por ejemplo PRODUCTION en rojo.\n• La etiqueta aparece en el sitio al instante: una cinta en cualquier esquina o un marco alrededor de toda la página.\n• Identifica un sitio por su dirección o usa una expresión regular (empieza con \"regex:\") para cubrir varios hosts o rutas con una sola regla.\n\nFUNCIONES\n✅ Cualquier color, con transparencia\n✅ Cinta en cualquier esquina o marco alrededor de la página\n✅ Tamaño de letra automático o fijo\n✅ Configuración rápida desde el popup\n✅ Oculta la etiqueta de una página por un momento\n✅ Importa y exporta tus reglas en un archivo JSON\n✅ Guarda tus reglas en un archivo HTTPS alojado y actualízalas automáticamente\n✅ Funciona en aplicaciones de una sola página\n✅ Disponible en 11 idiomas\n\nNOVEDADES DE LA VERSIÓN 1.3\n• Las expresiones regulares pueden comparar la URL completa, y gana la regla más específica\n• Las etiquetas siguen la navegación en aplicaciones de una sola página\n• Más rápida con listas grandes de reglas\n\nPRIVACIDAD\nTus reglas y las páginas que visitas se quedan en tu navegador. La extensión consulta Google Firebase solo para avisos y disponibilidad de funciones, y el servicio de equipos solo si conectas una cuenta. Lee el aviso de privacidad: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nEn Firefox puedes desactivar los avisos de Firebase en la página de Opciones o en los permisos del complemento.\n\nGratis y de código abierto: https://github.com/geovanneb/envmarker", "es:13-12-teams": "Environment Marker pone una etiqueta de color en los sitios que elijas, para que siempre sepas si estás en producción, staging, QA o dev. Se acabó la \"prueba rápida\" en el entorno equivocado.\n\nEn la mayoría de los proyectos, producción, staging y dev se ven exactamente igual. La única diferencia es una dirección pequeña en la barra del navegador, y así es como ocurren los errores. Environment Marker hace que esa diferencia sea imposible de pasar por alto.\n\nCÓMO FUNCIONA\n• Abre un sitio, haz clic en el icono de Environment Marker y crea una etiqueta, por ejemplo PRODUCTION en rojo.\n• La etiqueta aparece en el sitio al instante: una cinta en cualquier esquina o un marco alrededor de toda la página.\n• Identifica un sitio por su dirección o usa una expresión regular (empieza con \"regex:\") para cubrir varios hosts o rutas con una sola regla.\n\nFUNCIONES\n✅ Cualquier color, con transparencia\n✅ Cinta en cualquier esquina o marco alrededor de la página\n✅ Tamaño de letra automático o fijo\n✅ Configuración rápida desde el popup\n✅ Oculta la etiqueta de una página por un momento\n✅ Importa y exporta tus reglas en un archivo JSON\n✅ Guarda tus reglas en un archivo HTTPS alojado y actualízalas automáticamente\n✅ Funciona en aplicaciones de una sola página\n✅ Disponible en 11 idiomas\n\nENVIRONMENT MARKER FOR TEAMS (OPCIONAL)\nGestiona un único conjunto de reglas para todo tu equipo en la aplicación web de environmentmarker.io. Conecta tu navegador con un clic y las etiquetas del equipo aparecen y se mantienen al día. Cuando alguien deja el equipo, su acceso termina. Sin cuenta, la extensión sigue funcionando exactamente como hoy.\n\nNOVEDADES DE LA VERSIÓN 1.3\n• Reglas de equipo opcionales con Environment Marker for Teams\n• Las expresiones regulares pueden comparar la URL completa, y gana la regla más específica\n• Las etiquetas siguen la navegación en aplicaciones de una sola página\n• Más rápida con listas grandes de reglas\n• Enlaces de ayuda y documentación en el popup y en las opciones\n\nPRIVACIDAD\nTus reglas y las páginas que visitas se quedan en tu navegador. La extensión consulta Google Firebase solo para avisos y disponibilidad de funciones, y el servicio de equipos solo si conectas una cuenta. Lee el aviso de privacidad: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nEn Firefox puedes desactivar los avisos de Firebase en la página de Opciones o en los permisos del complemento.\n\nGratis y de código abierto: https://github.com/geovanneb/envmarker\nAyuda y documentación: https://environmentmarker.io/help", "es:summary": "Se acabaron los errores en producción. Una etiqueta de color en producción, staging y dev. Gratis y de código abierto.", "fr:now": "Environment Marker ajoute une étiquette de couleur sur les sites de votre choix, pour savoir à tout moment si vous êtes en production, en préproduction, en QA ou en dev. Fini le « petit test » dans le mauvais environnement.\n\nDans la plupart des projets, la production, la préproduction et le dev se ressemblent trait pour trait. La seule différence est une petite adresse dans la barre du navigateur, et c’est comme ça que les erreurs arrivent. Environment Marker rend cette différence impossible à manquer.\n\nCOMMENT ÇA MARCHE\n• Ouvrez un site, cliquez sur l’icône d’Environment Marker et ajoutez une étiquette, par exemple PRODUCTION en rouge.\n• L’étiquette s’affiche tout de suite sur le site : un ruban dans n’importe quel coin, ou un cadre autour de toute la page.\n• Reconnaissez un site par son adresse, ou utilisez une expression régulière (commencez par « regex: ») pour couvrir plusieurs hôtes ou chemins avec une seule règle.\n\nFONCTIONNALITÉS\n✅ N’importe quelle couleur, avec transparence\n✅ Un ruban dans n’importe quel coin, ou un cadre autour de la page\n✅ Taille de police automatique ou fixe\n✅ Configuration rapide depuis la fenêtre de l’extension\n✅ Masquez l’étiquette d’une page un instant\n✅ Importez et exportez vos règles dans un fichier JSON\n✅ Gardez vos règles dans un fichier HTTPS hébergé, mis à jour automatiquement\n✅ Fonctionne avec les applications monopages\n✅ Disponible en 11 langues\n\nNOUVEAUTÉS DE LA VERSION 1.3\n• Les expressions régulières peuvent comparer l’URL complète, et la règle la plus précise l’emporte\n• Les étiquettes suivent la navigation dans les applications monopages\n• Plus rapide avec de longues listes de règles\n\nCONFIDENTIALITÉ\nVos règles et les pages que vous visitez restent dans votre navigateur. L’extension contacte Google Firebase uniquement pour les annonces et la disponibilité des fonctionnalités, et le service d’équipe uniquement si vous connectez un compte. Lire l’avis de confidentialité : https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nDans Firefox, vous pouvez désactiver les avis Firebase dans la page Options ou dans les permissions du module.\n\nGratuit et open source : https://github.com/geovanneb/envmarker", "fr:13-12-teams": "Environment Marker ajoute une étiquette de couleur sur les sites de votre choix, pour savoir à tout moment si vous êtes en production, en préproduction, en QA ou en dev. Fini le « petit test » dans le mauvais environnement.\n\nDans la plupart des projets, la production, la préproduction et le dev se ressemblent trait pour trait. La seule différence est une petite adresse dans la barre du navigateur, et c’est comme ça que les erreurs arrivent. Environment Marker rend cette différence impossible à manquer.\n\nCOMMENT ÇA MARCHE\n• Ouvrez un site, cliquez sur l’icône d’Environment Marker et ajoutez une étiquette, par exemple PRODUCTION en rouge.\n• L’étiquette s’affiche tout de suite sur le site : un ruban dans n’importe quel coin, ou un cadre autour de toute la page.\n• Reconnaissez un site par son adresse, ou utilisez une expression régulière (commencez par « regex: ») pour couvrir plusieurs hôtes ou chemins avec une seule règle.\n\nFONCTIONNALITÉS\n✅ N’importe quelle couleur, avec transparence\n✅ Un ruban dans n’importe quel coin, ou un cadre autour de la page\n✅ Taille de police automatique ou fixe\n✅ Configuration rapide depuis la fenêtre de l’extension\n✅ Masquez l’étiquette d’une page un instant\n✅ Importez et exportez vos règles dans un fichier JSON\n✅ Gardez vos règles dans un fichier HTTPS hébergé, mis à jour automatiquement\n✅ Fonctionne avec les applications monopages\n✅ Disponible en 11 langues\n\nENVIRONMENT MARKER FOR TEAMS (EN OPTION)\nGérez un seul ensemble de règles pour toute votre équipe dans l’application web sur environmentmarker.io. Connectez votre navigateur en un clic : les étiquettes de l’équipe s’affichent et restent à jour. Quand quelqu’un quitte l’équipe, son accès prend fin. Sans compte, l’extension fonctionne exactement comme aujourd’hui.\n\nNOUVEAUTÉS DE LA VERSION 1.3\n• Règles d’équipe en option avec Environment Marker for Teams\n• Les expressions régulières peuvent comparer l’URL complète, et la règle la plus précise l’emporte\n• Les étiquettes suivent la navigation dans les applications monopages\n• Plus rapide avec de longues listes de règles\n• Liens vers l’aide et la documentation dans la fenêtre et les options\n\nCONFIDENTIALITÉ\nVos règles et les pages que vous visitez restent dans votre navigateur. L’extension contacte Google Firebase uniquement pour les annonces et la disponibilité des fonctionnalités, et le service d’équipe uniquement si vous connectez un compte. Lire l’avis de confidentialité : https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nDans Firefox, vous pouvez désactiver les avis Firebase dans la page Options ou dans les permissions du module.\n\nGratuit et open source : https://github.com/geovanneb/envmarker\nAide et documentation : https://environmentmarker.io/help", "fr:summary": "Fini les erreurs en production. Une étiquette de couleur sur la production, la préproduction et le dev. Gratuit et open source.", "de:now": "Environment Marker zeigt auf den Seiten Ihrer Wahl ein farbiges Label, damit Sie immer wissen, ob Sie in der Produktion, im Staging, in QA oder in Dev sind. Schluss mit dem „schnellen Test“ in der falschen Umgebung.\n\nIn den meisten Projekten sehen Produktion, Staging und Dev genau gleich aus. Der einzige Unterschied ist eine kleine Adresse in der Adressleiste, und genau so passieren Fehler. Environment Marker macht diesen Unterschied unübersehbar.\n\nSO FUNKTIONIERT ES\n• Öffnen Sie eine Seite, klicken Sie auf das Symbol von Environment Marker und legen Sie ein Label an, zum Beispiel PRODUCTION in Rot.\n• Das Label erscheint sofort auf der Seite: als Band in einer beliebigen Ecke oder als Rahmen um die ganze Seite.\n• Erkennen Sie eine Seite an ihrer Adresse, oder nutzen Sie einen regulären Ausdruck (beginnend mit „regex:“), um viele Hosts oder Pfade mit einer Regel abzudecken.\n\nFUNKTIONEN\n✅ Jede Farbe, mit Transparenz\n✅ Ein Band in jeder Ecke oder ein Rahmen um die Seite\n✅ Automatische oder feste Schriftgröße\n✅ Schnellkonfiguration im Popup\n✅ Das Label auf einer Seite kurz ausblenden\n✅ Regeln als JSON-Datei importieren und exportieren\n✅ Regeln in einer gehosteten HTTPS-Datei pflegen und automatisch aktualisieren\n✅ Funktioniert mit Single-Page-Apps\n✅ In 11 Sprachen verfügbar\n\nNEU IN VERSION 1.3\n• Reguläre Ausdrücke können die vollständige URL prüfen, und die genaueste Regel gewinnt\n• Labels folgen der Navigation in Single-Page-Apps\n• Schneller bei langen Regellisten\n\nDATENSCHUTZ\nIhre Regeln und die besuchten Seiten bleiben in Ihrem Browser. Die Erweiterung kontaktiert Google Firebase nur für Hinweise und die Verfügbarkeit von Funktionen, und den Team-Dienst nur, wenn Sie ein Konto verbinden. Zum Datenschutzhinweis: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nIn Firefox können Sie die Firebase-Hinweise auf der Optionsseite oder in den Berechtigungen des Add-ons ausschalten.\n\nKostenlos und Open Source: https://github.com/geovanneb/envmarker", "de:13-12-teams": "Environment Marker zeigt auf den Seiten Ihrer Wahl ein farbiges Label, damit Sie immer wissen, ob Sie in der Produktion, im Staging, in QA oder in Dev sind. Schluss mit dem „schnellen Test“ in der falschen Umgebung.\n\nIn den meisten Projekten sehen Produktion, Staging und Dev genau gleich aus. Der einzige Unterschied ist eine kleine Adresse in der Adressleiste, und genau so passieren Fehler. Environment Marker macht diesen Unterschied unübersehbar.\n\nSO FUNKTIONIERT ES\n• Öffnen Sie eine Seite, klicken Sie auf das Symbol von Environment Marker und legen Sie ein Label an, zum Beispiel PRODUCTION in Rot.\n• Das Label erscheint sofort auf der Seite: als Band in einer beliebigen Ecke oder als Rahmen um die ganze Seite.\n• Erkennen Sie eine Seite an ihrer Adresse, oder nutzen Sie einen regulären Ausdruck (beginnend mit „regex:“), um viele Hosts oder Pfade mit einer Regel abzudecken.\n\nFUNKTIONEN\n✅ Jede Farbe, mit Transparenz\n✅ Ein Band in jeder Ecke oder ein Rahmen um die Seite\n✅ Automatische oder feste Schriftgröße\n✅ Schnellkonfiguration im Popup\n✅ Das Label auf einer Seite kurz ausblenden\n✅ Regeln als JSON-Datei importieren und exportieren\n✅ Regeln in einer gehosteten HTTPS-Datei pflegen und automatisch aktualisieren\n✅ Funktioniert mit Single-Page-Apps\n✅ In 11 Sprachen verfügbar\n\nENVIRONMENT MARKER FOR TEAMS (OPTIONAL)\nVerwalten Sie einen gemeinsamen Satz Regeln für Ihr ganzes Team in der Web-App auf environmentmarker.io. Verbinden Sie Ihren Browser mit einem Klick, und die Labels Ihres Teams erscheinen und bleiben aktuell. Verlässt jemand das Team, endet der Zugriff. Ohne Konto funktioniert die Erweiterung genau wie bisher.\n\nNEU IN VERSION 1.3\n• Optionale Teamregeln mit Environment Marker for Teams\n• Reguläre Ausdrücke können die vollständige URL prüfen, und die genaueste Regel gewinnt\n• Labels folgen der Navigation in Single-Page-Apps\n• Schneller bei langen Regellisten\n• Links zu Hilfe und Doku im Popup und in den Optionen\n\nDATENSCHUTZ\nIhre Regeln und die besuchten Seiten bleiben in Ihrem Browser. Die Erweiterung kontaktiert Google Firebase nur für Hinweise und die Verfügbarkeit von Funktionen, und den Team-Dienst nur, wenn Sie ein Konto verbinden. Zum Datenschutzhinweis: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nIn Firefox können Sie die Firebase-Hinweise auf der Optionsseite oder in den Berechtigungen des Add-ons ausschalten.\n\nKostenlos und Open Source: https://github.com/geovanneb/envmarker\nHilfe und Doku: https://environmentmarker.io/help", "de:summary": "Schluss mit Fehlern in der Produktion. Ein farbiges Label für Produktion, Staging und Dev. Kostenlos und Open Source.", "it:now": "Environment Marker mette un’etichetta colorata sui siti che scegli, così sai sempre se sei in produzione, staging, QA o dev. Basta con il \"test veloce\" nell’ambiente sbagliato.\n\nNella maggior parte dei progetti, produzione, staging e dev sono identici. L’unica differenza è un piccolo indirizzo nella barra del browser, ed è così che nascono gli errori. Environment Marker rende questa differenza impossibile da non notare.\n\nCOME FUNZIONA\n• Apri un sito, clicca sull’icona di Environment Marker e aggiungi un’etichetta, per esempio PRODUCTION in rosso.\n• L’etichetta compare subito sul sito: un nastro in qualsiasi angolo o una cornice intorno all’intera pagina.\n• Riconosci un sito dal suo indirizzo, oppure usa un’espressione regolare (inizia con \"regex:\") per coprire più host o percorsi con una sola regola.\n\nFUNZIONALITÀ\n✅ Qualsiasi colore, con trasparenza\n✅ Un nastro in qualsiasi angolo o una cornice intorno alla pagina\n✅ Dimensione del carattere automatica o fissa\n✅ Configurazione rapida dal popup\n✅ Nascondi per un attimo l’etichetta di una pagina\n✅ Importa ed esporta le regole in un file JSON\n✅ Tieni le regole in un file HTTPS ospitato e aggiornale in automatico\n✅ Funziona con le applicazioni a pagina singola\n✅ Disponibile in 11 lingue\n\nNOVITÀ DELLA VERSIONE 1.3\n• Le espressioni regolari possono confrontare l’URL completo, e vince la regola più specifica\n• Le etichette seguono la navigazione nelle applicazioni a pagina singola\n• Più veloce con lunghe liste di regole\n\nPRIVACY\nLe tue regole e le pagine che visiti restano nel browser. L’estensione contatta Google Firebase solo per avvisi e disponibilità delle funzioni, e il servizio per i team solo se colleghi un account. Leggi l’informativa sulla privacy: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nIn Firefox puoi disattivare gli avvisi di Firebase nella pagina Opzioni o nei permessi del componente aggiuntivo.\n\nGratuito e open source: https://github.com/geovanneb/envmarker", "it:13-12-teams": "Environment Marker mette un’etichetta colorata sui siti che scegli, così sai sempre se sei in produzione, staging, QA o dev. Basta con il \"test veloce\" nell’ambiente sbagliato.\n\nNella maggior parte dei progetti, produzione, staging e dev sono identici. L’unica differenza è un piccolo indirizzo nella barra del browser, ed è così che nascono gli errori. Environment Marker rende questa differenza impossibile da non notare.\n\nCOME FUNZIONA\n• Apri un sito, clicca sull’icona di Environment Marker e aggiungi un’etichetta, per esempio PRODUCTION in rosso.\n• L’etichetta compare subito sul sito: un nastro in qualsiasi angolo o una cornice intorno all’intera pagina.\n• Riconosci un sito dal suo indirizzo, oppure usa un’espressione regolare (inizia con \"regex:\") per coprire più host o percorsi con una sola regola.\n\nFUNZIONALITÀ\n✅ Qualsiasi colore, con trasparenza\n✅ Un nastro in qualsiasi angolo o una cornice intorno alla pagina\n✅ Dimensione del carattere automatica o fissa\n✅ Configurazione rapida dal popup\n✅ Nascondi per un attimo l’etichetta di una pagina\n✅ Importa ed esporta le regole in un file JSON\n✅ Tieni le regole in un file HTTPS ospitato e aggiornale in automatico\n✅ Funziona con le applicazioni a pagina singola\n✅ Disponibile in 11 lingue\n\nENVIRONMENT MARKER FOR TEAMS (FACOLTATIVO)\nGestisci un unico insieme di regole per tutto il team nell’app web su environmentmarker.io. Collega il browser con un clic e le etichette del team compaiono e restano aggiornate. Quando qualcuno lascia il team, il suo accesso termina. Senza account, l’estensione continua a funzionare esattamente come oggi.\n\nNOVITÀ DELLA VERSIONE 1.3\n• Regole del team facoltative con Environment Marker for Teams\n• Le espressioni regolari possono confrontare l’URL completo, e vince la regola più specifica\n• Le etichette seguono la navigazione nelle applicazioni a pagina singola\n• Più veloce con lunghe liste di regole\n• Link ad aiuto e documentazione nel popup e nelle opzioni\n\nPRIVACY\nLe tue regole e le pagine che visiti restano nel browser. L’estensione contatta Google Firebase solo per avvisi e disponibilità delle funzioni, e il servizio per i team solo se colleghi un account. Leggi l’informativa sulla privacy: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nIn Firefox puoi disattivare gli avvisi di Firebase nella pagina Opzioni o nei permessi del componente aggiuntivo.\n\nGratuito e open source: https://github.com/geovanneb/envmarker\nAiuto e documentazione: https://environmentmarker.io/help", "it:summary": "Basta errori in produzione. Un’etichetta colorata su produzione, staging e dev. Gratuito e open source.", "ja:now": "Environment Marker は、指定したサイトに色付きのラベルを表示します。今いるのが本番、ステージング、QA、開発のどの環境か、いつでもすぐにわかります。違う環境での「ちょっとしたテスト」はもう起きません。\n\n多くのプロジェクトでは、本番・ステージング・開発の画面はまったく同じに見えます。違いはブラウザのアドレスバーの小さな URL だけで、ミスはそこから生まれます。Environment Marker なら、その違いを見逃しません。\n\n使い方\n• サイトを開き、Environment Marker のアイコンをクリックしてラベルを追加します。たとえば赤い PRODUCTION。\n• ラベルはすぐにサイトに表示されます。四隅のどこかにリボン、またはページ全体を囲む枠を選べます。\n• サイトはアドレスで指定できます。正規表現（「regex:」で始める）を使えば、複数のホストやパスを 1 つのルールでまとめて指定できます。\n\n主な機能\n✅ 好きな色を、透明度付きで\n✅ 四隅のリボン、またはページを囲む枠\n✅ フォントサイズは自動または固定\n✅ ポップアップからのクイック設定\n✅ ページのラベルを一時的に非表示\n✅ ルールを JSON ファイルでインポート・エクスポート\n✅ HTTPS でホストしたファイルにルールを置いて自動更新\n✅ シングルページアプリにも対応\n✅ 11 言語に対応\n\nバージョン 1.3 の新機能\n• 正規表現で URL 全体を判定でき、より具体的なルールが優先されます\n• シングルページアプリの画面遷移にラベルが追従\n• ルールが多くても高速に動作\n\nプライバシー\nルールと閲覧したページは、ブラウザの中にとどまります。拡張機能が Google Firebase に接続するのは、お知らせと機能の提供状況を確認するときだけです。チームのサービスに接続するのは、アカウントを接続した場合だけです。プライバシー通知：https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nFirefox では、オプションページまたはアドオンの権限で Firebase のお知らせをオフにできます。\n\n無料・オープンソース：https://github.com/geovanneb/envmarker", "ja:13-12-teams": "Environment Marker は、指定したサイトに色付きのラベルを表示します。今いるのが本番、ステージング、QA、開発のどの環境か、いつでもすぐにわかります。違う環境での「ちょっとしたテスト」はもう起きません。\n\n多くのプロジェクトでは、本番・ステージング・開発の画面はまったく同じに見えます。違いはブラウザのアドレスバーの小さな URL だけで、ミスはそこから生まれます。Environment Marker なら、その違いを見逃しません。\n\n使い方\n• サイトを開き、Environment Marker のアイコンをクリックしてラベルを追加します。たとえば赤い PRODUCTION。\n• ラベルはすぐにサイトに表示されます。四隅のどこかにリボン、またはページ全体を囲む枠を選べます。\n• サイトはアドレスで指定できます。正規表現（「regex:」で始める）を使えば、複数のホストやパスを 1 つのルールでまとめて指定できます。\n\n主な機能\n✅ 好きな色を、透明度付きで\n✅ 四隅のリボン、またはページを囲む枠\n✅ フォントサイズは自動または固定\n✅ ポップアップからのクイック設定\n✅ ページのラベルを一時的に非表示\n✅ ルールを JSON ファイルでインポート・エクスポート\n✅ HTTPS でホストしたファイルにルールを置いて自動更新\n✅ シングルページアプリにも対応\n✅ 11 言語に対応\n\nEnvironment Marker for Teams（オプション）\nenvironmentmarker.io の Web アプリで、チーム全員のルールを 1 か所で管理できます。ワンクリックでブラウザを接続すれば、チームのラベルが表示され、常に最新に保たれます。チームを離れたメンバーのアクセスは終了します。アカウントがなくても、拡張機能はこれまでどおり使えます。\n\nバージョン 1.3 の新機能\n• Environment Marker for Teams による、オプションのチームルール\n• 正規表現で URL 全体を判定でき、より具体的なルールが優先されます\n• シングルページアプリの画面遷移にラベルが追従\n• ルールが多くても高速に動作\n• ポップアップとオプションにヘルプとドキュメントへのリンク\n\nプライバシー\nルールと閲覧したページは、ブラウザの中にとどまります。拡張機能が Google Firebase に接続するのは、お知らせと機能の提供状況を確認するときだけです。チームのサービスに接続するのは、アカウントを接続した場合だけです。プライバシー通知：https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nFirefox では、オプションページまたはアドオンの権限で Firebase のお知らせをオフにできます。\n\n無料・オープンソース：https://github.com/geovanneb/envmarker\nヘルプとドキュメント：https://environmentmarker.io/help", "ja:summary": "本番環境でのミスをなくそう。 本番・ステージング・開発環境に色付きラベル。無料でオープンソース。", "ko:now": "Environment Marker는 지정한 사이트에 색깔 라벨을 붙여서, 지금 운영, 스테이징, QA, 개발 중 어느 환경에 있는지 언제나 알 수 있게 해 줍니다. 엉뚱한 환경에서 하는 \"잠깐 테스트\"는 이제 그만.\n\n대부분의 프로젝트에서 운영, 스테이징, 개발 환경은 똑같이 생겼습니다. 차이는 주소창의 작은 URL뿐이고, 실수는 바로 여기서 생깁니다. Environment Marker를 쓰면 그 차이를 놓칠 수 없습니다.\n\n사용 방법\n• 사이트를 열고 Environment Marker 아이콘을 눌러 라벨을 추가하세요. 예: 빨간색 PRODUCTION.\n• 라벨이 바로 사이트에 나타납니다. 모서리 리본이나 페이지 전체 테두리 중에서 고를 수 있어요.\n• 주소로 사이트를 지정하거나, 정규식(\"regex:\"로 시작)으로 여러 호스트나 경로를 규칙 하나로 묶을 수 있습니다.\n\n주요 기능\n✅ 투명도까지 원하는 색상\n✅ 원하는 모서리에 리본, 또는 페이지 테두리\n✅ 글자 크기 자동 또는 고정\n✅ 팝업에서 빠른 설정\n✅ 페이지의 라벨을 잠시 숨기기\n✅ 규칙을 JSON 파일로 가져오기·내보내기\n✅ HTTPS로 호스팅한 파일에 규칙을 두고 자동 업데이트\n✅ 싱글 페이지 앱 지원\n✅ 11개 언어 지원\n\n버전 1.3의 새로운 기능\n• 정규식이 전체 URL과 비교할 수 있고, 가장 구체적인 규칙이 우선\n• 싱글 페이지 앱의 화면 이동을 라벨이 따라감\n• 규칙이 많아도 더 빠르게\n\n개인정보 보호\n규칙과 방문한 페이지는 브라우저 안에 남아 있습니다. 확장 프로그램은 공지와 기능 제공 여부를 확인할 때만 Google Firebase에 연결하고, 계정을 연결한 경우에만 팀 서비스에 연결합니다. 개인정보 처리방침: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nFirefox에서는 옵션 페이지나 부가 기능 권한에서 Firebase 알림을 끌 수 있습니다.\n\n무료 오픈 소스: https://github.com/geovanneb/envmarker", "ko:13-12-teams": "Environment Marker는 지정한 사이트에 색깔 라벨을 붙여서, 지금 운영, 스테이징, QA, 개발 중 어느 환경에 있는지 언제나 알 수 있게 해 줍니다. 엉뚱한 환경에서 하는 \"잠깐 테스트\"는 이제 그만.\n\n대부분의 프로젝트에서 운영, 스테이징, 개발 환경은 똑같이 생겼습니다. 차이는 주소창의 작은 URL뿐이고, 실수는 바로 여기서 생깁니다. Environment Marker를 쓰면 그 차이를 놓칠 수 없습니다.\n\n사용 방법\n• 사이트를 열고 Environment Marker 아이콘을 눌러 라벨을 추가하세요. 예: 빨간색 PRODUCTION.\n• 라벨이 바로 사이트에 나타납니다. 모서리 리본이나 페이지 전체 테두리 중에서 고를 수 있어요.\n• 주소로 사이트를 지정하거나, 정규식(\"regex:\"로 시작)으로 여러 호스트나 경로를 규칙 하나로 묶을 수 있습니다.\n\n주요 기능\n✅ 투명도까지 원하는 색상\n✅ 원하는 모서리에 리본, 또는 페이지 테두리\n✅ 글자 크기 자동 또는 고정\n✅ 팝업에서 빠른 설정\n✅ 페이지의 라벨을 잠시 숨기기\n✅ 규칙을 JSON 파일로 가져오기·내보내기\n✅ HTTPS로 호스팅한 파일에 규칙을 두고 자동 업데이트\n✅ 싱글 페이지 앱 지원\n✅ 11개 언어 지원\n\nEnvironment Marker for Teams (선택 사항)\nenvironmentmarker.io 웹 앱에서 팀 전체의 규칙을 한곳에서 관리하세요. 클릭 한 번으로 브라우저를 연결하면 팀 라벨이 나타나고 항상 최신으로 유지됩니다. 팀을 떠난 사람의 접근은 종료됩니다. 계정이 없어도 확장 프로그램은 지금처럼 그대로 작동합니다.\n\n버전 1.3의 새로운 기능\n• Environment Marker for Teams로 선택형 팀 규칙\n• 정규식이 전체 URL과 비교할 수 있고, 가장 구체적인 규칙이 우선\n• 싱글 페이지 앱의 화면 이동을 라벨이 따라감\n• 규칙이 많아도 더 빠르게\n• 팝업과 옵션에 도움말·문서 링크\n\n개인정보 보호\n규칙과 방문한 페이지는 브라우저 안에 남아 있습니다. 확장 프로그램은 공지와 기능 제공 여부를 확인할 때만 Google Firebase에 연결하고, 계정을 연결한 경우에만 팀 서비스에 연결합니다. 개인정보 처리방침: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nFirefox에서는 옵션 페이지나 부가 기능 권한에서 Firebase 알림을 끌 수 있습니다.\n\n무료 오픈 소스: https://github.com/geovanneb/envmarker\n도움말과 문서: https://environmentmarker.io/help", "ko:summary": "운영 환경 실수는 이제 그만. 운영, 스테이징, 개발 환경에 색깔 라벨을. 무료 오픈 소스.", "ru:now": "Environment Marker добавляет цветную метку на выбранные вами сайты, чтобы вы всегда знали, где находитесь: на продакшене, стейджинге, в QA или на деве. Больше никаких «быстрых тестов» не в том окружении.\n\nВ большинстве проектов продакшен, стейджинг и дев выглядят одинаково. Разница только в небольшом адресе в строке браузера, и именно так случаются ошибки. С Environment Marker эту разницу невозможно не заметить.\n\nКАК ЭТО РАБОТАЕТ\n• Откройте сайт, нажмите на значок Environment Marker и добавьте метку, например красную PRODUCTION.\n• Метка сразу появляется на сайте: лента в любом углу или рамка вокруг всей страницы.\n• Указывайте сайт по адресу или используйте регулярное выражение (начните с «regex:»), чтобы охватить много хостов или путей одним правилом.\n\nВОЗМОЖНОСТИ\n✅ Любой цвет, с прозрачностью\n✅ Лента в любом углу или рамка вокруг страницы\n✅ Автоматический или фиксированный размер шрифта\n✅ Быстрая настройка во всплывающем окне\n✅ Временно скрыть метку на странице\n✅ Импорт и экспорт правил в файле JSON\n✅ Правила в размещённом HTTPS-файле с автоматическим обновлением\n✅ Работает в одностраничных приложениях\n✅ 11 языков интерфейса\n\nЧТО НОВОГО В ВЕРСИИ 1.3\n• Регулярные выражения проверяют полный URL, побеждает самое точное правило\n• Метки следуют за навигацией в одностраничных приложениях\n• Быстрее работает с большими списками правил\n\nКОНФИДЕНЦИАЛЬНОСТЬ\nВаши правила и посещённые страницы остаются в браузере. Расширение обращается к Google Firebase только за уведомлениями и сведениями о доступности функций, а к командному сервису только если вы подключили учётную запись. Уведомление о конфиденциальности: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nВ Firefox уведомления Firebase можно отключить на странице настроек или в разрешениях дополнения.\n\nБесплатно и с открытым кодом: https://github.com/geovanneb/envmarker", "ru:13-12-teams": "Environment Marker добавляет цветную метку на выбранные вами сайты, чтобы вы всегда знали, где находитесь: на продакшене, стейджинге, в QA или на деве. Больше никаких «быстрых тестов» не в том окружении.\n\nВ большинстве проектов продакшен, стейджинг и дев выглядят одинаково. Разница только в небольшом адресе в строке браузера, и именно так случаются ошибки. С Environment Marker эту разницу невозможно не заметить.\n\nКАК ЭТО РАБОТАЕТ\n• Откройте сайт, нажмите на значок Environment Marker и добавьте метку, например красную PRODUCTION.\n• Метка сразу появляется на сайте: лента в любом углу или рамка вокруг всей страницы.\n• Указывайте сайт по адресу или используйте регулярное выражение (начните с «regex:»), чтобы охватить много хостов или путей одним правилом.\n\nВОЗМОЖНОСТИ\n✅ Любой цвет, с прозрачностью\n✅ Лента в любом углу или рамка вокруг страницы\n✅ Автоматический или фиксированный размер шрифта\n✅ Быстрая настройка во всплывающем окне\n✅ Временно скрыть метку на странице\n✅ Импорт и экспорт правил в файле JSON\n✅ Правила в размещённом HTTPS-файле с автоматическим обновлением\n✅ Работает в одностраничных приложениях\n✅ 11 языков интерфейса\n\nENVIRONMENT MARKER FOR TEAMS (ПО ЖЕЛАНИЮ)\nУправляйте одним набором правил для всей команды в веб-приложении на environmentmarker.io. Подключите браузер одним щелчком, и метки команды появятся и будут всегда актуальны. Когда человек уходит из команды, его доступ прекращается. Без учётной записи расширение работает точно так же, как раньше.\n\nЧТО НОВОГО В ВЕРСИИ 1.3\n• Командные правила по желанию с Environment Marker for Teams\n• Регулярные выражения проверяют полный URL, побеждает самое точное правило\n• Метки следуют за навигацией в одностраничных приложениях\n• Быстрее работает с большими списками правил\n• Ссылки на справку и документацию во всплывающем окне и в настройках\n\nКОНФИДЕНЦИАЛЬНОСТЬ\nВаши правила и посещённые страницы остаются в браузере. Расширение обращается к Google Firebase только за уведомлениями и сведениями о доступности функций, а к командному сервису только если вы подключили учётную запись. Уведомление о конфиденциальности: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nВ Firefox уведомления Firebase можно отключить на странице настроек или в разрешениях дополнения.\n\nБесплатно и с открытым кодом: https://github.com/geovanneb/envmarker\nСправка и документация: https://environmentmarker.io/help", "ru:summary": "Больше никаких ошибок в продакшене. Цветная метка на продакшене, стейджинге и деве. Бесплатно и с открытым кодом.", "vi:now": "Environment Marker gắn nhãn màu lên các trang bạn chọn, để bạn luôn biết mình đang ở production, staging, QA hay dev. Không còn cảnh \"thử nhanh một chút\" nhầm môi trường.\n\nTrong hầu hết dự án, production, staging và dev trông y hệt nhau. Điểm khác duy nhất là một địa chỉ nhỏ trên thanh trình duyệt, và sai sót bắt đầu từ đó. Với Environment Marker, bạn không thể bỏ lỡ sự khác biệt ấy.\n\nCÁCH HOẠT ĐỘNG\n• Mở một trang, bấm vào biểu tượng Environment Marker và thêm nhãn, ví dụ PRODUCTION màu đỏ.\n• Nhãn hiện ngay trên trang: một dải nhãn ở bất kỳ góc nào, hoặc một khung bao quanh cả trang.\n• Nhận diện trang theo địa chỉ, hoặc dùng biểu thức chính quy (bắt đầu bằng \"regex:\") để áp dụng một quy tắc cho nhiều host hoặc đường dẫn.\n\nTÍNH NĂNG\n✅ Mọi màu sắc, có độ trong suốt\n✅ Dải nhãn ở bất kỳ góc nào, hoặc khung quanh trang\n✅ Cỡ chữ tự động hoặc cố định\n✅ Cấu hình nhanh từ cửa sổ bật lên\n✅ Tạm ẩn nhãn trên một trang\n✅ Nhập và xuất quy tắc bằng tệp JSON\n✅ Lưu quy tắc trong tệp HTTPS trực tuyến và tự động cập nhật\n✅ Hoạt động với ứng dụng một trang\n✅ Hỗ trợ 11 ngôn ngữ\n\nCÓ GÌ MỚI TRONG PHIÊN BẢN 1.3\n• Biểu thức chính quy có thể so khớp toàn bộ URL, và quy tắc cụ thể nhất sẽ được ưu tiên\n• Nhãn đi theo điều hướng trong ứng dụng một trang\n• Nhanh hơn với danh sách quy tắc dài\n\nQUYỀN RIÊNG TƯ\nQuy tắc của bạn và các trang bạn truy cập vẫn nằm trong trình duyệt. Tiện ích chỉ kết nối Google Firebase để nhận thông báo và biết tính năng nào đang có, và chỉ kết nối dịch vụ nhóm khi bạn kết nối tài khoản. Đọc thông báo quyền riêng tư: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nTrên Firefox, bạn có thể tắt thông báo Firebase trong trang Tùy chọn hoặc trong quyền của tiện ích.\n\nMiễn phí và mã nguồn mở: https://github.com/geovanneb/envmarker", "vi:13-12-teams": "Environment Marker gắn nhãn màu lên các trang bạn chọn, để bạn luôn biết mình đang ở production, staging, QA hay dev. Không còn cảnh \"thử nhanh một chút\" nhầm môi trường.\n\nTrong hầu hết dự án, production, staging và dev trông y hệt nhau. Điểm khác duy nhất là một địa chỉ nhỏ trên thanh trình duyệt, và sai sót bắt đầu từ đó. Với Environment Marker, bạn không thể bỏ lỡ sự khác biệt ấy.\n\nCÁCH HOẠT ĐỘNG\n• Mở một trang, bấm vào biểu tượng Environment Marker và thêm nhãn, ví dụ PRODUCTION màu đỏ.\n• Nhãn hiện ngay trên trang: một dải nhãn ở bất kỳ góc nào, hoặc một khung bao quanh cả trang.\n• Nhận diện trang theo địa chỉ, hoặc dùng biểu thức chính quy (bắt đầu bằng \"regex:\") để áp dụng một quy tắc cho nhiều host hoặc đường dẫn.\n\nTÍNH NĂNG\n✅ Mọi màu sắc, có độ trong suốt\n✅ Dải nhãn ở bất kỳ góc nào, hoặc khung quanh trang\n✅ Cỡ chữ tự động hoặc cố định\n✅ Cấu hình nhanh từ cửa sổ bật lên\n✅ Tạm ẩn nhãn trên một trang\n✅ Nhập và xuất quy tắc bằng tệp JSON\n✅ Lưu quy tắc trong tệp HTTPS trực tuyến và tự động cập nhật\n✅ Hoạt động với ứng dụng một trang\n✅ Hỗ trợ 11 ngôn ngữ\n\nENVIRONMENT MARKER FOR TEAMS (TÙY CHỌN)\nQuản lý một bộ quy tắc chung cho cả nhóm trong ứng dụng web tại environmentmarker.io. Kết nối trình duyệt chỉ với một cú bấm, nhãn của nhóm sẽ hiện ra và luôn được cập nhật. Khi ai đó rời nhóm, quyền truy cập của họ kết thúc. Không cần tài khoản, tiện ích vẫn hoạt động y như hiện nay.\n\nCÓ GÌ MỚI TRONG PHIÊN BẢN 1.3\n• Quy tắc nhóm tùy chọn với Environment Marker for Teams\n• Biểu thức chính quy có thể so khớp toàn bộ URL, và quy tắc cụ thể nhất sẽ được ưu tiên\n• Nhãn đi theo điều hướng trong ứng dụng một trang\n• Nhanh hơn với danh sách quy tắc dài\n• Liên kết đến trợ giúp và tài liệu trong cửa sổ bật lên và trang tùy chọn\n\nQUYỀN RIÊNG TƯ\nQuy tắc của bạn và các trang bạn truy cập vẫn nằm trong trình duyệt. Tiện ích chỉ kết nối Google Firebase để nhận thông báo và biết tính năng nào đang có, và chỉ kết nối dịch vụ nhóm khi bạn kết nối tài khoản. Đọc thông báo quyền riêng tư: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\nTrên Firefox, bạn có thể tắt thông báo Firebase trong trang Tùy chọn hoặc trong quyền của tiện ích.\n\nMiễn phí và mã nguồn mở: https://github.com/geovanneb/envmarker\nTrợ giúp và tài liệu: https://environmentmarker.io/help", "vi:summary": "Không còn sai sót trên production. Nhãn màu trên production, staging và dev. Miễn phí và mã nguồn mở.", "zh_CN:now": "Environment Marker 会在你指定的网站上显示彩色标签，让你随时知道自己是在生产、预发布、测试还是开发环境。再也不会在错误的环境里\"随手测一下\"。\n\n在大多数项目里，生产、预发布和开发环境看起来一模一样。唯一的区别只是地址栏里一小段网址，而错误往往就是这样发生的。有了 Environment Marker，这个区别一目了然。\n\n使用方法\n• 打开网站，点击 Environment Marker 图标，添加一个标签，比如红色的 PRODUCTION。\n• 标签会立即显示在网站上：可以是任意角落的丝带，也可以是整页的边框。\n• 可以按地址匹配网站，也可以用正则表达式（以\"regex:\"开头），用一条规则覆盖多个主机或路径。\n\n主要功能\n✅ 任意颜色，支持透明度\n✅ 任意角落的丝带，或整页边框\n✅ 字号自动或固定\n✅ 在弹出窗口中快速设置\n✅ 临时隐藏某个页面的标签\n✅ 以 JSON 文件导入和导出规则\n✅ 将规则放在 HTTPS 托管文件中并自动更新\n✅ 支持单页应用\n✅ 支持 11 种语言\n\n1.3 版本新功能\n• 正则表达式可以匹配完整网址，最具体的规则优先\n• 标签会跟随单页应用的页面切换\n• 规则很多时也更快\n\n隐私\n你的规则和访问的页面都保留在浏览器中。扩展只会为了获取通知和功能开放情况而连接 Google Firebase，只有在你连接账号后才会连接团队服务。阅读隐私声明：https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\n在 Firefox 中，你可以在选项页面或附加组件权限中关闭 Firebase 通知。\n\n免费开源：https://github.com/geovanneb/envmarker", "zh_CN:13-12-teams": "Environment Marker 会在你指定的网站上显示彩色标签，让你随时知道自己是在生产、预发布、测试还是开发环境。再也不会在错误的环境里\"随手测一下\"。\n\n在大多数项目里，生产、预发布和开发环境看起来一模一样。唯一的区别只是地址栏里一小段网址，而错误往往就是这样发生的。有了 Environment Marker，这个区别一目了然。\n\n使用方法\n• 打开网站，点击 Environment Marker 图标，添加一个标签，比如红色的 PRODUCTION。\n• 标签会立即显示在网站上：可以是任意角落的丝带，也可以是整页的边框。\n• 可以按地址匹配网站，也可以用正则表达式（以\"regex:\"开头），用一条规则覆盖多个主机或路径。\n\n主要功能\n✅ 任意颜色，支持透明度\n✅ 任意角落的丝带，或整页边框\n✅ 字号自动或固定\n✅ 在弹出窗口中快速设置\n✅ 临时隐藏某个页面的标签\n✅ 以 JSON 文件导入和导出规则\n✅ 将规则放在 HTTPS 托管文件中并自动更新\n✅ 支持单页应用\n✅ 支持 11 种语言\n\nENVIRONMENT MARKER FOR TEAMS（可选）\n在 environmentmarker.io 的网页应用中，为整个团队统一管理一套规则。一键连接浏览器，团队的标签就会出现并保持最新。成员离开团队后，其访问权限即终止。不注册账号，扩展也会像现在一样正常使用。\n\n1.3 版本新功能\n• 通过 Environment Marker for Teams 使用可选的团队规则\n• 正则表达式可以匹配完整网址，最具体的规则优先\n• 标签会跟随单页应用的页面切换\n• 规则很多时也更快\n• 弹出窗口和选项页中新增帮助与文档链接\n\n隐私\n你的规则和访问的页面都保留在浏览器中。扩展只会为了获取通知和功能开放情况而连接 Google Firebase，只有在你连接账号后才会连接团队服务。阅读隐私声明：https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md\n在 Firefox 中，你可以在选项页面或附加组件权限中关闭 Firebase 通知。\n\n免费开源：https://github.com/geovanneb/envmarker\n帮助与文档：https://environmentmarker.io/help", "zh_CN:summary": "告别生产环境误操作。 在生产、预发布和开发环境显示彩色标签。免费且开源。"};
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const b = document.getElementById('buffer'); b.value = text; b.select();
+    return document.execCommand('copy');
+  }
+}
+document.querySelectorAll('.copy').forEach((btn) => btn.addEventListener('click', async (e) => {
+  e.preventDefault(); e.stopPropagation();
+  if (await copyText(TEXTS[btn.dataset.key])) {
+    const label = btn.textContent; btn.textContent = 'Copiado'; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 1800);
+  }
+}));
+const KEY = 'em-amo-guide-1.3.1';
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+const boxes = [...document.querySelectorAll('[data-done]')];
+function progress() {
+  const done = boxes.filter((b) => b.checked).length;
+  document.getElementById('progress').textContent = `Progresso: ${done} de ${boxes.length} etapas marcadas`;
+}
+boxes.forEach((b) => {
+  b.checked = !!saved[b.dataset.done];
+  b.addEventListener('click', (e) => e.stopPropagation());
+  b.addEventListener('change', () => { saved[b.dataset.done] = b.checked; localStorage.setItem(KEY, JSON.stringify(saved)); progress(); });
+});
+progress();
+</script>
+</main></body></html>

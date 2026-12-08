@@ -103,6 +103,8 @@ gulp.task('process-firebase-config', gulp.series(async () => {
 // keeps https://environmentmarker.io; a DEV build sets ENVMARKER_SITE_URL to
 // the protected dev copy so DEV points to DEV (27/11/2026).
 const SITE_URL = 'https://environmentmarker.io';
+const PRODUCTION_APP = 'https://app.environmentmarker.io';
+const PRODUCTION_API = 'https://us-central1-environment-marker-app.cloudfunctions.net';
 function siteUrl() {
   const value = (process.env.ENVMARKER_SITE_URL || '').replace(/\/+$/, '');
   if (!value) return SITE_URL;
@@ -233,10 +235,13 @@ async function verifyEnvironmentLinks() {
   const site = siteUrl();
   const custom = site !== SITE_URL || process.env.ENVMARKER_API_BASE || process.env.ENVMARKER_APP_ORIGIN;
   if (!custom) return;
+  // A production address chosen on purpose is not a leak: the go-live smoke
+  // build points at the prelaunch app and site with the production API.
+  const env = resolveEnv(process.env.ENVMARKER_API_BASE, process.env.ENVMARKER_APP_ORIGIN);
   const production = [];
   if (site !== SITE_URL) production.push(SITE_URL);
-  if (process.env.ENVMARKER_APP_ORIGIN) production.push('https://app.environmentmarker.io');
-  if (process.env.ENVMARKER_API_BASE) production.push('https://us-central1-environment-marker-app.cloudfunctions.net');
+  if (env && !env.appOrigins.includes(PRODUCTION_APP)) production.push(PRODUCTION_APP);
+  if (env && env.apiBase !== PRODUCTION_API) production.push(PRODUCTION_API);
   const offenders = [];
   for (const dir of ['html', 'scripts']) {
     const entries = await fs.readdir(`${DIST}/${dir}`, { withFileTypes: true });
