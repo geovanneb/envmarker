@@ -16,7 +16,7 @@ cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 APP_NAME="Environment Marker"
 BUNDLE_ID="io.environmentmarker.Environment-Marker-Ext"
-BUILD_NUMBER=4 # Published predecessor: 1.2.1 (3).
+BUILD_NUMBER=5 # Published predecessor: 1.3.1 (4).
 
 command -v xcrun >/dev/null || { echo "Safari packaging needs macOS with Xcode." >&2; exit 1; }
 
