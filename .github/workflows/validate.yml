@@ -39,7 +39,7 @@ jobs:
       - run: npm run package:opera
       - run: npm run package:firefox
       - run: npm audit --audit-level=high
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: packages
           path: package/*.zip

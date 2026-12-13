@@ -71,7 +71,7 @@ jobs:
       - run: node build/verify-store.mjs chrome edge opera firefox
       - run: bash build/package-firefox-source.sh
       - run: npm run check:compat
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: packages-web
           path: package/*.zip
@@ -98,7 +98,7 @@ jobs:
         run: node build/write-firebase-config.mjs
       - run: npm run package:safari
       - run: node build/verify-store.mjs safari-xcode
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: packages-safari
           path: package/*.zip
