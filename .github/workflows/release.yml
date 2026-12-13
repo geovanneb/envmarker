@@ -111,7 +111,7 @@ jobs:
     permissions:
       contents: write # create the GitHub release
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: packages-*
           merge-multiple: true
@@ -133,7 +133,7 @@ jobs:
     timeout-minutes: 15
     environment: chrome-web-store # required reviewer approves before this runs
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: packages-web
           path: package
