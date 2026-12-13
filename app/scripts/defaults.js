@@ -1,14 +1,20 @@
 // First-run settings shared by every part of the extension (background,
 // content script, popup and options). Classic script: one global function.
 
-/** A fresh copy of the default local state (the published example rule). */
+/**
+ * A fresh copy of the default local state (the published example rule).
+ * The example points at example.com (13/12/2026): with environmentmarker.io
+ * it matched, as plain text, our own site, web app, help and status page,
+ * so every new install saw an EXAMPLE ribbon over them until the person
+ * deleted it.
+ */
 function envmarkerDefaultState() {
 	return {
 		last_update: new Date().getTime(),
 		env_settings: [{
 			uuid: '0ac126c8-9aff-452b-b76c-941104854128',
 			name: 'EXAMPLE',
-			address: 'environmentmarker.io',
+			address: 'example.com',
 			color: 'rgba(0, 85, 188, 1)',
 			position: 1
 		}],

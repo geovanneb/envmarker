@@ -179,6 +179,28 @@ test('support: on a frameset page the label goes on <html>, not inside <frameset
   dom.window.close();
 });
 
+// 13/12/2026, launch day: the first-run example pointed at
+// environmentmarker.io and, as plain text, labeled our own site, web app,
+// help and status page in every new install.
+test('first run: the example rule never labels our own sites', () => {
+  const {w, dom, load} = setup();
+  load('scripts/matcher.js');
+  const local = w.EnvMatcher.compile(w.envmarkerDefaultState().env_settings, 'local');
+  assert.equal(local.length, 1);
+  for (const href of [
+    'https://environmentmarker.io/',
+    'https://environmentmarker.io/pt-BR/pricing',
+    'https://app.environmentmarker.io/auth/login',
+    'https://status.environmentmarker.io/',
+    'https://www.google.com/search?q=environmentmarker.io',
+  ]) {
+    assert.equal(w.EnvMatcher.findMatch([], local, href, new URL(href).hostname), null, href);
+  }
+  // It still shows what a rule does, on a domain nobody works on.
+  assert.ok(w.EnvMatcher.findMatch([], local, 'https://example.com/', 'example.com'));
+  dom.window.close();
+});
+
 // 04/09/2026, "Bug in import function / first row / example": the file's
 // first rule had the example's id (edited from the example in another
 // browser), and the untouched example's ribbon replaced the imported frame.
