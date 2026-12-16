@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@eastdesire/jscolor": "^2.5.2",
-    "firebase": "^13.4.0",
+    "firebase": "^13.5.0",
     "textfit": "^2.4.0"
   },
   "engines": {
