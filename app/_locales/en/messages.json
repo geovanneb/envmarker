@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "Privacy notice"
+  },
+  "__TeamShareOffer__": {
+    "message": "Sharing this file by hand? With a team account, every rule change reaches your teammates' browsers on its own."
+  },
+  "__TeamShareTrial__": {
+    "message": "Try Team free for 30 days"
+  },
+  "__WhatsNewTitle__": {
+    "message": "What's new in Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "New for teams"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Give your whole team the same labels"
+  },
+  "__WhatsNewLead__": {
+    "message": "Your labels keep working exactly as before. If your team shares environments, a team account keeps everyone's rules in sync."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Change a rule once and it reaches every teammate's browser on its own. No more exported files."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Production looks like production for everyone, on every computer."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "When someone leaves the team, their access ends."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Try Team free for 30 days"
+  },
+  "__WhatsNewClose__": {
+    "message": "Keep using it on my own"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Invited teammates join for free. The extension stays free without an account."
   }
 }

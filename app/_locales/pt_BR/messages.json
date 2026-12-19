@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "Aviso de privacidade"
+  },
+  "__TeamShareOffer__": {
+    "message": "Compartilhando este arquivo na mão? Com uma conta de time, cada mudança de regra chega sozinha ao navegador dos seus colegas."
+  },
+  "__TeamShareTrial__": {
+    "message": "Teste o Team grátis por 30 dias"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Novidades do Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Novo para times"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Dê ao time inteiro os mesmos rótulos"
+  },
+  "__WhatsNewLead__": {
+    "message": "Seus rótulos continuam funcionando como antes. Se o seu time compartilha ambientes, uma conta de time mantém as regras de todos iguais."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Mude uma regra uma vez e ela chega sozinha ao navegador de cada colega. Chega de arquivo exportado."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Produção parece produção para todo mundo, em qualquer computador."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Quando alguém sai do time, o acesso termina."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Teste o Team grátis por 30 dias"
+  },
+  "__WhatsNewClose__": {
+    "message": "Continuar usando sozinho"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Colegas convidados entram de graça. A extensão continua grátis sem conta."
   }
 }

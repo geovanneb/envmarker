@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "Informativa sulla privacy"
+  },
+  "__TeamShareOffer__": {
+    "message": "Condividi questo file a mano? Con un account di team, ogni modifica alle regole arriva da sola nei browser dei tuoi colleghi."
+  },
+  "__TeamShareTrial__": {
+    "message": "Prova Team gratis per 30 giorni"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Novità di Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Novità per i team"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Le stesse etichette per tutto il team"
+  },
+  "__WhatsNewLead__": {
+    "message": "Le tue etichette funzionano esattamente come prima. Se il tuo team condivide ambienti, un account di team mantiene sincronizzate le regole di tutti."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Modifica una regola una volta e arriva da sola nel browser di ogni collega. Niente più file esportati."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "La produzione sembra produzione per tutti, su ogni computer."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Quando qualcuno lascia il team, il suo accesso termina."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Prova Team gratis per 30 giorni"
+  },
+  "__WhatsNewClose__": {
+    "message": "Continua a usarla da solo"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "I colleghi invitati partecipano gratis. L’estensione resta gratuita senza account."
   }
 }

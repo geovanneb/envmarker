@@ -234,3 +234,7 @@ body#options {
 .team-rules-table th:nth-child(3) { width: 34%; }
 .team-rules-table td:nth-child(2) { overflow-wrap: anywhere; }
 .team-corner-picker { width: 100%; max-width: 100%; }
+
+/* Team trial offer in Import/Export (19/12/2026). */
+.team-share-offer { margin: 0 0 var(--s4); padding: 10px 14px; border: 1px solid var(--em-border); border-radius: var(--em-radius-card); background: #f8f9fc; }
+.team-share-offer p { margin: 0 0 6px; color: var(--em-heading); }

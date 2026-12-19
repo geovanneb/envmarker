@@ -77,8 +77,8 @@ function openPage(htmlFile, scripts, fake, {beforeScripts} = {}) {
   return {w, dom, $: (id) => w.document.getElementById(id)};
 }
 
-const POPUP = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/matcher.js', 'scripts/managed.js', 'scripts/popup.js'];
-const OPTIONS = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/options.js'];
+const POPUP = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/matcher.js', 'scripts/managed.js', 'scripts/whatsnew.js', 'scripts/popup.js'];
+const OPTIONS = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/whatsnew.js', 'scripts/options.js'];
 
 // --- popup ---------------------------------------------------------------------
 
@@ -238,7 +238,7 @@ test('popup: the full start-up wires links, the dismiss label and alert messages
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
   w.set_initial_config();
   assert.equal($('team-promo-dismiss').getAttribute('aria-label'), 'Agora não');
-  assert.equal($('team-learn').href, 'https://environmentmarker.io/');
+  assert.equal($('team-learn').href, 'https://environmentmarker.io/?utm_source=extension&utm_medium=popup_card&utm_campaign=team_trial');
   assert.equal($('notifications-container').querySelector('.alert-warning').textContent, 'Heads up');
   dom.window.close();
 });
@@ -1489,4 +1489,137 @@ test('Firefox with Firebase off opens the team offer at go-live (13/12/2026 09:0
   await flush(12);
   assert.equal(outage.local.team_launch_enabled, false);
   page.dom.window.close();
+});
+
+// --- team trial announcement (19/12/2026) -------------------------------------
+// "What's new" tab once after the update and a "NEW" badge, both behind
+// Remote Config switches (off by default), never for a connected browser.
+// Nothing is measured in the extension: links carry utm_* values.
+
+function remoteConfig(values) {
+  return {
+    initializeApp() {},
+    remoteConfig() {
+      return {settings: {}, fetchAndActivate: async () => true,
+        getString: (key) => key in values ? values[key] : (key === 'alert_messages' ? JSON.stringify({messages: []}) : 'false')};
+    },
+  };
+}
+
+function withBadge(fake) {
+  fake.badge = [];
+  fake.chrome.action = {setBadgeText(o) { fake.badge.push(o.text); }, setBadgeBackgroundColor() {}};
+  return fake;
+}
+
+const FIREBASE = JSON.stringify({apiKey: 'test-key', projectId: 'p'});
+const ON = {team_launch_enabled: 'true', whats_new_tab: 'true', new_badge: 'true'};
+
+test('announcement: after an update, the tab opens once and the badge says NEW', async () => {
+  const fake = withBadge(fakeChrome());
+  const page = worker(fake, {firebaseConfig: FIREBASE, firebase: remoteConfig(ON)});
+  fake.listeners.installed({reason: 'update', previousVersion: '1.3.3'});
+  await flush(12);
+  assert.deepEqual(fake.calls.created, ['chrome-extension://ext/html/whats-new.html']);
+  assert.equal(fake.local.whats_new_seen, 'team-trial-2026-12');
+  assert.equal(fake.badge[fake.badge.length - 1], 'NEW');
+  // Another update, a restart or an hourly refresh never opens it again.
+  fake.listeners.installed({reason: 'update', previousVersion: '1.4.0'});
+  fake.listeners.startup();
+  await flush(12);
+  assert.equal(fake.calls.created.length, 1);
+  page.dom.window.close();
+});
+
+test('announcement: a first install, switches off or a connected browser see nothing', async () => {
+  const cases = [
+    [{reason: 'install'}, ON, {}],
+    [{reason: 'update'}, {team_launch_enabled: 'true'}, {}],
+    [{reason: 'update'}, {...ON, team_launch_enabled: 'false'}, {}],
+  ];
+  for (const [details, values, local] of cases) {
+    const fake = withBadge(fakeChrome({local}));
+    const page = worker(fake, {firebaseConfig: FIREBASE, firebase: remoteConfig(values)});
+    fake.listeners.installed(details);
+    await flush(12);
+    assert.deepEqual(fake.calls.created, [], JSON.stringify([details, values, local]));
+    assert.notEqual(fake.badge[fake.badge.length - 1], 'NEW');
+    page.dom.window.close();
+  }
+});
+
+test('announcement: a browser connected to a team never gets the tab or the badge', () => {
+  const fake = fakeChrome();
+  const page = worker(fake);
+  const W = page.w.EnvWhatsNew;
+  const state = W.readState({team_launch_enabled: true, whats_new_tab: true, new_badge: true,
+    whats_new_pending: W.ANNOUNCEMENT_ID, managed_state: {uid: 'u1'}});
+  assert.equal(state.connected, true);
+  assert.equal(W.shouldOpenTab(state), false);
+  assert.equal(W.badgeText(state), '');
+  assert.equal(W.shouldOpenTab({...state, connected: false}), true);
+  assert.equal(W.badgeText({...state, connected: false}), 'NEW');
+  page.dom.window.close();
+});
+
+test('announcement: Firefox opt-out turns both switches off', async () => {
+  const fake = withBadge(fakeChrome({local: {whats_new_tab: true, new_badge: true, team_launch_enabled: true}}));
+  const page = worker(fake);
+  await page.w.stopRemoteConfig(true);
+  assert.equal(fake.local.whats_new_tab, false);
+  assert.equal(fake.local.new_badge, false);
+  assert.notEqual(fake.badge[fake.badge.length - 1], 'NEW');
+  page.dom.window.close();
+});
+
+test('announcement: opening the popup clears the badge for good', async () => {
+  const fake = withBadge(fakeChrome({local: {team_launch_enabled: true, new_badge: true, whats_new_pending: 'team-trial-2026-12'}}));
+  const {dom, $} = openPage('html/popup.html', POPUP, fake);
+  dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+  await flush();
+  assert.equal(fake.local.new_badge_seen, 'team-trial-2026-12');
+  assert.equal(fake.badge[fake.badge.length - 1], '');
+  // The popup links are tagged so the site counts the clicks.
+  assert.match($('team-learn').getAttribute('href'), /utm_source=extension&utm_medium=popup_card&utm_campaign=team_trial$/);
+  assert.match($('team-cta-learn').getAttribute('href'), /utm_medium=popup_footer/);
+  dom.window.close();
+});
+
+test('options: Import/Export offers the team trial after the launch, never when connected', async () => {
+  for (const [local, visible] of [[{team_launch_enabled: true}, true], [{}, false],
+    [{team_launch_enabled: true, managed_state: {uid: 'u1', status: 'ok', config: {organizations: []}}}, false]]) {
+    const fake = fakeChrome({local, runtimeReply: () => ({state: local.managed_state || null})});
+    const {dom, $} = openPage('html/options.html', OPTIONS, fake);
+    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    await flush();
+    assert.equal($('team-share-offer').hidden, !visible, JSON.stringify(local));
+    if (visible) {
+      assert.equal($('team-share-trial').href,
+        'https://app.environmentmarker.io/auth/signup?plan=team&utm_source=extension&utm_medium=export&utm_campaign=team_trial');
+      assert.equal($('team-share-trial').target, '_blank');
+    }
+    dom.window.close();
+  }
+});
+
+test('whats-new page: localized, links to the trial and closes', () => {
+  const fake = fakeChrome({messages: {__WhatsNewHeading__: 'Heading in your language'}});
+  fake.chrome.i18n.getUILanguage = () => 'ja';
+  const {w, $} = openPage('html/whats-new.html',
+    ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/whatsnew.js', 'scripts/whats-new-page.js'], fake);
+  assert.equal(w.document.querySelector('h1').textContent, 'Heading in your language');
+  assert.equal(w.document.documentElement.lang, 'ja');
+  assert.match($('whats-new-trial').href, /\/auth\/signup\?plan=team&utm_source=extension&utm_medium=whats_new&utm_campaign=team_trial$/);
+  $('whats-new-close').click();
+  assert.equal(w.closed, true);
+});
+
+test('announcement: every extension language has the new words', () => {
+  const keys = ['__TeamShareOffer__', '__TeamShareTrial__', '__WhatsNewTitle__', '__WhatsNewEyebrow__', '__WhatsNewHeading__',
+    '__WhatsNewLead__', '__WhatsNewPoint1__', '__WhatsNewPoint2__', '__WhatsNewPoint3__', '__WhatsNewTrial__',
+    '__WhatsNewClose__', '__WhatsNewFootnote__'];
+  for (const locale of fs.readdirSync(path.join(APP, '_locales'))) {
+    const messages = JSON.parse(fs.readFileSync(path.join(APP, '_locales', locale, 'messages.json'), 'utf8'));
+    for (const key of keys) assert.ok(messages[key] && messages[key].message, `${locale} ${key}`);
+  }
 });

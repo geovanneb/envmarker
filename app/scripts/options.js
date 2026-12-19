@@ -644,12 +644,23 @@ function update_local_count() {
 		'(' + document.querySelectorAll('#tbody tr').length + ')';
 }
 
+// Import/Export is where people share rules with colleagues by hand: the
+// moment a team account saves them work. Shown after the launch, never to a
+// connected browser. The link is tagged so the app counts the clicks.
+function render_share_offer(connected) {
+	var offer = document.getElementById('team-share-offer');
+	if (!offer) return;
+	offer.hidden = !(TEAM_LAUNCHED === true && !connected);
+	document.getElementById('team-share-trial').href = EnvWhatsNew.trialUrl(ENVMARKER_ENV.appOrigin, 'export');
+}
+
 function render_team_section(state) {
 	TEAM_STATE = state || null;
 	var connected = !!(state && state.uid);
 	document.getElementById('account-card').hidden = !connected;
 	document.getElementById('team-section').hidden = !EnvManaged.teamUiVisible(TEAM_LAUNCHED, connected) || connected;
 	document.getElementById('help-link').hidden = !EnvManaged.teamUiVisible(TEAM_LAUNCHED, connected);
+	render_share_offer(connected);
 	_setTabsEnabled(connected);
 	if (!connected) {
 		var status = EnvManaged.describe(state, Date.now(), _translate);
@@ -676,7 +687,7 @@ function render_team_section(state) {
 }
 
 function load_team_section() {
-	document.getElementById('team-learn').href = ENVMARKER_MARKETING_URL;
+	document.getElementById('team-learn').href = EnvWhatsNew.siteUrl(ENVMARKER_MARKETING_URL + '/', 'options_card');
 	if (!chrome.storage.local) return;
 	chrome.storage.local.get([EnvManaged.MANAGED_KEY, EnvManaged.LAUNCH_KEY], function(data) {
 		TEAM_LAUNCHED = !!data && data[EnvManaged.LAUNCH_KEY] === true;

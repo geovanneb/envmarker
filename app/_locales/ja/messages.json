@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "プライバシー通知"
+  },
+  "__TeamShareOffer__": {
+    "message": "このファイルを手作業で共有していますか？チームアカウントなら、ルールの変更がメンバーのブラウザに自動で届きます。"
+  },
+  "__TeamShareTrial__": {
+    "message": "Team を30日間無料で試す"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Environment Marker の新機能"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "チーム向けの新機能"
+  },
+  "__WhatsNewHeading__": {
+    "message": "チーム全員に同じラベルを"
+  },
+  "__WhatsNewLead__": {
+    "message": "ラベルはこれまでどおり動きます。チームで環境を共有しているなら、チームアカウントで全員のルールをそろえられます。"
+  },
+  "__WhatsNewPoint1__": {
+    "message": "ルールを一度変えるだけで、メンバー全員のブラウザに自動で反映されます。ファイルのエクスポートは不要です。"
+  },
+  "__WhatsNewPoint2__": {
+    "message": "どのパソコンでも、誰が見ても本番は本番と分かります。"
+  },
+  "__WhatsNewPoint3__": {
+    "message": "メンバーがチームを離れると、アクセスも終了します。"
+  },
+  "__WhatsNewTrial__": {
+    "message": "Team を30日間無料で試す"
+  },
+  "__WhatsNewClose__": {
+    "message": "このまま一人で使う"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "招待されたメンバーは無料で参加できます。アカウントがなくても拡張機能は無料のままです。"
   }
 }

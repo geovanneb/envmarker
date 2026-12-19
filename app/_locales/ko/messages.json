@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "개인정보 처리방침"
+  },
+  "__TeamShareOffer__": {
+    "message": "이 파일을 직접 공유하고 계신가요? 팀 계정을 쓰면 규칙을 바꿀 때마다 동료의 브라우저에 자동으로 반영됩니다."
+  },
+  "__TeamShareTrial__": {
+    "message": "Team 30일 무료 체험"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Environment Marker의 새로운 기능"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "팀을 위한 새 기능"
+  },
+  "__WhatsNewHeading__": {
+    "message": "팀 전체에 같은 라벨을"
+  },
+  "__WhatsNewLead__": {
+    "message": "라벨은 지금처럼 그대로 작동합니다. 팀이 환경을 함께 쓴다면 팀 계정으로 모두의 규칙을 맞출 수 있습니다."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "규칙을 한 번만 바꾸면 모든 동료의 브라우저에 자동으로 반영됩니다. 파일을 내보낼 필요가 없습니다."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "어느 컴퓨터에서든 누구에게나 프로덕션은 프로덕션으로 보입니다."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "누군가 팀을 떠나면 접근 권한도 끝납니다."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Team 30일 무료 체험"
+  },
+  "__WhatsNewClose__": {
+    "message": "혼자 계속 사용하기"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "초대받은 동료는 무료로 참여합니다. 계정이 없어도 확장 프로그램은 계속 무료입니다."
   }
 }

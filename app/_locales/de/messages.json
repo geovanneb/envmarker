@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "Datenschutzhinweis"
+  },
+  "__TeamShareOffer__": {
+    "message": "Teilen Sie diese Datei von Hand? Mit einem Team-Konto erreicht jede Regeländerung die Browser Ihrer Kollegen von selbst."
+  },
+  "__TeamShareTrial__": {
+    "message": "Team 30 Tage kostenlos testen"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Neu in Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Neu für Teams"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Dieselben Labels für das ganze Team"
+  },
+  "__WhatsNewLead__": {
+    "message": "Ihre Labels funktionieren genau wie bisher. Wenn Ihr Team Umgebungen teilt, hält ein Team-Konto die Regeln aller synchron."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Ändern Sie eine Regel einmal, und sie erreicht den Browser jedes Kollegen von selbst. Keine exportierten Dateien mehr."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Produktion sieht für alle wie Produktion aus, auf jedem Computer."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Wenn jemand das Team verlässt, endet sein Zugriff."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Team 30 Tage kostenlos testen"
+  },
+  "__WhatsNewClose__": {
+    "message": "Weiter allein nutzen"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Eingeladene Kollegen sind kostenlos dabei. Ohne Konto bleibt die Erweiterung kostenlos."
   }
 }

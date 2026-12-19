@@ -286,7 +286,19 @@ function load_team_status() {
 		PROMO_DISMISSED = !!data[PROMO_DISMISSED_KEY];
 		TEAM_LAUNCHED = data[EnvManaged.LAUNCH_KEY] === true;
 		render_team_status(data[EnvManaged.MANAGED_KEY] || null);
+		clear_new_badge();
 	});
+}
+
+// Opening the popup is seeing the news: the "NEW" badge goes away for good
+// (until the next announcement).
+function clear_new_badge() {
+	if (typeof EnvWhatsNew === 'undefined') return;
+	var item = {};
+	item[EnvWhatsNew.BADGE_SEEN_KEY] = EnvWhatsNew.ANNOUNCEMENT_ID;
+	chrome.storage.local.set(item);
+	var action = chrome.action || chrome.browserAction;
+	if (action && action.setBadgeText) action.setBadgeText({text: ''});
 }
 
 // Re-read local state if the flag changes while the popup is still open.
@@ -310,10 +322,11 @@ function sync_now() {
 	});
 }
 
+// Tagged (utm_*) so the site counts clicks from each spot of the popup;
+// the extension itself measures nothing.
 function set_marketing_links() {
-	['team-learn', 'team-cta-learn'].forEach(function(id) {
-		document.getElementById(id).href = ENVMARKER_MARKETING_URL;
-	});
+	document.getElementById('team-learn').href = EnvWhatsNew.siteUrl(ENVMARKER_MARKETING_URL + '/', 'popup_card');
+	document.getElementById('team-cta-learn').href = EnvWhatsNew.siteUrl(ENVMARKER_MARKETING_URL + '/', 'popup_footer');
 }
 
 function set_initial_config() {

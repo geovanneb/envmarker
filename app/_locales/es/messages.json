@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "Aviso de privacidad"
+  },
+  "__TeamShareOffer__": {
+    "message": "¿Compartes este archivo a mano? Con una cuenta de equipo, cada cambio de regla llega solo a los navegadores de tus compañeros."
+  },
+  "__TeamShareTrial__": {
+    "message": "Prueba Team gratis durante 30 días"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Novedades de Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Nuevo para equipos"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Las mismas etiquetas para todo el equipo"
+  },
+  "__WhatsNewLead__": {
+    "message": "Tus etiquetas siguen funcionando igual que antes. Si tu equipo comparte entornos, una cuenta de equipo mantiene las reglas de todos sincronizadas."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Cambia una regla una vez y llega sola al navegador de cada compañero. Se acabaron los archivos exportados."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Producción se ve como producción para todos, en cualquier computadora."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Cuando alguien deja el equipo, su acceso termina."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Prueba Team gratis durante 30 días"
+  },
+  "__WhatsNewClose__": {
+    "message": "Seguir usándola por mi cuenta"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Los compañeros invitados se unen gratis. La extensión sigue siendo gratis sin cuenta."
   }
 }

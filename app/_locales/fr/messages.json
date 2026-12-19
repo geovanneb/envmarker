@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "Avis de confidentialité"
+  },
+  "__TeamShareOffer__": {
+    "message": "Vous partagez ce fichier à la main ? Avec un compte d’équipe, chaque modification de règle arrive toute seule dans les navigateurs de vos collègues."
+  },
+  "__TeamShareTrial__": {
+    "message": "Essayez Team gratuitement pendant 30 jours"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Nouveautés d’Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Nouveau pour les équipes"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Les mêmes étiquettes pour toute l’équipe"
+  },
+  "__WhatsNewLead__": {
+    "message": "Vos étiquettes fonctionnent exactement comme avant. Si votre équipe partage des environnements, un compte d’équipe garde les règles de chacun synchronisées."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Modifiez une règle une fois, elle arrive toute seule dans le navigateur de chaque collègue. Plus de fichiers exportés."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "La production ressemble à la production pour tout le monde, sur chaque ordinateur."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Quand quelqu’un quitte l’équipe, son accès prend fin."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Essayez Team gratuitement pendant 30 jours"
+  },
+  "__WhatsNewClose__": {
+    "message": "Continuer à l’utiliser seul"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Les collègues invités rejoignent gratuitement. L’extension reste gratuite sans compte."
   }
 }

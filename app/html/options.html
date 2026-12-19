@@ -95,6 +95,11 @@
 			<section class="ui-card options-card" aria-labelledby="import-export-title">
 				<h2 id="import-export-title" data-i18n="__ImportExportSettings__">Import/Export settings</h2>
 				<p class="section-hint" data-i18n="__ImportExportInstructions__">You can import or export your configurations to share with your team.</p>
+				<!-- Team trial offer where people already share rules by hand (19/12/2026). -->
+				<aside class="team-share-offer" id="team-share-offer" hidden>
+					<p data-i18n="__TeamShareOffer__">Sharing this file by hand? With a team account, every rule change reaches your teammates' browsers on its own.</p>
+					<a class="text-link" id="team-share-trial" href="#" target="_blank" rel="noopener noreferrer"><span data-i18n="__TeamShareTrial__">Try Team free for 30 days</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a>
+				</aside>
 				<h3 data-i18n="__Import__">Import</h3>
 				<p class="section-hint" data-i18n="__ImportInstructions__">You can either import using a local file or a hosted file.</p>
 				<div class="import-grid">
@@ -165,6 +170,7 @@
 	<script src="/scripts/util.js"></script>
 	<script src="/scripts/env.js"></script>
 	<script src="/scripts/managed.js"></script>
+	<script src="/scripts/whatsnew.js"></script>
 	<script src="/scripts/options.js"></script>
 </body>
 </html>

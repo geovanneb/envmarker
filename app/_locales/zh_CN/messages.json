@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "隐私声明"
+  },
+  "__TeamShareOffer__": {
+    "message": "还在手动分享这个文件？使用团队账户，每次修改规则都会自动同步到同事的浏览器。"
+  },
+  "__TeamShareTrial__": {
+    "message": "免费试用 Team 30 天"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Environment Marker 新功能"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "团队新功能"
+  },
+  "__WhatsNewHeading__": {
+    "message": "让整个团队看到相同的标签"
+  },
+  "__WhatsNewLead__": {
+    "message": "你的标签会像以前一样正常工作。如果团队共用环境，团队账户可以让所有人的规则保持一致。"
+  },
+  "__WhatsNewPoint1__": {
+    "message": "规则只需改一次，就会自动同步到每位同事的浏览器。不用再导出文件。"
+  },
+  "__WhatsNewPoint2__": {
+    "message": "在任何电脑上，所有人看到的生产环境都一目了然。"
+  },
+  "__WhatsNewPoint3__": {
+    "message": "有人离开团队时，其访问权限随即结束。"
+  },
+  "__WhatsNewTrial__": {
+    "message": "免费试用 Team 30 天"
+  },
+  "__WhatsNewClose__": {
+    "message": "继续自己使用"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "受邀的同事可免费加入。没有账户，扩展也一直免费。"
   }
 }

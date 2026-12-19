@@ -420,5 +420,41 @@
   },
   "__PrivacyNotice__": {
     "message": "Thông báo quyền riêng tư"
+  },
+  "__TeamShareOffer__": {
+    "message": "Bạn đang chia sẻ tệp này thủ công? Với tài khoản nhóm, mỗi thay đổi quy tắc sẽ tự đến trình duyệt của đồng nghiệp."
+  },
+  "__TeamShareTrial__": {
+    "message": "Dùng thử Team miễn phí 30 ngày"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Có gì mới trong Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Mới cho nhóm"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Cùng một nhãn cho cả nhóm"
+  },
+  "__WhatsNewLead__": {
+    "message": "Nhãn của bạn vẫn hoạt động như trước. Nếu nhóm dùng chung môi trường, tài khoản nhóm giúp quy tắc của mọi người luôn đồng bộ."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Đổi một quy tắc một lần là nó tự đến trình duyệt của từng đồng nghiệp. Không cần xuất tệp nữa."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Production trông như production với mọi người, trên mọi máy tính."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Khi ai đó rời nhóm, quyền truy cập của họ kết thúc."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Dùng thử Team miễn phí 30 ngày"
+  },
+  "__WhatsNewClose__": {
+    "message": "Tiếp tục dùng một mình"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Đồng nghiệp được mời tham gia miễn phí. Không có tài khoản, tiện ích vẫn miễn phí."
   }
 }

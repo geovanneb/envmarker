@@ -44,6 +44,7 @@
         "scripts/util.js",
         "scripts/env.js",
         "scripts/managed.js",
+        "scripts/whatsnew.js",
         "background.js"
       ]
     },

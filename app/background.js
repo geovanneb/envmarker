@@ -13,7 +13,7 @@ function loadScript(src) {
   
 // The Firefox manifest loads these scripts in order before this page runs.
 if (typeof importScripts === 'function') {
-  importScripts("scripts/defaults.js", "scripts/util.js", "scripts/env.js", "scripts/managed.js");
+  importScripts("scripts/defaults.js", "scripts/util.js", "scripts/env.js", "scripts/managed.js", "scripts/whatsnew.js");
 }
 
   var ENV_SETTINGS = [];
@@ -172,16 +172,57 @@ function _scheduleAlarms() {
 	chrome.alarms.create(MANAGED_SYNC_ALARM, {periodInMinutes: MANAGED_SYNC_MINUTES});
 }
 
-chrome.runtime.onInstalled.addListener(function() {
+chrome.runtime.onInstalled.addListener(function(details) {
 	_scheduleAlarms();
 	syncManagedConfig();
+	markAnnouncementPending(details && details.reason);
 });
 
 // The service worker is suspended often; every start revalidates.
 chrome.runtime.onStartup.addListener(function() {
 	_scheduleAlarms();
 	syncManagedConfig();
+	applyWhatsNew();
 });
+
+/**
+ * After an update, the team trial announcement waits for Remote Config to
+ * allow it (EnvWhatsNew). A first install already shows the team card.
+ */
+function markAnnouncementPending(reason) {
+	chrome.storage.local.get([EnvWhatsNew.SEEN_KEY], function(data) {
+		if (!EnvWhatsNew.pendingAfterInstall(reason, (data || {})[EnvWhatsNew.SEEN_KEY])) return;
+		_localSet(EnvWhatsNew.PENDING_KEY, EnvWhatsNew.ANNOUNCEMENT_ID).then(applyWhatsNew);
+	});
+}
+
+var whatsNewApplying = null;
+
+/** Badge and the one-time "What's new" tab, from the stored flags. */
+function applyWhatsNew() {
+	if (whatsNewApplying) return whatsNewApplying;
+	whatsNewApplying = new Promise(function(resolve) {
+		chrome.storage.local.get(EnvWhatsNew.STORAGE_KEYS, function(data) {
+			var state = EnvWhatsNew.readState(data || {});
+			var action = chrome.action || chrome.browserAction;
+			if (action && action.setBadgeText) {
+				var text = EnvWhatsNew.badgeText(state);
+				action.setBadgeText({text: text});
+				if (text && action.setBadgeBackgroundColor) action.setBadgeBackgroundColor({color: '#1f6feb'});
+			}
+			if (!EnvWhatsNew.shouldOpenTab(state)) return resolve(false);
+			// Marked seen before opening: a crash never opens it twice.
+			var item = {};
+			item[EnvWhatsNew.SEEN_KEY] = EnvWhatsNew.ANNOUNCEMENT_ID;
+			item[EnvWhatsNew.PENDING_KEY] = null;
+			chrome.storage.local.set(item, function() {
+				chrome.tabs.create({url: chrome.runtime.getURL('html/whats-new.html')});
+				resolve(true);
+			});
+		});
+	}).finally(function() { whatsNewApplying = null; });
+	return whatsNewApplying;
+}
 
 chrome.alarms.onAlarm.addListener(function(alarm) {
 	if (alarm.name === 'remote_config') {
@@ -408,7 +449,7 @@ var remoteConfigRefresh;
 
 function closeLaunchOffer(error) {
 	if (error) console.warn('Environment Marker: Remote Config unavailable.');
-	return _localSet(EnvManaged.LAUNCH_KEY, false);
+	return _localSet(EnvManaged.LAUNCH_KEY, false).then(applyWhatsNew);
 }
 
 function refreshRemoteConfig() {
@@ -417,6 +458,10 @@ function refreshRemoteConfig() {
 	remoteConfigRefresh = config.fetchAndActivate().then(async function() {
 		if (config !== launchRemoteConfig) return;
 		await _localSet(EnvManaged.LAUNCH_KEY, config.getString(EnvManaged.LAUNCH_KEY) === 'true');
+		if (config !== launchRemoteConfig) return;
+		await _localSet(EnvWhatsNew.TAB_FLAG_KEY, config.getString(EnvWhatsNew.TAB_FLAG_KEY) === 'true');
+		await _localSet(EnvWhatsNew.BADGE_FLAG_KEY, config.getString(EnvWhatsNew.BADGE_FLAG_KEY) === 'true');
+		await applyWhatsNew();
 		if (config !== launchRemoteConfig) return;
 		// An invalid legacy banner does not override a valid launch decision.
 		try {
@@ -439,7 +484,8 @@ function initializeFirebase() {
 	firebase.initializeApp(config);
 	launchRemoteConfig = firebase.remoteConfig();
 	launchRemoteConfig.settings.minimumFetchIntervalMillis = 3600000;
-	launchRemoteConfig.defaultConfig = {alert_messages: '{"messages":[]}', [EnvManaged.LAUNCH_KEY]: 'false'};
+	launchRemoteConfig.defaultConfig = {alert_messages: '{"messages":[]}', [EnvManaged.LAUNCH_KEY]: 'false',
+		[EnvWhatsNew.TAB_FLAG_KEY]: 'false', [EnvWhatsNew.BADGE_FLAG_KEY]: 'false'};
 	// Keep the consent queue independent of network latency.
 	refreshRemoteConfig();
 }
@@ -506,8 +552,13 @@ function stopRemoteConfig(optedOut) {
 			['firebase-installations-database', 'firebase_remote_config', 'firebase-heartbeat-database']
 				.forEach(function(name) { indexedDB.deleteDatabase(name); });
 		}
-		// Only a confirmed opt-out uses the scheduled launch fallback.
-		return _localSet(EnvManaged.LAUNCH_KEY, optedOut && EnvManaged.launchedWithoutRemoteConfig(Date.now()));
+		// Without Remote Config, nothing is announced (badge and tab are
+		// remote switches).
+		return _localSet(EnvWhatsNew.TAB_FLAG_KEY, false)
+			.then(function() { return _localSet(EnvWhatsNew.BADGE_FLAG_KEY, false); })
+			// Only a confirmed opt-out uses the scheduled launch fallback.
+			.then(function() { return _localSet(EnvManaged.LAUNCH_KEY, optedOut && EnvManaged.launchedWithoutRemoteConfig(Date.now())); })
+			.then(applyWhatsNew);
 	});
 }
 
