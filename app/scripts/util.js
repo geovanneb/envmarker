@@ -43,6 +43,19 @@ function _validateURL(url) {
 var RULE_COLOR = /^(#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\))$/i;
 var RULE_FONT_SIZE = /^(auto|\d{1,3}px)$/;
 
+// Environment reminder of a local rule (REM-01, 1.4.0): {enabled, message}.
+// A message may be kept while the reminder is off. Anything malformed is
+// dropped without failing the import: the rule itself is still good.
+var REMINDER_MAX_MESSAGE = 140;
+function _normalizeReminder(value) {
+	if (!value || typeof value !== 'object') return null;
+	// eslint-disable-next-line no-control-regex
+	var message = typeof value.message === 'string' ? value.message.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, REMINDER_MAX_MESSAGE) : '';
+	var enabled = value.enabled === true;
+	if (!enabled && !message) return null;
+	return {enabled: enabled, message: message};
+}
+
 // Validate a whole import before writing anything to synchronized storage.
 // Imported files (local or hosted) are untrusted: only known fields with
 // plain values are kept.
@@ -65,9 +78,12 @@ function _normalizeSettings(settings) {
 		if (typeof id !== 'string' || ids.has(id)) throw new Error('Invalid or duplicate rule ID.');
 		ids.add(id);
 		var color = item.color.trim();
-		return {uuid: id, name: item.name, address: item.address,
+		var out = {uuid: id, name: item.name, address: item.address,
 			color: /^#/.test(color) ? color.slice(1) : color,
 			fontSize: item.fontSize || 'auto', position: position};
+		var reminder = _normalizeReminder(item.reminder);
+		if (reminder) out.reminder = reminder;
+		return out;
 	});
 }
 

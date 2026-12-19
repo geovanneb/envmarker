@@ -456,5 +456,54 @@
   },
   "__WhatsNewFootnote__": {
     "message": "Приглашённые коллеги присоединяются бесплатно. Без аккаунта расширение остаётся бесплатным."
+  },
+  "__ReminderToggle__": {
+    "message": "Напоминать, когда я открываю эту вкладку или возвращаюсь к ней"
+  },
+  "__ReminderPopupHint__": {
+    "message": "Показывает предупреждение в цвете метки с ожиданием 3 секунды. Сообщение задаётся на странице настроек."
+  },
+  "__ReminderColumn__": {
+    "message": "Напоминание"
+  },
+  "__ReminderMessage__": {
+    "message": "Текст напоминания (необязательно)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Изменения здесь затрагивают реальных клиентов."
+  },
+  "__ReminderHint__": {
+    "message": "До 140 символов. Без сообщения предупреждение только называет окружение. Ничего не сохраняется."
+  },
+  "__ReminderPreview__": {
+    "message": "Показать напоминание"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Вы в окружении"
+  },
+  "__ReminderContinue__": {
+    "message": "Продолжить в $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Доступно через $SECONDS$ с",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Время до того, как кнопка станет доступной"
+  },
+  "__ReminderOn__": {
+    "message": "Напоминание включено"
+  },
+  "__ReminderInfo__": {
+    "message": "О напоминании"
   }
 }

@@ -456,5 +456,54 @@
   },
   "__WhatsNewFootnote__": {
     "message": "I colleghi invitati partecipano gratis. L’estensione resta gratuita senza account."
+  },
+  "__ReminderToggle__": {
+    "message": "Ricordamelo quando apro questa scheda o ci torno"
+  },
+  "__ReminderPopupHint__": {
+    "message": "Mostra un avviso nel colore dell’etichetta, con un’attesa di 3 secondi. Il messaggio si scrive nella pagina di configurazione."
+  },
+  "__ReminderColumn__": {
+    "message": "Promemoria"
+  },
+  "__ReminderMessage__": {
+    "message": "Messaggio del promemoria (facoltativo)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Le modifiche qui riguardano clienti reali."
+  },
+  "__ReminderHint__": {
+    "message": "Fino a 140 caratteri. Senza messaggio, l’avviso indica solo l’ambiente. Non viene registrato nulla."
+  },
+  "__ReminderPreview__": {
+    "message": "Vedi il promemoria"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Sei in"
+  },
+  "__ReminderContinue__": {
+    "message": "Continua in $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Disponibile tra $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Tempo prima che il pulsante sia disponibile"
+  },
+  "__ReminderOn__": {
+    "message": "Promemoria attivo"
+  },
+  "__ReminderInfo__": {
+    "message": "Informazioni sul promemoria"
   }
 }

@@ -78,7 +78,7 @@ function openPage(htmlFile, scripts, fake, {beforeScripts} = {}) {
 }
 
 const POPUP = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/matcher.js', 'scripts/managed.js', 'scripts/whatsnew.js', 'scripts/popup.js'];
-const OPTIONS = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/whatsnew.js', 'scripts/options.js'];
+const OPTIONS = ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/whatsnew.js', 'scripts/reminder.js', 'scripts/options.js'];
 
 // --- popup ---------------------------------------------------------------------
 
@@ -249,7 +249,7 @@ test('options: stored rules render as rows and saving writes them back (with 1/0
   const fake = fakeChrome({sync: {current_state: {env_settings: [RULE, {...RULE, uuid: 'r2', name: 'QA', color: '00ff00', position: 5}], hosted_file: 'https://example.com/rules.json', auto_import: 1}}});
   const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
   w.restore_options();
-  const rows = w.document.querySelectorAll('#tbody tr');
+  const rows = w.document.querySelectorAll('#tbody tr:not(.reminder-row)');
   assert.equal(rows.length, 2);
   assert.equal(rows[1].querySelector('.color').value, 'rgba(0, 255, 0, 1.00)');
   assert.equal(rows[1].querySelector('.position').value, '5');
@@ -271,7 +271,7 @@ test('options: adding a rule appends an editable row with a preview', () => {
   const {w, dom} = openPage('html/options.html', OPTIONS, fake);
   w.restore_options();
   w.add_more();
-  const rows = w.document.querySelectorAll('#tbody tr');
+  const rows = w.document.querySelectorAll('#tbody tr:not(.reminder-row)');
   assert.equal(rows.length, 2);
   const row = rows[1];
   assert.match(row.querySelector('.color').value, /^rgba\(/);
@@ -636,7 +636,7 @@ test('options: storage changes refresh the rules and the account', async () => {
   await flush();
   fake.sync.current_state = {env_settings: [RULE, {...RULE, uuid: 'r3'}]};
   fake.listeners.storage({current_state: {}}, 'sync');
-  assert.equal(w.document.querySelectorAll('#tbody tr').length, 2);
+  assert.equal(w.document.querySelectorAll('#tbody tr:not(.reminder-row)').length, 2);
   fake.listeners.storage({managed_state: {newValue: CONNECTED()}}, 'local');
   assert.equal($('account-card').hidden, false);
   assert.match($('count-local').textContent, /\(2\)/);
@@ -1622,4 +1622,149 @@ test('announcement: every extension language has the new words', () => {
     const messages = JSON.parse(fs.readFileSync(path.join(APP, '_locales', locale, 'messages.json'), 'utf8'));
     for (const key of keys) assert.ok(messages[key] && messages[key].message, `${locale} ${key}`);
   }
+});
+
+// --- environment reminder (REM-01, 1.4.0) -------------------------------------
+
+test('popup: the reminder box reflects the rule and saving keeps the message written in options', () => {
+  const stored = {...RULE, reminder: {enabled: true, message: 'Customers see this.'}};
+  const fake = fakeChrome({sync: {current_state: {env_settings: [stored], hosted_file: '', auto_import: 0}}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_default_values();
+  assert.equal($('reminder').checked, true);
+  $('reminder').checked = false;
+  w.saveData();
+  const saved = fake.calls.syncSet.at(-1).current_state.env_settings[0];
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.reminder)), {enabled: false, message: 'Customers see this.'},
+    'off in the popup, the message is kept for later');
+  dom.window.close();
+});
+
+test('popup: a new rule has the reminder off and stays without the field unless it is ticked', () => {
+  const fake = fakeChrome({tabUrl: 'https://qa.example.com/login', sync: {current_state: {env_settings: [], hosted_file: '', auto_import: 0}}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  w.set_default_values();
+  assert.equal($('reminder').checked, false);
+  w.saveData();
+  assert.equal('reminder' in fake.calls.syncSet.at(-1).current_state.env_settings[0], false);
+  $('reminder').checked = true;
+  w.saveData();
+  assert.deepEqual(JSON.parse(JSON.stringify(fake.calls.syncSet.at(-1).current_state.env_settings[0].reminder)), {enabled: true, message: ''});
+  dom.window.close();
+});
+
+test('options: the reminder switch opens its message row, saves it and previews the real dialog', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/options.html', OPTIONS, fake);
+  w.restore_options();
+  const row = w.document.querySelector('#tbody tr:not(.reminder-row)');
+  const toggle = row.querySelector('.reminder-enabled');
+  const detail = row.nextElementSibling;
+  assert.equal(detail.className, 'reminder-row');
+  assert.equal(toggle.checked, false);
+  assert.equal(detail.hidden, true, 'off: no message row');
+  assert.equal(toggle.getAttribute('aria-controls'), detail.id);
+  toggle.checked = true;
+  toggle.dispatchEvent(new w.Event('change'));
+  assert.equal(detail.hidden, false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  const message = detail.querySelector('.reminder-message');
+  assert.equal(message.maxLength, 140);
+  message.value = '  Deploys only on Thursdays.  ';
+  w.save_options();
+  const saved = fake.calls.syncSet.at(-1).current_state.env_settings[0];
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.reminder)), {enabled: true, message: 'Deploys only on Thursdays.'});
+  detail.querySelector('.reminder-preview').click();
+  assert.ok(w.document.getElementById('chrome-envmarker-reminder'), 'the preview is the dialog people will see');
+  dom.window.close();
+});
+
+test('options: removing a rule removes its reminder row too, and the count ignores reminder rows', () => {
+  const fake = fakeChrome({sync: {current_state: {env_settings: [{...RULE, reminder: {enabled: true, message: 'x'}}, {...RULE, uuid: 'r2', address: 'qa.example.com'}], hosted_file: '', auto_import: 0}}});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fake);
+  w.restore_options();
+  assert.equal(w.document.querySelectorAll('#tbody tr').length, 4);
+  assert.equal(w.document.querySelector('#tbody .reminder-row').hidden, false, 'a rule saved with the reminder on shows its message');
+  w.document.querySelector('#tbody .delete').click();
+  assert.equal(w.document.querySelectorAll('#tbody tr').length, 2);
+  if ($('count-local')) assert.equal($('count-local').textContent, '(1)');
+  dom.window.close();
+});
+
+test('options: a team rule with the reminder on says so in the read-only table', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/options.html', OPTIONS, fake);
+  const config = TEAM_CONFIG();
+  config.organizations[0].projects[0].rules[0].reminder = {enabled: true, message: 'Careful'};
+  w.render_team_rules({...CONNECTED(), config});
+  assert.ok(w.document.querySelector('.team-rules-table .rule-reminder'));
+  dom.window.close();
+});
+
+test('import and export keep a rule reminder; a malformed one is dropped, never the rule', () => {
+  const fake = fakeChrome();
+  const {w, dom} = openPage('html/options.html', OPTIONS, fake);
+  const out = w._normalizeSettings([
+    {...RULE, reminder: {enabled: true, message: 'Line\none' + 'x'.repeat(200)}},
+    {...RULE, uuid: 'r2', reminder: 'yes'},
+    {...RULE, uuid: 'r3', reminder: {enabled: 'true'}},
+  ]);
+  assert.equal(out[0].reminder.enabled, true);
+  assert.equal(out[0].reminder.message.length, 140);
+  assert.equal(out[0].reminder.message.includes('\n'), false);
+  assert.equal('reminder' in out[1], false);
+  assert.equal('reminder' in out[2], false, 'only the boolean true turns it on');
+  dom.window.close();
+});
+
+test('worker: the reminder shows once per environment and tab; links inside it do not repeat it', async () => {
+  const fake = fakeChrome();
+  const session = {};
+  const removed = [];
+  fake.chrome.storage.session = {
+    get(key, cb) { cb({[key]: session[key]}); },
+    set(value, cb) { Object.assign(session, value); cb && cb(); },
+  };
+  fake.chrome.tabs.onRemoved = {addListener(fn) { removed.push(fn); }};
+  const {w, dom} = worker(fake);
+  const tab = (id) => ({id: 'ext', tab: {id}});
+  const ask = (id, rule, force) => w.routeMessage({action: 'reminderCheck', rule, force}, tab(id));
+  await flush();
+  const writesBefore = fake.calls.syncSet.length + fake.calls.localSet.length;
+  assert.deepEqual({...await ask(1, 'p1', false)}, {show: true}, 'first page of the environment');
+  assert.deepEqual({...await ask(1, 'p1', false)}, {show: false}, 'a link inside it');
+  assert.deepEqual({...await ask(1, 'p1', true)}, {show: true}, 'a reload always reminds');
+  assert.deepEqual({...await ask(2, 'p1', false)}, {show: true}, 'another tab is reminded on its own');
+  assert.deepEqual({...await ask(1, 'q1', false)}, {show: true}, 'another environment');
+  await ask(1, null, false);
+  assert.deepEqual({...await ask(1, 'q1', false)}, {show: true}, 'leaving and coming back reminds again');
+  removed.forEach((fn) => fn(2));
+  await flush();
+  assert.equal('2' in session.reminded_tabs, false, 'a closed tab is forgotten');
+  assert.deepEqual(Object.keys(session), ['reminded_tabs'], 'only rule ids per tab, in session memory');
+  assert.equal(fake.calls.syncSet.length + fake.calls.localSet.length, writesBefore, 'nothing written to synced or local storage');
+  // Only this extension's content scripts, and only a rule id.
+  assert.equal(w.routeMessage({action: 'reminderCheck', rule: 'p1'}, {id: 'other', tab: {id: 1}}), null);
+  assert.equal(w.routeMessage({action: 'reminderCheck', rule: 'p1'}, {id: 'ext'}), null, 'not from an extension page');
+  assert.equal(w.routeMessage({action: 'reminderCheck', rule: {}}, tab(1)), null);
+  assert.equal(w.routeMessage({action: 'reminderCheck', rule: 'x'.repeat(301)}, tab(1)), null);
+  dom.window.close();
+});
+
+test('popup: the reminder explanation sits behind an "i" that opens on click and closes with Escape', () => {
+  const fake = fakeChrome({messages: {__ReminderInfo__: 'Sobre o lembrete'}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake); // wires the "i" on load
+  const info = $('reminder-info');
+  assert.equal(info.getAttribute('aria-label'), 'Sobre o lembrete');
+  assert.equal($('reminder').getAttribute('aria-describedby'), 'reminder-hint', 'screen readers still hear it with the box');
+  assert.equal($('reminder-hint').classList.contains('is-open'), false);
+  info.click();
+  assert.equal($('reminder-hint').classList.contains('is-open'), true);
+  assert.equal(info.getAttribute('aria-expanded'), 'true');
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape'}));
+  assert.equal($('reminder-hint').classList.contains('is-open'), false);
+  info.click();
+  w.document.body.click();
+  assert.equal($('reminder-hint').classList.contains('is-open'), false, 'a click elsewhere closes it');
+  dom.window.close();
 });

@@ -73,6 +73,7 @@ function _detach() {
 	window.removeEventListener('popstate', _onLocationChange);
 	window.removeEventListener('envmarker:locationchange', _onLocationChange);
 	document.removeEventListener('visibilitychange', _checkLocation);
+	document.removeEventListener('visibilitychange', _onReminderVisibility);
 	if (window.navigation && typeof window.navigation.removeEventListener === 'function') {
 		window.navigation.removeEventListener('currententrychange', _checkLocation);
 	}
@@ -102,9 +103,120 @@ function _readLabelState() {
 		var managed = EnvMatcher.compile(teamRules, 'managed');
 		var local = EnvMatcher.compile(ENV_SETTINGS, 'local');
 		var match = EnvMatcher.findMatch(managed, local, window.location.href, window.location.hostname);
+		ANY_REMINDER = teamRules.concat(ENV_SETTINGS).some(function(rule) { return !!_reminderOf(rule); });
 		CURRENT_CONFIG = match || undefined;
 		_render(match);
+		_maybeRemind(match);
 	});
+}
+
+// Environment reminder (REM-01, scripts/reminder.js). Shown when a page of a
+// rule with the reminder on loads, when the tab comes back after being hidden
+// for at least a second, and when an in-app navigation enters that rule from
+// another one. Tab visibility only: coming back from DevTools, another window
+// or a system dialog does not count. Nothing is stored or sent.
+var REMINDED_RULE = null;   // rule of the last check, to spot a change
+var REMINDER_PENDING = false; // matched while the tab was in the background
+var HIDDEN_AT = null;
+
+function _reminderOf(match) {
+	if (!match || typeof EnvReminder === 'undefined') return null;
+	return EnvReminder.normalize(match.reminder);
+}
+
+function _showReminder(match) {
+	var reminder = _reminderOf(match);
+	if (!reminder || ORPHANED || !EnvReminder.isEligibleWindow(window)) return;
+	if (EnvReminder.isOpen(document)) return;
+	var reduced = false;
+	try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { /* keep motion */ }
+	try {
+		EnvReminder.show(document, {
+			name: match.name,
+			color: _safeColor(match.color),
+			message: reminder.message,
+			hostname: window.location.hostname,
+			reducedMotion: reduced,
+			translate: function(key, subs) {
+				try { return chrome.i18n && chrome.i18n.getMessage ? chrome.i18n.getMessage(key, subs) : ''; } catch (e) { return ''; }
+			}
+		});
+	} catch (e) { /* never break the page over the reminder */ }
+}
+
+// A reload always reminds; a link or back/forward inside the same
+// environment does not (feedback 19/12/2026: one reminder per page was too
+// much). The service worker keeps which rule each tab was reminded of.
+var FIRST_CHECK = true;
+var ANY_REMINDER = false; // some local or team rule has the reminder on
+
+function _isReload() {
+	try {
+		var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+		return !!nav && nav.type === 'reload';
+	} catch (e) {
+		return false;
+	}
+}
+
+/** Asks the service worker; without an answer, reminds (fail safe). */
+function _askReminder(key, force, callback) {
+	var done = false;
+	function answer(show) { if (!done) { done = true; callback(show); } }
+	try {
+		chrome.runtime.sendMessage({action: 'reminderCheck', rule: key, force: force}, function(response) {
+			var error = chrome.runtime.lastError; // read it so Chrome does not log it
+			answer(error || !response ? key !== null : response.show === true);
+		});
+	} catch (e) {
+		answer(key !== null);
+	}
+}
+
+function _maybeRemind(match) {
+	var hasReminder = !!_reminderOf(match);
+	var key = hasReminder ? String(match.uuid || match.address || '') : null;
+	var previous = REMINDED_RULE;
+	var first = FIRST_CHECK;
+	FIRST_CHECK = false;
+	REMINDED_RULE = key;
+	if (!hasReminder) {
+		REMINDER_PENDING = false;
+		// Leaving the environment: the next page of it reminds again. Only
+		// sent when some rule has the reminder on at all.
+		if ((previous !== null || first) && ANY_REMINDER && chrome.runtime && chrome.runtime.sendMessage) {
+			_askReminder(null, false, function() {});
+		}
+		return;
+	}
+	// Same rule as before (a storage change or a navigation inside it).
+	if (key === previous) return;
+	if (!chrome.runtime || !chrome.runtime.sendMessage) {
+		_remindNow(match);
+		return;
+	}
+	_askReminder(key, first && _isReload(), function(show) {
+		if (show && REMINDED_RULE === key) _remindNow(match);
+	});
+}
+
+function _remindNow(match) {
+	if (document.visibilityState === 'hidden') { REMINDER_PENDING = true; return; }
+	REMINDER_PENDING = false;
+	_showReminder(match);
+}
+
+function _onReminderVisibility() {
+	if (document.visibilityState === 'hidden') {
+		HIDDEN_AT = Date.now();
+		return;
+	}
+	var away = HIDDEN_AT === null ? 0 : Date.now() - HIDDEN_AT;
+	HIDDEN_AT = null;
+	if (REMINDER_PENDING || (typeof EnvReminder !== 'undefined' && away >= EnvReminder.MIN_HIDDEN_MS)) {
+		REMINDER_PENDING = false;
+		_showReminder(CURRENT_CONFIG);
+	}
 }
 
 var CORNERS = {
@@ -374,6 +486,7 @@ if (window.navigation && typeof window.navigation.addEventListener === 'function
 	}, URL_POLL_MS);
 }
 document.addEventListener('visibilitychange', _checkLocation);
+document.addEventListener('visibilitychange', _onReminderVisibility);
 
 // Rules edited in the options page or refreshed by a team sync.
 if (chrome.storage.onChanged) {

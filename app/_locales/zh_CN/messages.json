@@ -456,5 +456,54 @@
   },
   "__WhatsNewFootnote__": {
     "message": "受邀的同事可免费加入。没有账户，扩展也一直免费。"
+  },
+  "__ReminderToggle__": {
+    "message": "打开或返回此标签页时提醒我"
+  },
+  "__ReminderPopupHint__": {
+    "message": "以标签颜色显示提醒，需等待 3 秒。消息可在配置页面填写。"
+  },
+  "__ReminderColumn__": {
+    "message": "提醒"
+  },
+  "__ReminderMessage__": {
+    "message": "提醒消息（可选）"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "此处的更改会影响真实客户。"
+  },
+  "__ReminderHint__": {
+    "message": "最多 140 个字符。没有消息时，提醒只显示环境名称。不会记录任何内容。"
+  },
+  "__ReminderPreview__": {
+    "message": "查看提醒"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "你正在使用"
+  },
+  "__ReminderContinue__": {
+    "message": "继续使用 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "$SECONDS$ 秒后可用",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "按钮可用前的剩余时间"
+  },
+  "__ReminderOn__": {
+    "message": "已开启提醒"
+  },
+  "__ReminderInfo__": {
+    "message": "关于提醒"
   }
 }

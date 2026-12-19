@@ -456,5 +456,54 @@
   },
   "__WhatsNewFootnote__": {
     "message": "Eingeladene Kollegen sind kostenlos dabei. Ohne Konto bleibt die Erweiterung kostenlos."
+  },
+  "__ReminderToggle__": {
+    "message": "Erinnern, wenn ich diesen Tab öffne oder zu ihm zurückkehre"
+  },
+  "__ReminderPopupHint__": {
+    "message": "Zeigt einen Hinweis in der Farbe des Labels mit 3 Sekunden Wartezeit. Eine Nachricht legst du auf der Einstellungsseite fest."
+  },
+  "__ReminderColumn__": {
+    "message": "Erinnerung"
+  },
+  "__ReminderMessage__": {
+    "message": "Nachricht der Erinnerung (optional)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Änderungen hier betreffen echte Kunden."
+  },
+  "__ReminderHint__": {
+    "message": "Bis zu 140 Zeichen. Ohne Nachricht nennt der Hinweis nur die Umgebung. Es wird nichts gespeichert."
+  },
+  "__ReminderPreview__": {
+    "message": "Erinnerung ansehen"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Du bist in"
+  },
+  "__ReminderContinue__": {
+    "message": "Weiter in $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Verfügbar in $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Zeit, bis die Schaltfläche verfügbar ist"
+  },
+  "__ReminderOn__": {
+    "message": "Erinnerung an"
+  },
+  "__ReminderInfo__": {
+    "message": "Über die Erinnerung"
   }
 }

@@ -456,5 +456,54 @@
   },
   "__WhatsNewFootnote__": {
     "message": "초대받은 동료는 무료로 참여합니다. 계정이 없어도 확장 프로그램은 계속 무료입니다."
+  },
+  "__ReminderToggle__": {
+    "message": "이 탭을 열거나 다시 돌아올 때 알려 주기"
+  },
+  "__ReminderPopupHint__": {
+    "message": "라벨 색상으로 알림을 표시하고 3초 동안 기다립니다. 메시지는 설정 페이지에서 입력하세요."
+  },
+  "__ReminderColumn__": {
+    "message": "알림"
+  },
+  "__ReminderMessage__": {
+    "message": "알림 메시지(선택)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "여기서의 변경은 실제 고객에게 영향을 줍니다."
+  },
+  "__ReminderHint__": {
+    "message": "최대 140자. 메시지가 없으면 환경 이름만 표시됩니다. 아무것도 기록되지 않습니다."
+  },
+  "__ReminderPreview__": {
+    "message": "알림 보기"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "현재 환경"
+  },
+  "__ReminderContinue__": {
+    "message": "$NAME$에서 계속",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "$SECONDS$초 후 사용 가능",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "버튼을 누를 수 있을 때까지 남은 시간"
+  },
+  "__ReminderOn__": {
+    "message": "알림 켜짐"
+  },
+  "__ReminderInfo__": {
+    "message": "알림 정보"
   }
 }

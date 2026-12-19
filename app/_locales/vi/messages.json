@@ -456,5 +456,54 @@
   },
   "__WhatsNewFootnote__": {
     "message": "Đồng nghiệp được mời tham gia miễn phí. Không có tài khoản, tiện ích vẫn miễn phí."
+  },
+  "__ReminderToggle__": {
+    "message": "Nhắc tôi khi mở hoặc quay lại tab này"
+  },
+  "__ReminderPopupHint__": {
+    "message": "Hiện cảnh báo theo màu nhãn, chờ 3 giây. Viết lời nhắn ở trang cấu hình."
+  },
+  "__ReminderColumn__": {
+    "message": "Nhắc nhở"
+  },
+  "__ReminderMessage__": {
+    "message": "Lời nhắn (không bắt buộc)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Thay đổi ở đây ảnh hưởng đến khách hàng thật."
+  },
+  "__ReminderHint__": {
+    "message": "Tối đa 140 ký tự. Không có lời nhắn thì cảnh báo chỉ hiện tên môi trường. Không có gì được ghi lại."
+  },
+  "__ReminderPreview__": {
+    "message": "Xem lời nhắc"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Bạn đang ở"
+  },
+  "__ReminderContinue__": {
+    "message": "Tiếp tục ở $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Dùng được sau $SECONDS$ giây",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Thời gian đến khi nút dùng được"
+  },
+  "__ReminderOn__": {
+    "message": "Đã bật nhắc nhở"
+  },
+  "__ReminderInfo__": {
+    "message": "Về lời nhắc"
   }
 }

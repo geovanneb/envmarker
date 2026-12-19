@@ -400,6 +400,76 @@ async function saveTeamCorner(request, deps) {
 }
 
 /**
+ * Environment reminder (REM-01): which rule each tab was last reminded of,
+ * so clicking links inside the same environment does not show it again on
+ * every page. Only the rule id per tab id, in session memory
+ * (chrome.storage.session, never synced or written to disk; a plain object
+ * where the browser has none). Gone when the tab or the browser closes.
+ * Nothing about it ever leaves the browser.
+ */
+var REMINDED_KEY = 'reminded_tabs';
+var REMINDED_MEMORY = {};
+var REMINDER_RULE_MAX = 300;
+
+function _remindedArea() {
+	return chrome.storage && chrome.storage.session ? chrome.storage.session : null;
+}
+
+function _readReminded() {
+	var area = _remindedArea();
+	if (!area) return Promise.resolve(REMINDED_MEMORY);
+	return new Promise(function(resolve) {
+		area.get(REMINDED_KEY, function(data) {
+			resolve((data && data[REMINDED_KEY]) || {});
+		});
+	});
+}
+
+function _writeReminded(map) {
+	var area = _remindedArea();
+	if (!area) { REMINDED_MEMORY = map; return Promise.resolve(); }
+	var value = {};
+	value[REMINDED_KEY] = map;
+	return new Promise(function(resolve) { area.set(value, function() { resolve(); }); });
+}
+
+/**
+ * `rule`: the matching rule with the reminder on, or null when the page has
+ * none (leaving the environment). `force`: a reload, which always reminds.
+ * Answers {show}: true when this tab was not already in that rule.
+ */
+async function reminderCheck(tabId, rule, force) {
+	var map = Object.assign({}, await _readReminded());
+	var key = String(tabId);
+	var previous = map[key] || null;
+	if (rule === null) {
+		if (previous === null) return {show: false};
+		delete map[key];
+		await _writeReminded(map);
+		return {show: false};
+	}
+	var show = force === true || previous !== rule;
+	if (previous !== rule) {
+		map[key] = rule;
+		await _writeReminded(map);
+	}
+	return {show: show};
+}
+
+function forgetRemindedTab(tabId) {
+	return _readReminded().then(function(map) {
+		if (!map || !(String(tabId) in map)) return;
+		var next = Object.assign({}, map);
+		delete next[String(tabId)];
+		return _writeReminded(next);
+	});
+}
+
+if (chrome.tabs && chrome.tabs.onRemoved) {
+	chrome.tabs.onRemoved.addListener(function(tabId) { forgetRemindedTab(tabId); });
+}
+
+/**
  * Which work a message may start, by sender. Manual "Sync now" and
  * "Disconnect" come from this extension's own pages (the popup, also when
  * opened in a tab); connect, status and "sign out and disconnect" come from
@@ -428,6 +498,12 @@ function routeMessage(request, sender, deps) {
 			return Promise.resolve({ok: false, status: 'private_window', message: PRIVATE_WINDOW_MESSAGE});
 		}
 		return disconnect().then(function() { return {ok: true}; });
+	}
+	// From this extension's own content script in a tab (sender.tab), with
+	// only a rule id: the page itself can never send this message.
+	if (request.action === 'reminderCheck' && sender.tab && typeof sender.tab.id === 'number' &&
+			(request.rule === null || (typeof request.rule === 'string' && request.rule.length <= REMINDER_RULE_MAX))) {
+		return (deps.reminderCheck || reminderCheck)(sender.tab.id, request.rule, request.force === true);
 	}
 	if (request.action === 'connectExtension') return connectExtension(request, sender, deps.connectDeps);
 	if (request.action === 'connectionStatus') return connectionStatus(sender, deps.statusDeps);

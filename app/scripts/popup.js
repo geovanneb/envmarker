@@ -102,6 +102,32 @@ function show_managed_note(rule) {
 	document.getElementById('quick-configuration').hidden = true;
 }
 
+// The "i" next to the reminder box: hover or focus shows the explanation,
+// a click keeps it open, Escape or a click elsewhere closes it.
+function setup_reminder_info() {
+	var button = document.getElementById('reminder-info');
+	var tip = document.getElementById('reminder-hint');
+	if (!button || !tip) return;
+	button.setAttribute('aria-label', _t('__ReminderInfo__', 'About the reminder'));
+	function set(open) {
+		tip.classList.toggle('is-open', open);
+		button.setAttribute('aria-expanded', String(open));
+	}
+	button.addEventListener('click', function(event) {
+		event.stopPropagation();
+		set(!tip.classList.contains('is-open'));
+	});
+	document.addEventListener('click', function(event) {
+		if (event.target !== button && !tip.contains(event.target)) set(false);
+	});
+	document.addEventListener('keydown', function(event) {
+		if (event.key === 'Escape' && tip.classList.contains('is-open')) set(false);
+	});
+}
+
+// The reminder message is written on the options page; the popup keeps it.
+var REMINDER_MESSAGE = '';
+
 function set_default_values() {
 	current_tab(function(tab, url) {
 		read_rules(function(syncState, managedState) {
@@ -120,6 +146,9 @@ function set_default_values() {
 				document.getElementById('color').value = String(match.color);
 				document.getElementById('fontSize').value = match.fontSize || 'auto';
 				document.getElementById('position').value = match.position;
+				var reminder = match.reminder && typeof match.reminder === 'object' ? match.reminder : null;
+				document.getElementById('reminder').checked = !!(reminder && reminder.enabled === true);
+				REMINDER_MESSAGE = reminder && typeof reminder.message === 'string' ? reminder.message : '';
 				document.getElementById('add').value = chrome.i18n.getMessage('__Save__');
 			} else {
 				document.getElementById('uuid').value = uuidv4();
@@ -148,6 +177,8 @@ function saveData(event) {
 		fontSize: document.getElementById('fontSize').value,
 		position: document.getElementById('position').value
 	};
+	var remind = document.getElementById('reminder').checked;
+	if (remind || REMINDER_MESSAGE) config.reminder = {enabled: remind, message: REMINDER_MESSAGE};
 	read_rules(function(syncState) {
 		var next = EnvMatcher.upsertLocalRule(syncState.env_settings, config);
 		if (!next) return;
@@ -361,6 +392,7 @@ document.addEventListener('DOMContentLoaded', set_initial_config);
 document.getElementById('popup-button').addEventListener('click', toggle_label);
 document.getElementById('quick-configuration').addEventListener('submit', saveData);
 document.getElementById('position').addEventListener('change', updatePreview);
+setup_reminder_info();
 document.getElementById('color').addEventListener('change', updatePreview);
 document.getElementById('sync-now').addEventListener('click', sync_now);
 document.getElementById('connect').addEventListener('click', connect_team);

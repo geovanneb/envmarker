@@ -49,6 +49,7 @@ npm run package:safari # Xcode project for Safari (macOS with Xcode only)
 | `app/manifest.json`, `app/manifest_firefox.json` | Manifests for Chromium and Safari, and for Firefox |
 | `app/background.js` | Service worker: hosted rule imports, team sync, remote notices |
 | `app/scripts/modal.js` | Content script that decides which label a page gets and draws it |
+| `app/scripts/reminder.js` | Optional environment reminder: the dialog in the rule's color and when it may show |
 | `app/scripts/matcher.js` | Rule matching, shared by the content script and the tests |
 | `app/scripts/managed.js` | Team rules delivered by the server |
 | `app/scripts/connect-bridge.js` | Talks to the web app when a browser is connected to a team |

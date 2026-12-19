@@ -456,5 +456,54 @@
   },
   "__WhatsNewFootnote__": {
     "message": "Colegas convidados entram de graça. A extensão continua grátis sem conta."
+  },
+  "__ReminderToggle__": {
+    "message": "Lembrar ao abrir ou voltar para esta aba"
+  },
+  "__ReminderPopupHint__": {
+    "message": "Mostra um alerta na cor do rótulo, com espera de 3 segundos. Escreva uma mensagem na página de configuração."
+  },
+  "__ReminderColumn__": {
+    "message": "Lembrete"
+  },
+  "__ReminderMessage__": {
+    "message": "Mensagem do lembrete (opcional)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Mudanças aqui afetam clientes reais."
+  },
+  "__ReminderHint__": {
+    "message": "Até 140 caracteres. Sem mensagem, o alerta mostra só o nome do ambiente. Nada é registrado."
+  },
+  "__ReminderPreview__": {
+    "message": "Ver o lembrete"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Você está em"
+  },
+  "__ReminderContinue__": {
+    "message": "Continuar em $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Disponível em $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Tempo até o botão ficar disponível"
+  },
+  "__ReminderOn__": {
+    "message": "Lembrete ligado"
+  },
+  "__ReminderInfo__": {
+    "message": "Sobre o lembrete"
   }
 }

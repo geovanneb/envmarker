@@ -1,7 +1,7 @@
 // saves options to chrome.storage
 function save_options() {
 	// Only this browser's rules (the team tab has its own read-only table).
-	var configs = document.querySelectorAll('#tbody tr');
+	var configs = document.querySelectorAll('#tbody tr:not(.reminder-row)');
 	var configs_array = [];
 	for(var i = 0; i<configs.length;i++) {
 		var uuid = configs[i].querySelector('.uuid') && configs[i].querySelector('.uuid').value || uuidv4(); 
@@ -20,6 +20,8 @@ function save_options() {
 				fontSize: fontSize || 'auto',
 				position: position
 			}
+			var reminder = _readReminder(configs[i]);
+			if (reminder) obj.reminder = reminder;
 			configs_array.push(obj);
 		} 
 	}
@@ -58,7 +60,7 @@ function restore_options() {
 		body.replaceChildren();
 		items.env_settings.forEach(function(envItem) {
 		  var row = createRuleRow(envItem);
-		  body.appendChild(row);
+		  _appendRuleRow(body, row);
 		  setupPreviewListeners(row);
 		  updatePreview(row);
 		});
@@ -170,7 +172,7 @@ function add_more() {
 		fontSize: 'auto',
 		position: 1
 	});
-	document.getElementById('tbody').appendChild(row);
+	_appendRuleRow(document.getElementById('tbody'), row);
 	add_colorpicker(document.getElementById('tbody'));
 	updatePreview(row);
 	setupPreviewListeners(row);
@@ -256,14 +258,116 @@ function createRuleRow(rule) {
 	container.appendChild(preview);
 	positionCell.appendChild(container);
 
+	_reminderCell(row, rule, cell());
+
 	var button = document.createElement('button');
 	button.type = 'button';
 	button.className = 'delete';
 	button.title = _t('__RemoveRule__', 'Remove rule');
 	button.setAttribute('aria-label', button.title);
-	button.addEventListener('click', function() { row.remove(); update_local_count(); });
+	button.addEventListener('click', function() {
+		row.remove();
+		if (row._reminderRow) row._reminderRow.remove();
+		update_local_count();
+	});
 	cell().appendChild(button);
 	return row;
+}
+
+// A rule row and, right under it, its reminder details (REM-01).
+function _appendRuleRow(body, row) {
+	body.appendChild(row);
+	if (row._reminderRow) body.appendChild(row._reminderRow);
+}
+
+function _readReminder(row) {
+	var toggle = row.querySelector('.reminder-enabled');
+	var message = row._reminderRow && row._reminderRow.querySelector('.reminder-message');
+	return _normalizeReminder({
+		enabled: !!(toggle && toggle.checked),
+		message: message ? message.value : ''
+	});
+}
+
+// Environment reminder cell: a switch in the rule row; when on, a row under
+// it holds the optional message and a button that shows the real dialog.
+function _reminderCell(row, rule, cell) {
+	var stored = _normalizeReminder(rule.reminder);
+	var detailId = 'reminder-' + Math.random().toString(36).slice(2, 10);
+	var wrap = document.createElement('label');
+	wrap.className = 'reminder-switch';
+	var toggle = document.createElement('input');
+	toggle.type = 'checkbox';
+	toggle.className = 'reminder-enabled';
+	toggle.setAttribute('role', 'switch');
+	toggle.checked = !!(stored && stored.enabled);
+	toggle.setAttribute('aria-label', _t('__ReminderColumn__', 'Reminder'));
+	toggle.setAttribute('aria-controls', detailId);
+	toggle.setAttribute('aria-expanded', String(toggle.checked));
+	var track = document.createElement('span');
+	track.className = 'reminder-track';
+	track.setAttribute('aria-hidden', 'true');
+	wrap.appendChild(toggle);
+	wrap.appendChild(track);
+	cell.appendChild(wrap);
+
+	var detail = document.createElement('tr');
+	detail.className = 'reminder-row';
+	detail.id = detailId;
+	detail.hidden = !toggle.checked;
+	var td = document.createElement('td');
+	td.colSpan = 7;
+	var box = document.createElement('div');
+	box.className = 'reminder-detail';
+	var label = document.createElement('label');
+	var messageId = detailId + '-message';
+	label.setAttribute('for', messageId);
+	label.textContent = _t('__ReminderMessage__', 'Reminder message (optional)');
+	var message = document.createElement('input');
+	message.type = 'text';
+	message.id = messageId;
+	message.className = 'reminder-message form-input';
+	message.maxLength = REMINDER_MAX_MESSAGE;
+	message.value = stored ? stored.message : '';
+	message.placeholder = _t('__ReminderPlaceholder__', 'Changes here affect real customers.');
+	var hint = document.createElement('p');
+	hint.className = 'ui-text-meta';
+	hint.textContent = _t('__ReminderHint__', 'Up to 140 characters. Without a message the alert only says which environment this is. Nothing is recorded.');
+	var preview = document.createElement('button');
+	preview.type = 'button';
+	preview.className = 'btn-design btn-outline reminder-preview';
+	preview.textContent = _t('__ReminderPreview__', 'See the reminder');
+	preview.addEventListener('click', function() { _previewReminder(row); });
+	box.appendChild(label);
+	box.appendChild(message);
+	box.appendChild(hint);
+	box.appendChild(preview);
+	td.appendChild(box);
+	detail.appendChild(td);
+	row._reminderRow = detail;
+
+	toggle.addEventListener('change', function() {
+		detail.hidden = !toggle.checked;
+		toggle.setAttribute('aria-expanded', String(toggle.checked));
+	});
+}
+
+function _previewReminder(row) {
+	if (typeof EnvReminder === 'undefined') return;
+	var name = row.querySelector('.name');
+	var color = row.querySelector('.color');
+	var message = row._reminderRow && row._reminderRow.querySelector('.reminder-message');
+	var value = color ? color.value : '';
+	if (/^[0-9a-f]{6}$/i.test(value)) value = hexToRgba(value);
+	var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+	EnvReminder.show(document, {
+		name: name && name.value ? name.value : _t('__Name__', 'Name'),
+		color: value,
+		message: message ? message.value : '',
+		hostname: '',
+		reducedMotion: reduced,
+		translate: _translate
+	});
 }
 
 // download the current settings as json
@@ -581,6 +685,9 @@ function render_team_rules(state) {
 				chip.setAttribute('aria-hidden', 'true');
 				label.appendChild(chip);
 				label.appendChild(_el('span', 'rule-name', rule.name));
+				if (rule.reminder && rule.reminder.enabled === true) {
+					label.appendChild(_el('span', 'rule-reminder', _t('__ReminderOn__', 'Reminder on')));
+				}
 				row.appendChild(label);
 				var regex = rule.address.indexOf('regex:') === 0;
 				var target = regex ? rule.address.slice(6) : rule.address;
@@ -641,7 +748,7 @@ function _onTabKey(event) {
 function update_local_count() {
 	if (!document.getElementById('count-local')) return;
 	document.getElementById('count-local').textContent =
-		'(' + document.querySelectorAll('#tbody tr').length + ')';
+		'(' + document.querySelectorAll('#tbody tr:not(.reminder-row)').length + ')';
 }
 
 // Import/Export is where people share rules with colleagues by hand: the

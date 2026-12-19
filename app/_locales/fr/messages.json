@@ -456,5 +456,54 @@
   },
   "__WhatsNewFootnote__": {
     "message": "Les collègues invités rejoignent gratuitement. L’extension reste gratuite sans compte."
+  },
+  "__ReminderToggle__": {
+    "message": "Me le rappeler quand j’ouvre cet onglet ou que j’y reviens"
+  },
+  "__ReminderPopupHint__": {
+    "message": "Affiche une alerte à la couleur du libellé, avec une attente de 3 secondes. Le message se règle sur la page de configuration."
+  },
+  "__ReminderColumn__": {
+    "message": "Rappel"
+  },
+  "__ReminderMessage__": {
+    "message": "Message du rappel (facultatif)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Les modifications ici touchent de vrais clients."
+  },
+  "__ReminderHint__": {
+    "message": "Jusqu’à 140 caractères. Sans message, l’alerte indique seulement l’environnement. Rien n’est enregistré."
+  },
+  "__ReminderPreview__": {
+    "message": "Voir le rappel"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Vous êtes sur"
+  },
+  "__ReminderContinue__": {
+    "message": "Continuer sur $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Disponible dans $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Temps avant que le bouton soit disponible"
+  },
+  "__ReminderOn__": {
+    "message": "Rappel activé"
+  },
+  "__ReminderInfo__": {
+    "message": "À propos du rappel"
   }
 }

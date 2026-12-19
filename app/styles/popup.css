@@ -85,3 +85,13 @@ body {
 
 .p-15 { padding: 12px 14px; }
 .popup-help { font-size: 13px; }
+
+/* Environment reminder (REM-01): one line; the explanation is behind the "i". */
+.reminder-field { position: relative; display: flex; align-items: center; gap: 6px; }
+.reminder-check { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--em-heading); }
+.reminder-check input { width: 16px; height: 16px; margin: 0; flex: none; }
+.reminder-info { flex: none; width: 20px; height: 20px; padding: 0; border: 1px solid var(--em-border); border-radius: 50%; background: #fff; color: var(--em-text-muted); font: italic 600 12px/18px Georgia, serif; cursor: pointer; }
+.reminder-info:hover, .reminder-info[aria-expanded="true"] { color: var(--em-primary); border-color: var(--em-primary); }
+.reminder-info:focus-visible { outline: 3px solid var(--em-focus); outline-offset: 2px; }
+.reminder-tip { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; margin: 0; padding: 8px 10px; border: 1px solid var(--em-border); border-radius: 6px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.12); font-size: 13px; color: var(--em-heading); }
+.reminder-info:hover + .reminder-tip, .reminder-info:focus-visible + .reminder-tip, .reminder-tip.is-open { display: block; }
