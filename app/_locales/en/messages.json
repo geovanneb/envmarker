@@ -420,5 +420,54 @@
   },
   "__PrivacyNotice__": {
     "message": "Privacy notice"
+  },
+  "__ReminderToggle__": {
+    "message": "Remind me when I open or come back to this tab"
+  },
+  "__ReminderPopupHint__": {
+    "message": "Shows an alert in the label’s color with a 3-second wait. Write a message on the configuration page."
+  },
+  "__ReminderColumn__": {
+    "message": "Reminder"
+  },
+  "__ReminderMessage__": {
+    "message": "Reminder message (optional)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Changes here affect real customers."
+  },
+  "__ReminderHint__": {
+    "message": "Up to 140 characters. Without a message, the alert only names the environment. Nothing is recorded."
+  },
+  "__ReminderPreview__": {
+    "message": "See the reminder"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "You are in"
+  },
+  "__ReminderContinue__": {
+    "message": "Continue in $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Available in $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Time until the button is available"
+  },
+  "__ReminderOn__": {
+    "message": "Reminder on"
+  },
+  "__ReminderInfo__": {
+    "message": "About the reminder"
   }
 }

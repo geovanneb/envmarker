@@ -41,6 +41,7 @@
         "scripts/env.js",
         "scripts/matcher.js",
         "scripts/managed.js",
+        "scripts/reminder.js",
         "scripts/modal.js",
         "scripts/connect-bridge.js"
       ]

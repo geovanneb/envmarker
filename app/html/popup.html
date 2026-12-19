@@ -122,6 +122,15 @@
 								</select>
 							</div>
 						</div>
+						<div class="row mt-5">
+							<div class="col-12">
+								<div class="reminder-field">
+									<label class="checkbox-label reminder-check"><input type="checkbox" id="reminder" name="reminder" aria-describedby="reminder-hint" /> <span data-i18n="__ReminderToggle__">Remind me when I open or come back to this tab</span></label>
+									<button type="button" class="reminder-info" id="reminder-info" aria-controls="reminder-hint" aria-expanded="false">i</button>
+									<p class="reminder-tip" id="reminder-hint" role="tooltip" data-i18n="__ReminderPopupHint__">Shows an alert in the label’s color for 3 seconds. Write a message on the configuration page.</p>
+								</div>
+							</div>
+						</div>
 						<div class="form-actions">
 							<input class="btn-save btn-design" type="submit" value="Add" data-i18n="__Add__" id="add"/>
 							<span data-i18n="__GoToConfiguration__">or <a id="go-to-options" href="#">go to configuration page.</a></span>

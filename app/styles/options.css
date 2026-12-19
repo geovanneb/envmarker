@@ -112,13 +112,29 @@ body#options {
   vertical-align: bottom;
 }
 .rules-table td { padding: var(--s2); vertical-align: middle; word-break: break-word; }
-.rules-table th:nth-child(1), .rules-table td:nth-child(1) { width: 16%; }
-.rules-table th:nth-child(2), .rules-table td:nth-child(2) { width: 22%; }
-.rules-table th:nth-child(3), .rules-table td:nth-child(3) { width: 20%; }
-.rules-table th:nth-child(4), .rules-table td:nth-child(4) { width: 11%; }
-.rules-table th:nth-child(5), .rules-table td:nth-child(5) { width: 25%; }
-.rules-table th:nth-child(6), .rules-table td:nth-child(6) { width: 6%; text-align: center; }
+.rules-table th:nth-child(1), .rules-table td:nth-child(1) { width: 15%; }
+.rules-table th:nth-child(2), .rules-table td:nth-child(2) { width: 21%; }
+.rules-table th:nth-child(3), .rules-table td:nth-child(3) { width: 18%; }
+.rules-table th:nth-child(4), .rules-table td:nth-child(4) { width: 10%; }
+.rules-table th:nth-child(5), .rules-table td:nth-child(5) { width: 22%; }
+.rules-table th:nth-child(6), .rules-table td:nth-child(6) { width: 9%; text-align: center; }
+.rules-table th:nth-child(7), .rules-table td:nth-child(7) { width: 5%; text-align: center; }
 #table input, #table select { width: 100%; margin: 0; }
+
+/* Environment reminder (REM-01): a switch per rule, details right below. */
+.reminder-switch { position: relative; display: inline-flex; width: 40px; height: 24px; cursor: pointer; vertical-align: middle; }
+#table .reminder-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.reminder-track { width: 40px; height: 24px; border-radius: 12px; background: var(--em-border-strong); transition: background .15s; position: relative; }
+.reminder-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.reminder-switch input:checked + .reminder-track { background: var(--em-primary); }
+.reminder-switch input:checked + .reminder-track::after { transform: translateX(16px); }
+.reminder-switch input:focus-visible + .reminder-track { outline: 3px solid var(--em-focus); outline-offset: 2px; }
+.rules-table tr.reminder-row td { width: auto; padding-top: 0; }
+.reminder-detail { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s3); align-items: end; padding: var(--s3); border: 1px solid var(--em-border); border-radius: var(--em-radius); background: var(--em-surface-muted); }
+.reminder-detail label { grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: 600; color: var(--em-label); }
+.reminder-detail .ui-text-meta { grid-column: 1; margin: 0; }
+.reminder-detail .reminder-preview { grid-column: 2; grid-row: 2; margin: 0; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .reminder-track, .reminder-track::after { transition: none; } }
 .position-container { display: flex; align-items: center; gap: var(--s2); }
 .position-container select { flex: 1; min-width: 0; }
 .position-preview { flex: none; width: 22px; height: 22px; position: relative; }
@@ -234,3 +250,4 @@ body#options {
 .team-rules-table th:nth-child(3) { width: 34%; }
 .team-rules-table td:nth-child(2) { overflow-wrap: anywhere; }
 .team-corner-picker { width: 100%; max-width: 100%; }
+.rule-reminder { display: inline-block; margin-left: var(--s2); padding: 0 6px; border-radius: var(--em-radius); background: var(--em-surface-readonly); color: var(--em-heading); font-size: 12px; font-weight: 600; }

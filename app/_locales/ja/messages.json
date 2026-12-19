@@ -420,5 +420,54 @@
   },
   "__PrivacyNotice__": {
     "message": "プライバシー通知"
+  },
+  "__ReminderToggle__": {
+    "message": "このタブを開いたときや戻ったときに知らせる"
+  },
+  "__ReminderPopupHint__": {
+    "message": "ラベルの色で通知を表示し、3 秒待ってから閉じられます。メッセージは設定ページで入力します。"
+  },
+  "__ReminderColumn__": {
+    "message": "リマインダー"
+  },
+  "__ReminderMessage__": {
+    "message": "リマインダーのメッセージ（任意）"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "ここでの変更は実際のお客様に影響します。"
+  },
+  "__ReminderHint__": {
+    "message": "140 文字まで。メッセージがない場合は環境名だけを表示します。記録は一切残りません。"
+  },
+  "__ReminderPreview__": {
+    "message": "リマインダーを表示"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "現在の環境"
+  },
+  "__ReminderContinue__": {
+    "message": "$NAME$ で続ける",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "$SECONDS$ 秒後に押せます",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "ボタンが押せるようになるまでの時間"
+  },
+  "__ReminderOn__": {
+    "message": "リマインダー オン"
+  },
+  "__ReminderInfo__": {
+    "message": "リマインダーについて"
   }
 }

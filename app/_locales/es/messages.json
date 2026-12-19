@@ -420,5 +420,54 @@
   },
   "__PrivacyNotice__": {
     "message": "Aviso de privacidad"
+  },
+  "__ReminderToggle__": {
+    "message": "Recordarme al abrir esta pestaña o volver a ella"
+  },
+  "__ReminderPopupHint__": {
+    "message": "Muestra un aviso con el color de la etiqueta y una espera de 3 segundos. Escribe un mensaje en la página de configuración."
+  },
+  "__ReminderColumn__": {
+    "message": "Recordatorio"
+  },
+  "__ReminderMessage__": {
+    "message": "Mensaje del recordatorio (opcional)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Los cambios aquí afectan a clientes reales."
+  },
+  "__ReminderHint__": {
+    "message": "Hasta 140 caracteres. Sin mensaje, el aviso solo muestra el entorno. No se registra nada."
+  },
+  "__ReminderPreview__": {
+    "message": "Ver el recordatorio"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Estás en"
+  },
+  "__ReminderContinue__": {
+    "message": "Continuar en $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Disponible en $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Tiempo hasta que el botón esté disponible"
+  },
+  "__ReminderOn__": {
+    "message": "Recordatorio activado"
+  },
+  "__ReminderInfo__": {
+    "message": "Acerca del recordatorio"
   }
 }
