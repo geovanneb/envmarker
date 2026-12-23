@@ -33,6 +33,17 @@ test('release config: only the production project', async () => {
     /must point at production/);
 });
 
+// The v1.4.0 tag failed here (23/12/2026): the worker started reading a new
+// module that the release check did not provide.
+test('release check: the worker starts and shows its Firebase config', async () => {
+  const {readWorkerFirebaseConfig} = await import('../build/read-worker-config.mjs');
+  const source = fs.readFileSync(path.join(__dirname, '../app/background.js'), 'utf8')
+    .replace('%%FIREBASE_CONFIG%%', JSON.stringify(valid));
+  assert.equal(JSON.stringify(readWorkerFirebaseConfig(source)), JSON.stringify(valid));
+  // A start that fails is caught inside the worker and rejects right after.
+  await new Promise((resolve) => setImmediate(resolve));
+});
+
 test('release packages: one script per store', () => {
   const {scripts} = require('../package.json');
   for (const name of ['package', 'package:edge', 'package:opera', 'package:firefox', 'package:safari', 'package:all']) {

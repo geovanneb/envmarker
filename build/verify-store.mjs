@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {readWorkerFirebaseConfig} from './read-worker-config.mjs';
 import {parseReleaseConfig} from './write-firebase-config.mjs';
 
 const version = JSON.parse(fs.readFileSync('app/manifest.json')).version;
@@ -28,15 +29,7 @@ for (const store of stores) {
     assert.ok(html.includes(`href="${site}/help?from=extension"`));
     assert.ok(html.includes(`href="${site}"`));
   }
-  let firebaseConfig;
-  const event = {addListener() {}};
-  const worker = {
-    self: {}, EnvManaged: {}, importScripts() {},
-    chrome: {runtime: {onInstalled: event, onStartup: event, onMessage: event}, alarms: {onAlarm: event}},
-    firebase: {initializeApp(config) { firebaseConfig = config; },
-      remoteConfig: () => ({settings: {}, fetchAndActivate: () => new Promise(() => {})})},
-  };
-  vm.runInNewContext(read('background.js'), worker, {timeout: 1000});
+  const firebaseConfig = readWorkerFirebaseConfig(read('background.js'));
   parseReleaseConfig(JSON.stringify(firebaseConfig));
   console.log(`${store} ${version}: production site, app, API, Firebase config and permissions verified.`);
 }
