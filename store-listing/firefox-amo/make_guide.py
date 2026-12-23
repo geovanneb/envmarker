@@ -170,6 +170,7 @@ page = f'''<!doctype html>
   ol li{{margin:6px 0}}
   .progress{{position:sticky;top:0;background:var(--soft);padding:10px 0;z-index:2;font-size:14px;border-bottom:1px solid var(--line)}}
 </style></head><body><main>
+<p><strong>Arquivo histórico.</strong> Para a 1.4.0 use o <a href="../1.4.0/README.md">guia novo e os materiais por idioma</a>.</p>
 <div class="progress" id="progress"></div>
 <h1>Firefox Add-ons (AMO): publicar a {VERSION}</h1>
 <p class="muted">Add-on <code>environment-marker-extension</code> · Developer Hub › My Add-ons › Environment Marker. Hoje no ar: 1.2.1. Os quadradinhos marcados ficam salvos neste navegador.</p>
@@ -181,7 +182,7 @@ page = f'''<!doctype html>
     <li><b>A AMO pede o código-fonte,</b> porque os scripts são minificados. Você envia o ZIP <code>firefox-source</code> junto.</li>
     <li><b>Versão e página são separadas.</b> Primeiro você envia a versão (Parte A) e depois edita a página da extensão (Parte B). Editar a página não precisa de nova versão.</li>
     <li><b>Capturas não têm idioma.</b> São as mesmas para todos. Não existem tiles promocionais.</li>
-    <li>O selo "Featured" e o número de usuários são do Chrome. Não use na AMO.</li>
+    <li>O selo "Editors' Choice" (que substituiu o "Featured") e o número de usuários são do Chrome. Não use na AMO.</li>
   </ul>
 </div>
 

@@ -420,5 +420,293 @@
   },
   "__PrivacyNotice__": {
     "message": "개인정보 처리방침"
+  },
+  "__TeamShareOffer__": {
+    "message": "이 파일을 직접 공유하고 계신가요? 팀 계정을 쓰면 규칙을 바꿀 때마다 동료의 브라우저에 자동으로 반영됩니다."
+  },
+  "__TeamShareTrial__": {
+    "message": "Team 30일 무료 체험"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Environment Marker의 새로운 기능"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "팀을 위한 새 기능"
+  },
+  "__WhatsNewHeading__": {
+    "message": "팀 전체에 같은 라벨을"
+  },
+  "__WhatsNewLead__": {
+    "message": "라벨은 지금처럼 그대로 작동합니다. 팀이 환경을 함께 쓴다면 팀 계정으로 모두의 규칙을 맞출 수 있습니다."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "규칙을 한 번만 바꾸면 모든 동료의 브라우저에 자동으로 반영됩니다. 파일을 내보낼 필요가 없습니다."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "어느 컴퓨터에서든 누구에게나 프로덕션은 프로덕션으로 보입니다."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "누군가 팀을 떠나면 접근 권한도 끝납니다."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Team 30일 무료 체험"
+  },
+  "__WhatsNewClose__": {
+    "message": "혼자 계속 사용하기"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "초대받은 동료는 무료로 참여합니다. 계정이 없어도 확장 프로그램은 계속 무료입니다."
+  },
+  "__ReminderToggle__": {
+    "message": "이 탭을 열거나 다시 돌아올 때 알려 주기"
+  },
+  "__ReminderColumn__": {
+    "message": "알림"
+  },
+  "__ReminderMessage__": {
+    "message": "알림 메시지(선택)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "여기서의 변경은 실제 고객에게 영향을 줍니다."
+  },
+  "__ReminderHint__": {
+    "message": "최대 140자. 메시지가 없으면 환경 이름만 표시됩니다. 아무것도 기록되지 않습니다."
+  },
+  "__ReminderPreview__": {
+    "message": "알림 보기"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "현재 환경"
+  },
+  "__ReminderContinue__": {
+    "message": "$NAME$에서 계속",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "$SECONDS$초 후 사용 가능",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "버튼을 누를 수 있을 때까지 남은 시간"
+  },
+  "__ReminderOn__": {
+    "message": "알림 켜짐"
+  },
+  "__ReminderInfo__": {
+    "message": "알림 정보"
+  },
+  "__RuleSearch__": {
+    "message": "이름 또는 URL로 검색"
+  },
+  "__FilterLabel__": {
+    "message": "알림으로 필터"
+  },
+  "__FilterAll__": {
+    "message": "전체"
+  },
+  "__FilterReminderOn__": {
+    "message": "알림 있음"
+  },
+  "__FilterReminderOff__": {
+    "message": "알림 없음"
+  },
+  "__ShowingOf__": {
+    "message": "$TOTAL$개 중 $SHOWN$개 표시",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "규칙: $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "목록의 규칙 모두 선택 ($COUNT$개)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "$NAME$ 선택",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "선택됨: $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(현재 필터에서 숨겨짐: $COUNT$개)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "선택한 규칙 작업"
+  },
+  "__BulkOn__": {
+    "message": "알림 켜기"
+  },
+  "__BulkOff__": {
+    "message": "알림 끄기"
+  },
+  "__BulkMessage__": {
+    "message": "모두에 메시지…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "선택한 규칙의 메시지"
+  },
+  "__BulkClear__": {
+    "message": "선택 해제"
+  },
+  "__BulkApply__": {
+    "message": "적용"
+  },
+  "__BulkAlsoOn__": {
+    "message": "이 규칙들의 알림도 켜기"
+  },
+  "__BulkReplaces__": {
+    "message": "다른 메시지가 있어 바뀌게 될 규칙: $COUNT$개.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "알림을 켰습니다. 변경된 규칙: $COUNT$개.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "알림을 껐습니다. 변경된 규칙: $COUNT$개. 메시지는 유지됩니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "메시지를 적용했습니다. 변경된 규칙: $COUNT$개.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "메시지를 지웠습니다. 변경된 규칙: $COUNT$개.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$을(를) 삭제했습니다.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "변경 사항을 취소했습니다."
+  },
+  "__Undo__": {
+    "message": "실행 취소"
+  },
+  "__Undone__": {
+    "message": "실행을 취소했습니다."
+  },
+  "__NoRulesMatch__": {
+    "message": "이 필터에 맞는 규칙이 없습니다."
+  },
+  "__ClearFilters__": {
+    "message": "검색과 필터 지우기"
+  },
+  "__UnsavedChanges__": {
+    "message": "저장하지 않은 변경 사항"
+  },
+  "__Discard__": {
+    "message": "취소"
+  },
+  "__Ok__": {
+    "message": "확인"
+  },
+  "__ReminderAbout__": {
+    "message": "켜 두면 탭을 열거나 다시 돌아올 때 라벨 색상으로 알림이 표시됩니다. 계속 버튼은 3초 뒤에 활성화됩니다."
+  },
+  "__ReminderFewer__": {
+    "message": "몇몇 환경에만 사용하세요. 알림이 많을수록 각 알림에 대한 주의가 줄어듭니다."
+  },
+  "__ReminderOffNote__": {
+    "message": "알림이 꺼져 있습니다. 메시지는 다시 켤 때를 위해 저장됩니다."
+  },
+  "__ReminderOfRule__": {
+    "message": "$NAME$ 알림",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "$NAME$ 알림 메시지 쓰기",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "$NAME$ 알림 메시지: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "$NAME$ 삭제",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

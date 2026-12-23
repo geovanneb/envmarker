@@ -1,0 +1,2 @@
+Beim Öffnen der Seite oder bei der Rückkehr zum Tab wartet man mit der optionalen Erinnerung drei Sekunden, bevor es weitergeht.
+Regeln suchen und filtern, mehrere Erinnerungen gemeinsam ändern und Änderungen rückgängig machen.

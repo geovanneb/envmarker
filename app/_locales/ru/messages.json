@@ -420,5 +420,293 @@
   },
   "__PrivacyNotice__": {
     "message": "Уведомление о конфиденциальности"
+  },
+  "__TeamShareOffer__": {
+    "message": "Делитесь этим файлом вручную? С командным аккаунтом каждое изменение правил само доходит до браузеров коллег."
+  },
+  "__TeamShareTrial__": {
+    "message": "Попробовать Team бесплатно 30 дней"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Что нового в Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Новое для команд"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Одинаковые метки для всей команды"
+  },
+  "__WhatsNewLead__": {
+    "message": "Ваши метки работают так же, как раньше. Если команда работает с общими окружениями, командный аккаунт держит правила у всех одинаковыми."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Измените правило один раз, и оно само дойдёт до браузера каждого коллеги. Больше никаких экспортированных файлов."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Продакшен выглядит как продакшен для всех и на любом компьютере."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Когда человек уходит из команды, его доступ заканчивается."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Попробовать Team бесплатно 30 дней"
+  },
+  "__WhatsNewClose__": {
+    "message": "Продолжить пользоваться одному"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Приглашённые коллеги присоединяются бесплатно. Без аккаунта расширение остаётся бесплатным."
+  },
+  "__ReminderToggle__": {
+    "message": "Напоминать, когда я открываю эту вкладку или возвращаюсь к ней"
+  },
+  "__ReminderColumn__": {
+    "message": "Напоминание"
+  },
+  "__ReminderMessage__": {
+    "message": "Текст напоминания (необязательно)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Изменения здесь затрагивают реальных клиентов."
+  },
+  "__ReminderHint__": {
+    "message": "До 140 символов. Без сообщения предупреждение только называет окружение. Ничего не сохраняется."
+  },
+  "__ReminderPreview__": {
+    "message": "Показать напоминание"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Вы в окружении"
+  },
+  "__ReminderContinue__": {
+    "message": "Продолжить в $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Доступно через $SECONDS$ с",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Время до того, как кнопка станет доступной"
+  },
+  "__ReminderOn__": {
+    "message": "Напоминание включено"
+  },
+  "__ReminderInfo__": {
+    "message": "О напоминании"
+  },
+  "__RuleSearch__": {
+    "message": "Поиск по имени или URL"
+  },
+  "__FilterLabel__": {
+    "message": "Фильтр по напоминанию"
+  },
+  "__FilterAll__": {
+    "message": "Все"
+  },
+  "__FilterReminderOn__": {
+    "message": "С напоминанием"
+  },
+  "__FilterReminderOff__": {
+    "message": "Без напоминания"
+  },
+  "__ShowingOf__": {
+    "message": "Показано $SHOWN$ из $TOTAL$",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Правил: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Выбрать правила в списке ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "Выбрать $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Выбрано: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(скрыто этим фильтром: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Действия с выбранными правилами"
+  },
+  "__BulkOn__": {
+    "message": "Включить напоминание"
+  },
+  "__BulkOff__": {
+    "message": "Выключить напоминание"
+  },
+  "__BulkMessage__": {
+    "message": "Сообщение для всех…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Сообщение для выбранных правил"
+  },
+  "__BulkClear__": {
+    "message": "Снять выбор"
+  },
+  "__BulkApply__": {
+    "message": "Применить"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Также включить напоминание для этих правил"
+  },
+  "__BulkReplaces__": {
+    "message": "Правил с другим сообщением, которое будет заменено: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Напоминание включено. Изменено правил: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Напоминание выключено. Изменено правил: $COUNT$. Сообщения сохранены.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Сообщение применено. Изменено правил: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Сообщение удалено. Изменено правил: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ удалено.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Изменения отменены."
+  },
+  "__Undo__": {
+    "message": "Отменить"
+  },
+  "__Undone__": {
+    "message": "Отменено."
+  },
+  "__NoRulesMatch__": {
+    "message": "Нет правил, подходящих под этот фильтр."
+  },
+  "__ClearFilters__": {
+    "message": "Сбросить поиск и фильтр"
+  },
+  "__UnsavedChanges__": {
+    "message": "Есть несохранённые изменения"
+  },
+  "__Discard__": {
+    "message": "Отменить"
+  },
+  "__Ok__": {
+    "message": "ОК"
+  },
+  "__ReminderAbout__": {
+    "message": "Когда напоминание включено, при открытии вкладки или возврате на неё появляется оповещение цвета метки. Кнопка «Продолжить» становится доступна через 3 секунды."
+  },
+  "__ReminderFewer__": {
+    "message": "Используйте его для немногих окружений: чем больше оповещений, тем меньше внимания каждому."
+  },
+  "__ReminderOffNote__": {
+    "message": "Напоминание выключено. Сообщение сохранится до включения."
+  },
+  "__ReminderOfRule__": {
+    "message": "Напоминание для $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Написать сообщение напоминания для $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Сообщение напоминания для $NAME$: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "Удалить $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -34,11 +34,13 @@ Then load `dist/` as an unpacked extension:
 ```sh
 npm test               # node --test, no browser needed
 npm run test:coverage  # same, failing under 95% lines / 85% branches / 90% functions
-npm run check:compat   # built JS must run on the browserslist minimum (Chrome 111, Firefox 109)
+npm run check:compat   # built JS must run on the browserslist minimum (Chrome 111, Firefox 140)
 npm run build          # Chrome build in dist/, production
 npm run build:firefox  # Firefox build in dist/
 npm run build:dev      # maintainers: Chrome build on DEV, URLs from .env.dev (see .env.dev.example)
 npm run package:all    # one zip per store in package/: chrome, edge, opera, firefox
+npm run source:firefox # matching source archive for AMO
+npm run source:opera   # matching source archive for Opera
 npm run package:safari # Xcode project for Safari (macOS with Xcode only)
 ```
 
@@ -49,6 +51,7 @@ npm run package:safari # Xcode project for Safari (macOS with Xcode only)
 | `app/manifest.json`, `app/manifest_firefox.json` | Manifests for Chromium and Safari, and for Firefox |
 | `app/background.js` | Service worker: hosted rule imports, team sync, remote notices |
 | `app/scripts/modal.js` | Content script that decides which label a page gets and draws it |
+| `app/scripts/reminder.js` | Optional environment reminder: the dialog in the rule's color and when it may show |
 | `app/scripts/matcher.js` | Rule matching, shared by the content script and the tests |
 | `app/scripts/managed.js` | Team rules delivered by the server |
 | `app/scripts/connect-bridge.js` | Talks to the web app when a browser is connected to a team |

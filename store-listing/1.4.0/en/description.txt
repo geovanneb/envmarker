@@ -1,0 +1,29 @@
+Environment Marker puts a colored label on the sites you choose, so you always know whether you are on production, staging, QA or dev. No more "quick test" in the wrong environment.
+
+In most projects, production, staging and dev look exactly the same. The only difference is a small address in the browser bar, and that is how mistakes happen. Environment Marker makes the difference impossible to miss.
+
+HOW IT WORKS
+• Open a site, click the Environment Marker icon and add a label, for example PRODUCTION in red.
+• The label shows on that site right away: a ribbon in any corner, or a frame around the whole page.
+• Match a site by its address, or use a regular expression (start with "regex:") to cover many hosts or paths with one rule.
+
+FEATURES
+• Any color, with transparency
+• A ribbon in any corner, or a frame around the page
+• Automatic or fixed font size
+• Quick configuration from the popup
+• Hide the label on a page for a moment
+• Import and export your rules as a JSON file
+• Keep your rules in a hosted HTTPS file and update them automatically
+• Works on single-page apps
+• Available in 11 languages
+
+ENVIRONMENT MARKER FOR TEAMS (OPTIONAL)
+Manage one set of rules for your whole team in the web app at environmentmarker.io. Connect your browser in one click, and your team's labels show up and stay up to date. When someone leaves the team, their access ends. Without an account, the extension keeps working exactly as it does today.
+
+1.4.0
+On opening a site or returning to the tab, the optional reminder makes you wait three seconds before continuing.
+Search and filter rules, change several reminders at once and undo changes.
+
+Addresses are matched in your browser. Browser sync may copy personal rules. Firebase uses an installation ID for notices, even without an account, subject to Firefox consent. Hosted files contact your chosen server. Optional paid Teams uses a session to sync team rules.
+https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md

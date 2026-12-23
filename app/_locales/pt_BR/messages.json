@@ -420,5 +420,293 @@
   },
   "__PrivacyNotice__": {
     "message": "Aviso de privacidade"
+  },
+  "__TeamShareOffer__": {
+    "message": "Compartilhando este arquivo na mão? Com uma conta de time, cada mudança de regra chega sozinha ao navegador dos seus colegas."
+  },
+  "__TeamShareTrial__": {
+    "message": "Teste o Team grátis por 30 dias"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Novidades do Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Novo para times"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Dê ao time inteiro os mesmos rótulos"
+  },
+  "__WhatsNewLead__": {
+    "message": "Seus rótulos continuam funcionando como antes. Se o seu time compartilha ambientes, uma conta de time mantém as regras de todos iguais."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Mude uma regra uma vez e ela chega sozinha ao navegador de cada colega. Chega de arquivo exportado."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Produção parece produção para todo mundo, em qualquer computador."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Quando alguém sai do time, o acesso termina."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Teste o Team grátis por 30 dias"
+  },
+  "__WhatsNewClose__": {
+    "message": "Continuar usando sozinho"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Colegas convidados entram de graça. A extensão continua grátis sem conta."
+  },
+  "__ReminderToggle__": {
+    "message": "Lembrar ao abrir ou voltar para esta aba"
+  },
+  "__ReminderColumn__": {
+    "message": "Lembrete"
+  },
+  "__ReminderMessage__": {
+    "message": "Mensagem do lembrete (opcional)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Mudanças aqui afetam clientes reais."
+  },
+  "__ReminderHint__": {
+    "message": "Até 140 caracteres. Sem mensagem, o alerta mostra só o nome do ambiente. Nada é registrado."
+  },
+  "__ReminderPreview__": {
+    "message": "Ver o lembrete"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Você está em"
+  },
+  "__ReminderContinue__": {
+    "message": "Continuar em $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Disponível em $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Tempo até o botão ficar disponível"
+  },
+  "__ReminderOn__": {
+    "message": "Lembrete ligado"
+  },
+  "__ReminderInfo__": {
+    "message": "Sobre o lembrete"
+  },
+  "__RuleSearch__": {
+    "message": "Buscar por nome ou URL"
+  },
+  "__FilterLabel__": {
+    "message": "Filtrar por lembrete"
+  },
+  "__FilterAll__": {
+    "message": "Todas"
+  },
+  "__FilterReminderOn__": {
+    "message": "Com lembrete"
+  },
+  "__FilterReminderOff__": {
+    "message": "Sem lembrete"
+  },
+  "__ShowingOf__": {
+    "message": "Mostrando $SHOWN$ de $TOTAL$",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Regras: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Selecionar as regras da lista ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "Selecionar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Selecionadas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(fora do filtro atual: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Ações nas regras selecionadas"
+  },
+  "__BulkOn__": {
+    "message": "Ligar lembrete"
+  },
+  "__BulkOff__": {
+    "message": "Desligar lembrete"
+  },
+  "__BulkMessage__": {
+    "message": "Mensagem para todas…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Mensagem para as regras selecionadas"
+  },
+  "__BulkClear__": {
+    "message": "Limpar seleção"
+  },
+  "__BulkApply__": {
+    "message": "Aplicar"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Ligar o lembrete nessas regras também"
+  },
+  "__BulkReplaces__": {
+    "message": "Regras que já têm outra mensagem, que será trocada: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Lembrete ligado. Regras alteradas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Lembrete desligado. Regras alteradas: $COUNT$. As mensagens ficam guardadas.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Mensagem aplicada. Regras alteradas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Mensagem apagada. Regras alteradas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ removida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Alterações descartadas."
+  },
+  "__Undo__": {
+    "message": "Desfazer"
+  },
+  "__Undone__": {
+    "message": "Desfeito."
+  },
+  "__NoRulesMatch__": {
+    "message": "Nenhuma regra com esse filtro."
+  },
+  "__ClearFilters__": {
+    "message": "Limpar busca e filtro"
+  },
+  "__UnsavedChanges__": {
+    "message": "Alterações não salvas"
+  },
+  "__Discard__": {
+    "message": "Descartar"
+  },
+  "__Ok__": {
+    "message": "OK"
+  },
+  "__ReminderAbout__": {
+    "message": "Com o lembrete ligado, ao abrir ou voltar para a aba aparece um alerta na cor do rótulo. O botão para continuar libera depois de 3 segundos."
+  },
+  "__ReminderFewer__": {
+    "message": "Use em poucos ambientes: quanto mais alertas, menos atenção cada um recebe."
+  },
+  "__ReminderOffNote__": {
+    "message": "O lembrete está desligado. A mensagem fica guardada para quando você ligar."
+  },
+  "__ReminderOfRule__": {
+    "message": "Lembrete de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Escrever a mensagem do lembrete de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Mensagem do lembrete de $NAME$: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "Remover $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

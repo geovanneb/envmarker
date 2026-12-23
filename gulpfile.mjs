@@ -200,7 +200,22 @@ async function copyRuntimeLibs() {
   for (const [from, to] of RUNTIME_LIBS) {
     const target = `${DIST}/${to}`;
     await fs.mkdir(target.slice(0, target.lastIndexOf('/')), { recursive: true });
-    await fs.copyFile(from, target);
+    if (from.endsWith('/jscolor.min.js')) {
+      // jscolor 2.5.2. Keep strict JSON and function callbacks, remove both
+      // string evaluators from the shipped code. Review again on upgrades.
+      const source = await fs.readFile(from, 'utf8');
+      const strict = source
+        .replace('jsc.pub.looseJSON=true', 'jsc.pub.looseJSON=false')
+        .replace(/opts=new Function\("var opts = .*?\)\(\)/, 'opts=JSON.parse(str)')
+        .replace('callback=new Function(thisObj[prop])', 'return');
+      if (!strict.includes('jsc.pub.looseJSON=false') || strict.includes('new Function') ||
+          (source.match(/new Function/g) || []).length !== 2) {
+        throw new Error('Review jscolor CSP compatibility before packaging');
+      }
+      await fs.writeFile(target, '/* Modified for Environment Marker 1.4.0 (2026-12-20): strict JSON, no string callbacks. */\n' + strict);
+    } else {
+      await fs.copyFile(from, target);
+    }
   }
 }
 

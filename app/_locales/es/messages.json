@@ -420,5 +420,293 @@
   },
   "__PrivacyNotice__": {
     "message": "Aviso de privacidad"
+  },
+  "__TeamShareOffer__": {
+    "message": "¿Compartes este archivo a mano? Con una cuenta de equipo, cada cambio de regla llega solo a los navegadores de tus compañeros."
+  },
+  "__TeamShareTrial__": {
+    "message": "Prueba Team gratis durante 30 días"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Novedades de Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Nuevo para equipos"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Las mismas etiquetas para todo el equipo"
+  },
+  "__WhatsNewLead__": {
+    "message": "Tus etiquetas siguen funcionando igual que antes. Si tu equipo comparte entornos, una cuenta de equipo mantiene las reglas de todos sincronizadas."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Cambia una regla una vez y llega sola al navegador de cada compañero. Se acabaron los archivos exportados."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Producción se ve como producción para todos, en cualquier computadora."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Cuando alguien deja el equipo, su acceso termina."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Prueba Team gratis durante 30 días"
+  },
+  "__WhatsNewClose__": {
+    "message": "Seguir usándola por mi cuenta"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Los compañeros invitados se unen gratis. La extensión sigue siendo gratis sin cuenta."
+  },
+  "__ReminderToggle__": {
+    "message": "Recordarme al abrir esta pestaña o volver a ella"
+  },
+  "__ReminderColumn__": {
+    "message": "Recordatorio"
+  },
+  "__ReminderMessage__": {
+    "message": "Mensaje del recordatorio (opcional)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Los cambios aquí afectan a clientes reales."
+  },
+  "__ReminderHint__": {
+    "message": "Hasta 140 caracteres. Sin mensaje, el aviso solo muestra el entorno. No se registra nada."
+  },
+  "__ReminderPreview__": {
+    "message": "Ver el recordatorio"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Estás en"
+  },
+  "__ReminderContinue__": {
+    "message": "Continuar en $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Disponible en $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Tiempo hasta que el botón esté disponible"
+  },
+  "__ReminderOn__": {
+    "message": "Recordatorio activado"
+  },
+  "__ReminderInfo__": {
+    "message": "Acerca del recordatorio"
+  },
+  "__RuleSearch__": {
+    "message": "Buscar por nombre o URL"
+  },
+  "__FilterLabel__": {
+    "message": "Filtrar por recordatorio"
+  },
+  "__FilterAll__": {
+    "message": "Todas"
+  },
+  "__FilterReminderOn__": {
+    "message": "Con recordatorio"
+  },
+  "__FilterReminderOff__": {
+    "message": "Sin recordatorio"
+  },
+  "__ShowingOf__": {
+    "message": "Mostrando $SHOWN$ de $TOTAL$",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Reglas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Seleccionar las reglas de la lista ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "Seleccionar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Seleccionadas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(fuera del filtro actual: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Acciones para las reglas seleccionadas"
+  },
+  "__BulkOn__": {
+    "message": "Activar recordatorio"
+  },
+  "__BulkOff__": {
+    "message": "Desactivar recordatorio"
+  },
+  "__BulkMessage__": {
+    "message": "Mensaje para todas…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Mensaje para las reglas seleccionadas"
+  },
+  "__BulkClear__": {
+    "message": "Quitar selección"
+  },
+  "__BulkApply__": {
+    "message": "Aplicar"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Activar también el recordatorio en estas reglas"
+  },
+  "__BulkReplaces__": {
+    "message": "Reglas que ya tienen otro mensaje, que se reemplazará: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Recordatorio activado. Reglas cambiadas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Recordatorio desactivado. Reglas cambiadas: $COUNT$. Los mensajes se conservan.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Mensaje aplicado. Reglas cambiadas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Mensaje borrado. Reglas cambiadas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ eliminada.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Cambios descartados."
+  },
+  "__Undo__": {
+    "message": "Deshacer"
+  },
+  "__Undone__": {
+    "message": "Deshecho."
+  },
+  "__NoRulesMatch__": {
+    "message": "Ninguna regla coincide con este filtro."
+  },
+  "__ClearFilters__": {
+    "message": "Borrar búsqueda y filtro"
+  },
+  "__UnsavedChanges__": {
+    "message": "Cambios sin guardar"
+  },
+  "__Discard__": {
+    "message": "Descartar"
+  },
+  "__Ok__": {
+    "message": "Aceptar"
+  },
+  "__ReminderAbout__": {
+    "message": "Con el recordatorio activado, al abrir la pestaña o volver a ella aparece un aviso con el color de la etiqueta. El botón para continuar se habilita a los 3 segundos."
+  },
+  "__ReminderFewer__": {
+    "message": "Úsalo en pocos entornos: cuantos más avisos, menos atención recibe cada uno."
+  },
+  "__ReminderOffNote__": {
+    "message": "El recordatorio está desactivado. El mensaje se guarda para cuando lo actives."
+  },
+  "__ReminderOfRule__": {
+    "message": "Recordatorio de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Escribir el mensaje del recordatorio de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Mensaje del recordatorio de $NAME$: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "Eliminar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

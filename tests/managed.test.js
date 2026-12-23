@@ -479,7 +479,7 @@ function worker() {
   const w = dom.window;
   const noop = {addListener() {}};
   w.chrome = {runtime: {id: 'id', onInstalled: noop, onStartup: noop, onMessage: noop},
-    alarms: {onAlarm: noop, create() {}}, storage: {sync: {}, local: {set(_value, done) { done(); }}}};
+    alarms: {onAlarm: noop, create() {}}, storage: {sync: {}, local: {get(_keys, done) { done({}); }, set(_value, done) { done(); }}}};
   // Vendored libs (Firebase) are copied at build time; the build also fills
   // the Firebase config, which is absent (null) in local builds.
   w.importScripts = (...files) => files.filter((f) => !f.includes('/libs/')).forEach((f) => w.eval(read(f)));
@@ -1018,7 +1018,7 @@ function popup() {
     i18n: {getMessage: (key) => key},
   };
   w.jscolor = {presets: {}, install() {}};
-  ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/popup.js'].forEach((f) => w.eval(read(f)));
+  ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/whatsnew.js', 'scripts/popup.js'].forEach((f) => w.eval(read(f)));
   return {w, dom};
 }
 
@@ -1135,7 +1135,7 @@ test('options page offers the optional team product with the marketing link', ()
   w.chrome = {i18n: {getMessage: () => ''}, storage: {sync: {get(d, cb) { cb({current_state: {env_settings: []}}); }},
     local: {get(k, cb) { cb({}); }}, onChanged: {addListener() {}}}};
   w.jscolor = {presets: {}, install() {}};
-  ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/options.js'].forEach((f) => w.eval(read(f)));
+  ['scripts/defaults.js', 'scripts/util.js', 'scripts/env.js', 'scripts/managed.js', 'scripts/whatsnew.js', 'scripts/rulelist.js', 'scripts/options.js'].forEach((f) => w.eval(read(f)));
   w.load_team_section();
   const $ = (id) => w.document.getElementById(id);
   assert.match($('team-learn').href, /^https:\/\/environmentmarker\.io/);
@@ -1144,7 +1144,7 @@ test('options page offers the optional team product with the marketing link', ()
   w.render_team_section({status: 'ok', uid: 'u1', config: null, syncedAt: Date.now()});
   assert.equal($('team-section').hidden, true, 'connected: the account card replaces the offer');
   assert.equal($('account-card').hidden, false);
-  assert.equal(w.document.querySelectorAll('thead th[scope="col"]').length, 6);
+  assert.equal(w.document.querySelectorAll('thead th[scope="col"]').length, 8, 'select, name, URL, color, size, position, reminder, remove');
   assert.match($('more').textContent, /Add rule/, 'the add button says what it does');
   dom.window.close();
 });

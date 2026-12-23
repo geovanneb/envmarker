@@ -32,6 +32,15 @@ var EnvManaged = (function () {
 	// px from the options page's list, or null to fit the ribbon.
 	var MARKER_COLOR = /^[0-9a-f]{6}([0-9a-f]{2})?$/i;
 	var POSITIONS = [1, 2, 3, 4, 5];
+	// eslint-disable-next-line no-control-regex
+	var REMINDER_CONTROL = /[\u0000-\u001f\u007f]/;
+	function reminderOf(value) {
+		if (!value || typeof value !== 'object' || value.enabled !== true) return null;
+		var message = typeof value.message === 'string' && value.message.length <= 140 &&
+			!REMINDER_CONTROL.test(value.message) ? value.message.trim() : '';
+		return {enabled: true, message: message};
+	}
+
 	function fontSizeOf(value) {
 		return typeof value === 'number' && value >= 5 && value <= 60 && value % 5 === 0 ? value : null;
 	}
@@ -86,6 +95,11 @@ var EnvManaged = (function () {
 									rule.myPosition !== rule.position && typeof rule.myPosition === 'number') {
 								out.myPosition = rule.myPosition;
 							}
+							// Environment reminder (REM-01, 1.4.0; optional). Only
+							// {enabled: true} turns it on; a bad message is dropped,
+							// never the rule.
+							var reminder = reminderOf(rule.reminder);
+							if (reminder) out.reminder = reminder;
 							return out;
 						}),
 					};
@@ -146,6 +160,7 @@ var EnvManaged = (function () {
 						cornerOverride: moved,
 						// The renderer's format: "25px", or "auto" to fit.
 						fontSize: rule.fontSize ? rule.fontSize + 'px' : 'auto',
+						reminder: rule.reminder || null,
 						managed: {orgName: org.name, projectName: project.name,
 							orgId: org.orgId, projectId: project.projectId, ruleId: rule.ruleId},
 					});

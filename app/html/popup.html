@@ -122,6 +122,31 @@
 								</select>
 							</div>
 						</div>
+						<div class="row mt-5">
+							<div class="col-12">
+								<!-- Same controls as a row on the options page (20/12/2026): switch, speech bubble for the message, "i". -->
+								<div class="reminder-field">
+									<label class="reminder-switch">
+										<input type="checkbox" role="switch" id="reminder" name="reminder" aria-describedby="reminder-hint" />
+										<span class="reminder-track" aria-hidden="true"></span>
+									</label>
+									<label class="reminder-label" for="reminder" data-i18n="__ReminderToggle__">Remind me when I open or come back to this tab</label>
+									<button type="button" class="reminder-bubble-button" id="reminder-message-button" aria-expanded="false" aria-controls="reminder-message-row">
+										<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path class="bubble-line" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/><path class="bubble-fill" fill="currentColor" d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9.4L4.6 20.8A1 1 0 0 1 3 20V5a1 1 0 0 1 1-1zm4 5v2h8V9zm0 3v2h5v-2z"/></svg>
+									</button>
+									<button type="button" class="reminder-info" id="reminder-info" aria-controls="reminder-hint" aria-expanded="false">i</button>
+									<p class="reminder-tip" id="reminder-hint" role="tooltip" data-i18n="__ReminderAbout__">When it is on, opening or coming back to the tab shows an alert in the label’s color. The button to continue unlocks after 3 seconds.</p>
+								</div>
+								<div class="reminder-message-row" id="reminder-message-row" hidden>
+									<label for="reminder-message" data-i18n="__ReminderMessage__">Reminder message (optional)</label>
+									<div class="reminder-message-line">
+										<input type="text" id="reminder-message" class="form-input" maxlength="140" />
+										<span class="ui-text-meta" id="reminder-message-count">0/140</span>
+									</div>
+									<p class="reminder-off-note" id="reminder-off-note" hidden data-i18n="__ReminderOffNote__">The reminder is off. The message is kept for when you turn it on.</p>
+								</div>
+							</div>
+						</div>
 						<div class="form-actions">
 							<input class="btn-save btn-design" type="submit" value="Add" data-i18n="__Add__" id="add"/>
 							<span data-i18n="__GoToConfiguration__">or <a id="go-to-options" href="#">go to configuration page.</a></span>
@@ -174,6 +199,7 @@
 	<script src="/scripts/env.js"></script>
 	<script src="/scripts/matcher.js"></script>
 	<script src="/scripts/managed.js"></script>
+	<script src="/scripts/whatsnew.js"></script>
 	<script src="/scripts/popup.js"></script>
 </body>
 </html>

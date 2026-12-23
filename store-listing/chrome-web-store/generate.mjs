@@ -67,9 +67,18 @@ const TEAM = {
 };
 
 const TEST_BROWSER = 'com.google.chrome.for.testing';
+function previousLanguages() {
+  if (process.platform !== 'darwin') return [];
+  try {
+    const data = execFileSync('defaults', ['read', TEST_BROWSER, 'AppleLanguages'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return data.split('\n').slice(1, -2).map(s => s.trim().replace(/[",]/g, '')).filter(Boolean);
+  } catch { return []; }
+}
+const initialLanguages = previousLanguages();
 function browserLanguage(lang) {
   if (process.platform !== 'darwin') return;
   if (lang) execFileSync('defaults', ['write', TEST_BROWSER, 'AppleLanguages', '-array', lang]);
+  else if (initialLanguages.length) execFileSync('defaults', ['write', TEST_BROWSER, 'AppleLanguages', '-array', ...initialLanguages]);
   else try { execFileSync('defaults', ['delete', TEST_BROWSER, 'AppleLanguages'], { stdio: 'ignore' }); } catch { /* not set */ }
 }
 
@@ -84,7 +93,7 @@ async function captures(lang) {
   browserLanguage(chromiumLang);
   const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium', headless: !process.env.HEADED,
-    args: [`--lang=${chromiumLang}`, `--disable-extensions-except=${BUILD}`, `--load-extension=${BUILD}`],
+    args: ['--proxy-server=http://localhost:1', `--lang=${chromiumLang}`, `--disable-extensions-except=${BUILD}`, `--load-extension=${BUILD}`],
     locale: chromiumLang, viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: 'light', reducedMotion: 'reduce',
   });
   await context.route(/^https:\/\/[a-z0-9-]+\.brightwave\.example\//, (route) => {
@@ -113,8 +122,6 @@ async function captures(lang) {
   };
   const out = {};
   out.production = await shot('https://app.brightwave.example/invoices');
-  out.qa = await shot('https://qa.brightwave.example/invoices');
-  out.dev = await shot('https://dev-42.brightwave.example/invoices');
   out.staging = await shot('https://staging.brightwave.example/invoices');
 
   // The popup over the staging page, as in the docs pipeline.
@@ -132,6 +139,17 @@ async function captures(lang) {
   out.popup = await popup.screenshot({ clip: { x: 0, y: 0, width: 440, height: Math.min(popupHeight, 700) } });
   await popup.close();
 
+  await worker.evaluate(async () => {
+    const { current_state } = await chrome.storage.sync.get('current_state');
+    current_state.env_settings[0].reminder = { enabled: true, message: '' };
+    current_state.last_update = Date.now();
+    await chrome.storage.sync.set({ current_state });
+  });
+  await page.bringToFront();
+  await page.goto('https://app.brightwave.example/invoices');
+  await page.waitForSelector('#chrome-envmarker-reminder', { state: 'attached', timeout: 5000 });
+  await page.waitForTimeout(450);
+  out.reminder = await page.screenshot();
   const options = await context.newPage();
   await options.goto(`chrome-extension://${id}/html/options.html`);
   await options.waitForTimeout(1200);
@@ -154,9 +172,11 @@ async function captures(lang) {
     window.scrollTo(0, tabs.getBoundingClientRect().top + window.scrollY - 24);
   });
   await options.waitForTimeout(300);
+  await options.addStyleTag({ content: '#team-status { visibility:hidden }' });
   out.team = await options.screenshot();
   await options.close();
   await context.close();
+  fs.rmSync(profile, { recursive: true, force: true });
   return out;
 }
 
@@ -172,7 +192,7 @@ function base(t, w, h, body) {
   .bar{height:30px;background:#e9ecf2;display:flex;align-items:center;gap:7px;padding:0 12px}
   .bar i{width:11px;height:11px;border-radius:50%;background:#cfd5df;display:block}
   .bar span{margin-left:14px;flex:1;max-width:60%;height:20px;border-radius:10px;background:#fff;font-size:11.5px;color:#5f6b85;display:flex;align-items:center;padding:0 12px}
-  .fit{white-space:nowrap}
+  .fit{white-space:nowrap;width:max-content;margin-inline:auto}
   </style></head><body>${body}<script>
   for (const el of document.querySelectorAll('.fit')) {
     const max = Number(el.dataset.max); let size = parseFloat(getComputedStyle(el).fontSize);
@@ -193,9 +213,7 @@ function slide(t, index, c) {
   else if (index === 1) art = center(`<div style="position:relative">${frame(c.staging, 940, { url: 'staging.brightwave.example/invoices' })}
       <img src="${c.popup}" style="position:absolute;top:40px;right:28px;width:330px;border-radius:10px;box-shadow:0 18px 50px rgba(15,23,42,.30),0 0 0 1px rgba(15,23,42,.10)"></div>`);
   else if (index === 2) art = center(frame(c.options, 940, { url: 'Environment Marker' }));
-  else if (index === 3) art = `<div style="position:absolute;left:0;right:0;top:184px;display:grid;grid-template-columns:repeat(2,400px);gap:22px 30px;justify-content:center">
-      ${frame(c.production, 400, { url: 'app.brightwave.example' })}${frame(c.staging, 400, { url: 'staging.brightwave.example' })}
-      ${frame(c.qa, 400, { url: 'qa.brightwave.example' })}${frame(c.dev, 400, { url: 'dev-42.brightwave.example' })}</div>`;
+  else if (index === 3) art = center(frame(c.reminder, 940));
   else art = center(frame(c.team, 940, { url: 'Environment Marker' }));
   return base(t, 1280, 800, head + art);
 }
@@ -220,7 +238,7 @@ function marquee(t, c) {
 async function render(browser, html, w, h, file) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   await page.setContent(html, { waitUntil: 'load' });
-  await page.waitForTimeout(250);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.screenshot({ path: file, type: 'png' });
   await page.close();
 }
@@ -232,9 +250,9 @@ try {
     console.log('[store]', lang, 'capturing');
     const raw = await captures(lang);
     const c = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, png(v)]));
-    const dir = path.join(HERE, lang);
+    const dir = path.join(HERE, '..', '1.4.0', lang);
     fs.mkdirSync(path.join(dir, 'screenshots'), { recursive: true });
-    const NAMES = ['01.png', '02.png', '03.png', '04.png', '05-teams-only-on-13-12.png'];
+    const NAMES = ['01.png', '02.png', '03.png', '04.png', '05.png'];
     for (let i = 0; i < 5; i++) await render(renderer, slide(t, i, c), 1280, 800, path.join(dir, 'screenshots', NAMES[i]));
     await render(renderer, tile(t), 440, 280, path.join(dir, 'promo-small-440x280.png'));
     await render(renderer, marquee(t, c), 1400, 560, path.join(dir, 'promo-marquee-1400x560.png'));

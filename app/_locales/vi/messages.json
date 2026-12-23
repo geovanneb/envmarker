@@ -420,5 +420,293 @@
   },
   "__PrivacyNotice__": {
     "message": "Thông báo quyền riêng tư"
+  },
+  "__TeamShareOffer__": {
+    "message": "Bạn đang chia sẻ tệp này thủ công? Với tài khoản nhóm, mỗi thay đổi quy tắc sẽ tự đến trình duyệt của đồng nghiệp."
+  },
+  "__TeamShareTrial__": {
+    "message": "Dùng thử Team miễn phí 30 ngày"
+  },
+  "__WhatsNewTitle__": {
+    "message": "Có gì mới trong Environment Marker"
+  },
+  "__WhatsNewEyebrow__": {
+    "message": "Mới cho nhóm"
+  },
+  "__WhatsNewHeading__": {
+    "message": "Cùng một nhãn cho cả nhóm"
+  },
+  "__WhatsNewLead__": {
+    "message": "Nhãn của bạn vẫn hoạt động như trước. Nếu nhóm dùng chung môi trường, tài khoản nhóm giúp quy tắc của mọi người luôn đồng bộ."
+  },
+  "__WhatsNewPoint1__": {
+    "message": "Đổi một quy tắc một lần là nó tự đến trình duyệt của từng đồng nghiệp. Không cần xuất tệp nữa."
+  },
+  "__WhatsNewPoint2__": {
+    "message": "Production trông như production với mọi người, trên mọi máy tính."
+  },
+  "__WhatsNewPoint3__": {
+    "message": "Khi ai đó rời nhóm, quyền truy cập của họ kết thúc."
+  },
+  "__WhatsNewTrial__": {
+    "message": "Dùng thử Team miễn phí 30 ngày"
+  },
+  "__WhatsNewClose__": {
+    "message": "Tiếp tục dùng một mình"
+  },
+  "__WhatsNewFootnote__": {
+    "message": "Đồng nghiệp được mời tham gia miễn phí. Không có tài khoản, tiện ích vẫn miễn phí."
+  },
+  "__ReminderToggle__": {
+    "message": "Nhắc tôi khi mở hoặc quay lại tab này"
+  },
+  "__ReminderColumn__": {
+    "message": "Nhắc nhở"
+  },
+  "__ReminderMessage__": {
+    "message": "Lời nhắn (không bắt buộc)"
+  },
+  "__ReminderPlaceholder__": {
+    "message": "Thay đổi ở đây ảnh hưởng đến khách hàng thật."
+  },
+  "__ReminderHint__": {
+    "message": "Tối đa 140 ký tự. Không có lời nhắn thì cảnh báo chỉ hiện tên môi trường. Không có gì được ghi lại."
+  },
+  "__ReminderPreview__": {
+    "message": "Xem lời nhắc"
+  },
+  "__ReminderYouAreIn__": {
+    "message": "Bạn đang ở"
+  },
+  "__ReminderContinue__": {
+    "message": "Tiếp tục ở $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWait__": {
+    "message": "Dùng được sau $SECONDS$ giây",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderProgress__": {
+    "message": "Thời gian đến khi nút dùng được"
+  },
+  "__ReminderOn__": {
+    "message": "Đã bật nhắc nhở"
+  },
+  "__ReminderInfo__": {
+    "message": "Về lời nhắc"
+  },
+  "__RuleSearch__": {
+    "message": "Tìm theo tên hoặc URL"
+  },
+  "__FilterLabel__": {
+    "message": "Lọc theo lời nhắc"
+  },
+  "__FilterAll__": {
+    "message": "Tất cả"
+  },
+  "__FilterReminderOn__": {
+    "message": "Có lời nhắc"
+  },
+  "__FilterReminderOff__": {
+    "message": "Không có lời nhắc"
+  },
+  "__ShowingOf__": {
+    "message": "Đang hiển thị $SHOWN$/$TOTAL$",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Quy tắc: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Chọn các quy tắc trong danh sách ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "Chọn $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Đã chọn: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(bị ẩn bởi bộ lọc này: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Thao tác với các quy tắc đã chọn"
+  },
+  "__BulkOn__": {
+    "message": "Bật lời nhắc"
+  },
+  "__BulkOff__": {
+    "message": "Tắt lời nhắc"
+  },
+  "__BulkMessage__": {
+    "message": "Tin nhắn cho tất cả…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Tin nhắn cho các quy tắc đã chọn"
+  },
+  "__BulkClear__": {
+    "message": "Bỏ chọn"
+  },
+  "__BulkApply__": {
+    "message": "Áp dụng"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Đồng thời bật lời nhắc cho các quy tắc này"
+  },
+  "__BulkReplaces__": {
+    "message": "Số quy tắc đã có tin nhắn khác và sẽ bị thay thế: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Đã bật lời nhắc. Số quy tắc thay đổi: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Đã tắt lời nhắc. Số quy tắc thay đổi: $COUNT$. Tin nhắn vẫn được giữ.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Đã áp dụng tin nhắn. Số quy tắc thay đổi: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Đã xóa tin nhắn. Số quy tắc thay đổi: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "Đã xóa $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Đã hủy các thay đổi."
+  },
+  "__Undo__": {
+    "message": "Hoàn tác"
+  },
+  "__Undone__": {
+    "message": "Đã hoàn tác."
+  },
+  "__NoRulesMatch__": {
+    "message": "Không có quy tắc nào khớp bộ lọc này."
+  },
+  "__ClearFilters__": {
+    "message": "Xóa tìm kiếm và bộ lọc"
+  },
+  "__UnsavedChanges__": {
+    "message": "Có thay đổi chưa lưu"
+  },
+  "__Discard__": {
+    "message": "Hủy bỏ"
+  },
+  "__Ok__": {
+    "message": "OK"
+  },
+  "__ReminderAbout__": {
+    "message": "Khi bật, mỗi lần mở hoặc quay lại tab sẽ hiện cảnh báo theo màu nhãn. Nút tiếp tục mở sau 3 giây."
+  },
+  "__ReminderFewer__": {
+    "message": "Chỉ dùng cho ít môi trường: càng nhiều cảnh báo, mỗi cảnh báo càng ít được chú ý."
+  },
+  "__ReminderOffNote__": {
+    "message": "Lời nhắc đang tắt. Tin nhắn được giữ lại cho lúc bạn bật."
+  },
+  "__ReminderOfRule__": {
+    "message": "Lời nhắc cho $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Viết tin nhắn lời nhắc cho $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Tin nhắn lời nhắc cho $NAME$: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "Xóa $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

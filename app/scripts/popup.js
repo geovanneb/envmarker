@@ -102,6 +102,60 @@ function show_managed_note(rule) {
 	document.getElementById('quick-configuration').hidden = true;
 }
 
+// The "i" next to the reminder box: hover or focus shows the explanation,
+// a click keeps it open, Escape or a click elsewhere closes it.
+function setup_reminder_info() {
+	var button = document.getElementById('reminder-info');
+	var tip = document.getElementById('reminder-hint');
+	if (!button || !tip) return;
+	button.setAttribute('aria-label', _t('__ReminderInfo__', 'About the reminder'));
+	function set(open) {
+		tip.classList.toggle('is-open', open);
+		button.setAttribute('aria-expanded', String(open));
+	}
+	button.addEventListener('click', function(event) {
+		event.stopPropagation();
+		set(!tip.classList.contains('is-open'));
+	});
+	document.addEventListener('click', function(event) {
+		if (event.target !== button && !tip.contains(event.target)) set(false);
+	});
+	document.addEventListener('keydown', function(event) {
+		if (event.key === 'Escape' && tip.classList.contains('is-open')) set(false);
+	});
+}
+
+// The reminder message, written here or on the options page (20/12/2026).
+// The speech bubble opens the field; a filled bubble means there is one.
+function paint_reminder() {
+	var on = document.getElementById('reminder').checked;
+	var field = document.getElementById('reminder-message');
+	var button = document.getElementById('reminder-message-button');
+	var message = field.value.trim();
+	button.classList.toggle('has-message', !!message);
+	button.classList.toggle('is-off', !on);
+	button.title = message || _t('__ReminderMessage__', 'Reminder message (optional)');
+	button.setAttribute('aria-label', _t('__ReminderMessage__', 'Reminder message (optional)'));
+	document.getElementById('reminder-message-count').textContent = field.value.length + '/140';
+	document.getElementById('reminder-off-note').hidden = on || !message;
+}
+
+function setup_reminder_message() {
+	var button = document.getElementById('reminder-message-button');
+	var row = document.getElementById('reminder-message-row');
+	var field = document.getElementById('reminder-message');
+	if (!button || !row || !field) return;
+	field.placeholder = _t('__ReminderPlaceholder__', 'Changes here affect real customers.');
+	button.addEventListener('click', function() {
+		row.hidden = !row.hidden;
+		button.setAttribute('aria-expanded', String(!row.hidden));
+		if (!row.hidden) field.focus();
+	});
+	field.addEventListener('input', paint_reminder);
+	document.getElementById('reminder').addEventListener('change', paint_reminder);
+	paint_reminder();
+}
+
 function set_default_values() {
 	current_tab(function(tab, url) {
 		read_rules(function(syncState, managedState) {
@@ -120,6 +174,10 @@ function set_default_values() {
 				document.getElementById('color').value = String(match.color);
 				document.getElementById('fontSize').value = match.fontSize || 'auto';
 				document.getElementById('position').value = match.position;
+				var reminder = match.reminder && typeof match.reminder === 'object' ? match.reminder : null;
+				document.getElementById('reminder').checked = !!(reminder && reminder.enabled === true);
+				document.getElementById('reminder-message').value = reminder && typeof reminder.message === 'string' ? reminder.message : '';
+				paint_reminder();
 				document.getElementById('add').value = chrome.i18n.getMessage('__Save__');
 			} else {
 				document.getElementById('uuid').value = uuidv4();
@@ -148,6 +206,9 @@ function saveData(event) {
 		fontSize: document.getElementById('fontSize').value,
 		position: document.getElementById('position').value
 	};
+	var remind = document.getElementById('reminder').checked;
+	var reminder = _normalizeReminder({enabled: remind, message: document.getElementById('reminder-message').value});
+	if (reminder) config.reminder = reminder;
 	read_rules(function(syncState) {
 		var next = EnvMatcher.upsertLocalRule(syncState.env_settings, config);
 		if (!next) return;
@@ -286,7 +347,19 @@ function load_team_status() {
 		PROMO_DISMISSED = !!data[PROMO_DISMISSED_KEY];
 		TEAM_LAUNCHED = data[EnvManaged.LAUNCH_KEY] === true;
 		render_team_status(data[EnvManaged.MANAGED_KEY] || null);
+		clear_new_badge();
 	});
+}
+
+// Opening the popup is seeing the news: the "NEW" badge goes away for good
+// (until the next announcement).
+function clear_new_badge() {
+	if (typeof EnvWhatsNew === 'undefined') return;
+	var item = {};
+	item[EnvWhatsNew.BADGE_SEEN_KEY] = EnvWhatsNew.ANNOUNCEMENT_ID;
+	chrome.storage.local.set(item);
+	var action = chrome.action || chrome.browserAction;
+	if (action && action.setBadgeText) action.setBadgeText({text: ''});
 }
 
 // Re-read local state if the flag changes while the popup is still open.
@@ -310,10 +383,11 @@ function sync_now() {
 	});
 }
 
+// Tagged (utm_*) so the site counts clicks from each spot of the popup;
+// the extension itself measures nothing.
 function set_marketing_links() {
-	['team-learn', 'team-cta-learn'].forEach(function(id) {
-		document.getElementById(id).href = ENVMARKER_MARKETING_URL;
-	});
+	document.getElementById('team-learn').href = EnvWhatsNew.siteUrl(ENVMARKER_MARKETING_URL + '/', 'popup_card');
+	document.getElementById('team-cta-learn').href = EnvWhatsNew.siteUrl(ENVMARKER_MARKETING_URL + '/', 'popup_footer');
 }
 
 function set_initial_config() {
@@ -348,6 +422,8 @@ document.addEventListener('DOMContentLoaded', set_initial_config);
 document.getElementById('popup-button').addEventListener('click', toggle_label);
 document.getElementById('quick-configuration').addEventListener('submit', saveData);
 document.getElementById('position').addEventListener('change', updatePreview);
+setup_reminder_info();
+setup_reminder_message();
 document.getElementById('color').addEventListener('change', updatePreview);
 document.getElementById('sync-now').addEventListener('click', sync_now);
 document.getElementById('connect').addEventListener('click', connect_team);

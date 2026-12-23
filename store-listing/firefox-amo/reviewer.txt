@@ -1,20 +1,14 @@
-Version 1.3.3. The first-run example rule now points at example.com instead of the developer's own domain. Thank you for reviewing.
+Environment Marker 1.4.0 for Firefox desktop requires Firefox 140 or later for native data consent. The optional reminder is available without signing in.
 
-BUILD FROM SOURCE
-Node.js 26 and npm. In the attached source package run: npm ci && npm run package:firefox
-The add-on zip is written to package/. Scripts in app/ are minified with terser. Third-party libraries are copied unmodified from node_modules: Firebase JS SDK (Installations and Remote Config) and textFit.
+BUILD
+Extract the matching firefox-source.zip, use Node.js 26 and run npm ci followed by npm run package:firefox. The installable ZIP is in package/. The build uses terser for application scripts. Firebase JS SDK 13.4.0 (Installations and Remote Config) and textFit 2.4.0 come from npm. The gulpfile removes string evaluation from jscolor 2.5.2 and retains JSON and function callbacks. Its preview and textFit operate on bundled UI elements. There is no remotely loaded executable code.
 
-HOW TO TEST
-Open any site, click the toolbar icon, enter a name, pick a color and click Save. A ribbon with that name appears on the page. More options (frames, regex rules, import/export) are on the Options page. No account is needed.
+REVIEW
+Open example.com. In Options, enable the reminder on EXAMPLE, add a message and save. Reload the page. Continue becomes available after three seconds. Switch away for more than one second and return. The reminder reappears. Search, filter, select rules, apply a bulk edit and undo it. The toolbar popup also edits the reminder. Confirmations are not logged.
 
 PERMISSIONS
-<all_urls>: the content script compares the address of the current page with the user's rules inside the browser and draws the label. Users choose which sites get a label, so it must be able to run on any site. Page addresses and content are never sent anywhere.
-storage: rules and preferences. alarms: periodic refresh of a hosted rules file the user entered, and of remote notices.
+<all_urls> lets users mark arbitrary sites. The extension matches the address locally and can download rule files from a server selected by the user. It does not send browsing history or page content to the service. storage holds rules, preferences and optional session data. Personal rules may sync via the browser. alarms refreshes hosted files, team rules and notices.
 
-DATA COLLECTION
-Firebase Remote Config returns data only (short notices and a feature flag), never code. It is declared as optional technicalAndInteraction data in data_collection_permissions and can be turned off in about:addons or on the Options page ("Notices and new features"). Turning it off stops the requests and deletes the Firebase data stored by the add-on.
-
-OPTIONAL TEAM SERVICE
-The add-on can connect to an optional paid team service (app.environmentmarker.io). The offer stays hidden until the launch on 13 December 2026. Everything else works without it.
-
-Privacy notice: https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md
+DATA
+No required collection. With optional technicalAndInteraction consent, Firebase uses an installation identifier and technical request data to return notices and feature availability even without an account. Disable in about:addons or in Options under Notices and new features. This stops those requests and removes local Firebase data. A hosted file request reaches the selected host. Optional paid Teams connects using a local credential, browser label, extension version and check-in times to retrieve assigned rules and save personal positions. Disconnect in the extension or revoke in the web app.
+https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md

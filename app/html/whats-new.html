@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title data-i18n="__WhatsNewTitle__">What's new in Environment Marker</title>
+	<link href="/styles/layout.css" rel="stylesheet">
+	<link href="/styles/design.css" rel="stylesheet">
+	<link href="/styles/whats-new.css" rel="stylesheet">
+</head>
+<body>
+	<!-- Opened once after the update, only when Remote Config allows it
+	     (EnvWhatsNew, 19/12/2026). Nothing here is measured: the links carry
+	     utm_* values for the app and the site. -->
+	<main class="whats-new ui-card">
+		<img src="/images/logo.svg" height="34" alt="Environment Marker" class="whats-new-logo">
+		<p class="whats-new-eyebrow" data-i18n="__WhatsNewEyebrow__">New for teams</p>
+		<h1 data-i18n="__WhatsNewHeading__">Give your whole team the same labels</h1>
+		<p class="whats-new-lead" data-i18n="__WhatsNewLead__">Your labels keep working exactly as before. If your team shares environments, a team account keeps everyone's rules in sync.</p>
+		<ul class="whats-new-points">
+			<li data-i18n="__WhatsNewPoint1__">Change a rule once and it reaches every teammate's browser on its own. No more exported files.</li>
+			<li data-i18n="__WhatsNewPoint2__">Production looks like production for everyone, on every computer.</li>
+			<li data-i18n="__WhatsNewPoint3__">When someone leaves the team, their access ends.</li>
+		</ul>
+		<div class="whats-new-actions">
+			<a class="btn-design" id="whats-new-trial" href="#" target="_blank" rel="noopener noreferrer"><span data-i18n="__WhatsNewTrial__">Try Team free for 30 days</span><span class="visually-hidden" data-i18n="__OpensInNewTab__">(opens in a new tab)</span></a>
+			<button type="button" class="text-link whats-new-close" id="whats-new-close" data-i18n="__WhatsNewClose__">Keep using it on my own</button>
+		</div>
+		<p class="ui-text-meta" data-i18n="__WhatsNewFootnote__">Invited teammates join for free. The extension stays free without an account.</p>
+	</main>
+	<script src="/scripts/defaults.js"></script>
+	<script src="/scripts/util.js"></script>
+	<script src="/scripts/env.js"></script>
+	<script src="/scripts/managed.js"></script>
+	<script src="/scripts/whatsnew.js"></script>
+	<script src="/scripts/whats-new-page.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-• Regular expressions can match the full URL, and the most specific rule wins
-• Labels follow navigation in single-page apps
-• Faster with large rule lists
-• New option to turn off the Firebase notices in Firefox
+On opening a site or returning to the tab, the optional reminder makes you wait three seconds before continuing.
+Search and filter rules, change several reminders at once and undo changes.
+
+Firefox desktop now requires version 140 or later for native data consent. Imported regex rules must meet the same complexity limits as team rules. Existing saved rules are preserved.

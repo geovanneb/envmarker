@@ -73,6 +73,9 @@ function _detach() {
 	window.removeEventListener('popstate', _onLocationChange);
 	window.removeEventListener('envmarker:locationchange', _onLocationChange);
 	document.removeEventListener('visibilitychange', _checkLocation);
+	document.removeEventListener('visibilitychange', _onReminderVisibility);
+	window.removeEventListener('pagehide', _onPageHide);
+	window.removeEventListener('pageshow', _onPageShow);
 	if (window.navigation && typeof window.navigation.removeEventListener === 'function') {
 		window.navigation.removeEventListener('currententrychange', _checkLocation);
 	}
@@ -102,9 +105,162 @@ function _readLabelState() {
 		var managed = EnvMatcher.compile(teamRules, 'managed');
 		var local = EnvMatcher.compile(ENV_SETTINGS, 'local');
 		var match = EnvMatcher.findMatch(managed, local, window.location.href, window.location.hostname);
+		ANY_REMINDER = teamRules.concat(ENV_SETTINGS).some(function(rule) { return !!_reminderOf(rule); });
 		CURRENT_CONFIG = match || undefined;
 		_render(match);
+		_maybeRemind(match);
 	});
+}
+
+// Environment reminder (REM-01, scripts/reminder.js). Shown when a page of a
+// rule with the reminder on loads, when the tab comes back after being hidden
+// for at least a second, and when an in-app navigation enters that rule from
+// another one. Tab visibility only: coming back from DevTools, another window
+// or a system dialog does not count. Nothing is stored or sent.
+var REMINDED_RULE = null;   // rule of the last check, to spot a change
+var REMINDER_PENDING = false; // matched while the tab was in the background
+var HIDDEN_AT = null;
+
+function _reminderOf(match) {
+	if (!match || typeof EnvReminder === 'undefined') return null;
+	return EnvReminder.normalize(match.reminder);
+}
+
+var ACTIVE_REMINDER = null;
+
+function _showReminder(match) {
+	var reminder = _reminderOf(match);
+	if (!reminder || ORPHANED || !EnvReminder.isEligibleWindow(window)) return;
+	if (EnvReminder.isOpen(document)) return;
+	var reduced = false;
+	try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { /* keep motion */ }
+	try {
+		ACTIVE_REMINDER = EnvReminder.show(document, {
+			onClose: function() { ACTIVE_REMINDER = null; },
+			name: match.name,
+			color: _safeColor(match.color),
+			message: reminder.message,
+			hostname: window.location.hostname,
+			reducedMotion: reduced,
+			translate: function(key, subs) {
+				try { return chrome.i18n && chrome.i18n.getMessage ? chrome.i18n.getMessage(key, subs) : ''; } catch (e) { return ''; }
+			}
+		});
+	} catch (e) { /* never break the page over the reminder */ }
+}
+
+// A reload always reminds; a link or back/forward inside the same
+// environment does not (feedback 19/12/2026: one reminder per page was too
+// much). The service worker keeps which rule each tab was reminded of.
+var FIRST_CHECK = true;
+var ANY_REMINDER = false; // some local or team rule has the reminder on
+
+function _isReload() {
+	try {
+		var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+		return !!nav && nav.type === 'reload';
+	} catch (e) {
+		return false;
+	}
+}
+
+/** Asks the service worker; without an answer, reminds (fail safe). */
+function _askReminder(key, force, callback) {
+	var done = false;
+	function answer(show) { if (!done) { done = true; callback(show); } }
+	try {
+		chrome.runtime.sendMessage({action: 'reminderCheck', rule: key, force: force}, function(response) {
+			var error = chrome.runtime.lastError; // read it so Chrome does not log it
+			answer(error || !response ? key !== null : response.show === true);
+		});
+	} catch (e) {
+		answer(key !== null);
+	}
+}
+
+// Back and forward can restore a page from the browser's cache with this
+// script still running. That is a navigation, not a return to the tab: the
+// service worker decides again, as it does for a page that loads.
+var IN_PAGE_CACHE = false;
+var RESTORED = false;
+var RESTORED_OPEN = false; // left with the reminder still open: show it again
+var PRERENDER_WAIT = false;
+
+function _onPageHide(event) {
+	if (event.persisted) IN_PAGE_CACHE = true;
+}
+
+function _onPageShow(event) {
+	if (!event.persisted) return;
+	IN_PAGE_CACHE = false;
+	HIDDEN_AT = null;
+	REMINDER_PENDING = false;
+	RESTORED_OPEN = !!ACTIVE_REMINDER;
+	if (ACTIVE_REMINDER) ACTIVE_REMINDER.close();
+	RESTORED = true;
+	FIRST_CHECK = true;
+	REMINDED_RULE = null;
+	_addEnvironmentLabel();
+}
+
+function _maybeRemind(match) {
+	// A page Chrome prepares in advance is not open yet, and may never be.
+	if (document.prerendering) {
+		if (!PRERENDER_WAIT) {
+			PRERENDER_WAIT = true;
+			document.addEventListener('prerenderingchange', _addEnvironmentLabel, {once: true});
+		}
+		return;
+	}
+	var hasReminder = !!_reminderOf(match);
+	var key = hasReminder ? String(match.uuid || match.address || '') : null;
+	var previous = REMINDED_RULE;
+	var first = FIRST_CHECK;
+	FIRST_CHECK = false;
+	REMINDED_RULE = key;
+	// SPA navigation, a disabled rule or a disconnected account must
+	// never leave the previous environment blocking the current page.
+	if (key !== previous && ACTIVE_REMINDER) ACTIVE_REMINDER.close();
+	if (!hasReminder) {
+		REMINDER_PENDING = false;
+		// Leaving the environment: the next page of it reminds again. Only
+		// sent when some rule has the reminder on at all.
+		if ((previous !== null || (first && ANY_REMINDER)) && chrome.runtime && chrome.runtime.sendMessage) {
+			_askReminder(null, false, function() {});
+		}
+		return;
+	}
+	// Same rule as before (a storage change or a navigation inside it).
+	if (key === previous) return;
+	if (!chrome.runtime || !chrome.runtime.sendMessage) {
+		_remindNow(match);
+		return;
+	}
+	_askReminder(key, first && (RESTORED ? RESTORED_OPEN : _isReload()), function(show) {
+		if (show && REMINDED_RULE === key) _remindNow(match);
+	});
+}
+
+function _remindNow(match) {
+	if (document.visibilityState === 'hidden') { REMINDER_PENDING = true; return; }
+	REMINDER_PENDING = false;
+	_showReminder(match);
+}
+
+function _onReminderVisibility() {
+	if (document.visibilityState === 'hidden') {
+		HIDDEN_AT = Date.now();
+		return;
+	}
+	if (IN_PAGE_CACHE) return; // _onPageShow takes it from here
+	var away = HIDDEN_AT === null ? 0 : Date.now() - HIDDEN_AT;
+	HIDDEN_AT = null;
+	if (REMINDER_PENDING || (typeof EnvReminder !== 'undefined' && away >= EnvReminder.MIN_HIDDEN_MS)) {
+		REMINDER_PENDING = false;
+		// Time away does not count towards the three visible seconds.
+		if (ACTIVE_REMINDER) ACTIVE_REMINDER.close();
+		_showReminder(CURRENT_CONFIG);
+	}
 }
 
 var CORNERS = {
@@ -163,7 +319,9 @@ document.addEventListener('mousemove', function(event) {
 	HOVER_EVENT = event;
 	if (HOVER_PENDING) return;
 	HOVER_PENDING = true;
-	(window.requestAnimationFrame || setTimeout)(_checkHover);
+	// A method call: Firefox content scripts throw on a detached window function.
+	if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(_checkHover);
+	else setTimeout(_checkHover, 0);
 }, {passive: true});
 
 function _render(match) {
@@ -374,6 +532,9 @@ if (window.navigation && typeof window.navigation.addEventListener === 'function
 	}, URL_POLL_MS);
 }
 document.addEventListener('visibilitychange', _checkLocation);
+document.addEventListener('visibilitychange', _onReminderVisibility);
+window.addEventListener('pagehide', _onPageHide);
+window.addEventListener('pageshow', _onPageShow);
 
 // Rules edited in the options page or refreshed by a team sync.
 if (chrome.storage.onChanged) {
