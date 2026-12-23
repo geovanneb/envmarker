@@ -165,6 +165,24 @@ test('popup: saving writes the rule to storage and keeps the others; toggling fl
   dom.window.close();
 });
 
+test('popup: a refused save keeps the popup open and says so; the next good one closes it', () => {
+  const fake = fakeChrome({messages: {__ErrorUpdating__: 'Error updating!'}});
+  const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
+  $('uuid').value = 'u9'; $('name').value = 'QA'; $('address').value = 'qa.test'; $('color').value = 'rgba(1, 2, 3, 1)';
+  const set = fake.chrome.storage.sync.set;
+  fake.chrome.storage.sync.set = (value, cb) => { fake.chrome.runtime.lastError = {message: 'quota exceeded'}; cb(); fake.chrome.runtime.lastError = undefined; };
+  assert.equal($('save-error').hidden, true);
+  w.saveData();
+  assert.equal($('save-error').hidden, false);
+  assert.equal($('save-error').getAttribute('role'), 'alert');
+  assert.notEqual(w.closed, true);
+  fake.chrome.storage.sync.set = set;
+  w.saveData();
+  assert.equal($('save-error').hidden, true);
+  assert.equal(w.closed, true);
+  dom.window.close();
+});
+
 test('popup: pages the extension cannot reach show one clear message', () => {
   for (const over of [{noTab: true}, {tabUrl: 'chrome://extensions/'}, {tabUrl: 'chrome-extension://abc/page.html'}]) {
     const fake = fakeChrome({...over, tabError: true, messages: {__EnvMarkerNotAvailableError__: 'Not available on this page.'}});

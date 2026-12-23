@@ -272,9 +272,8 @@ var EnvManaged = (function () {
 			item[SESSION_KEY] = null;
 			item[MANAGED_KEY] = state;
 			return new Promise(function(resolve, reject) {
-				storage.set(item, function() {
-					var error = typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.lastError;
-					if (error) reject(new Error(error.message)); else resolve(state);
+				EnvStorage.set(storage, item, function(error) {
+					if (error) reject(error); else resolve(state);
 				});
 			});
 		});
