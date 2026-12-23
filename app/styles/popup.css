@@ -86,12 +86,35 @@ body {
 .p-15 { padding: 12px 14px; }
 .popup-help { font-size: 13px; }
 
-/* Environment reminder (REM-01): one line; the explanation is behind the "i". */
-.reminder-field { position: relative; display: flex; align-items: center; gap: 6px; }
-.reminder-check { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--em-heading); }
-.reminder-check input { width: 16px; height: 16px; margin: 0; flex: none; }
-.reminder-info { flex: none; width: 20px; height: 20px; padding: 0; border: 1px solid var(--em-border); border-radius: 50%; background: #fff; color: var(--em-text-muted); font: italic 600 12px/18px Georgia, serif; cursor: pointer; }
+/* Environment reminder (REM-01). Same controls as a row of the options page
+   (20/12/2026): switch, speech bubble for the message, "i" for the
+   explanation. The message field opens under the line, so the popup only
+   grows when someone writes one (still under 600px in every state). */
+.reminder-field { position: relative; display: flex; align-items: center; gap: 8px; }
+.reminder-switch { position: relative; display: inline-flex; flex: none; width: 36px; height: 22px; cursor: pointer; }
+.reminder-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.reminder-track { position: relative; width: 36px; height: 22px; border-radius: 11px; background: var(--em-border-strong, #d5dbe7); transition: background .15s; }
+.reminder-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.reminder-switch input:checked + .reminder-track { background: var(--em-primary); }
+.reminder-switch input:checked + .reminder-track::after { transform: translateX(14px); }
+.reminder-switch input:focus-visible + .reminder-track { outline: 3px solid var(--em-focus); outline-offset: 2px; }
+#quick-configuration .reminder-label { flex: 1; min-width: 0; margin: 0; color: var(--em-heading); cursor: pointer; }
+.reminder-bubble-button { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: #9aa3bb; cursor: pointer; }
+.reminder-bubble-button:hover { background: #eef1fb; color: var(--em-primary); }
+.reminder-bubble-button[aria-expanded="true"] { background: #eef1fb; border-color: var(--em-primary); color: var(--em-primary); }
+.reminder-bubble-button.has-message { color: var(--em-primary); }
+.reminder-bubble-button.is-off { opacity: .55; }
+.reminder-bubble-button .bubble-fill, .reminder-bubble-button.has-message .bubble-line { display: none; }
+.reminder-bubble-button.has-message .bubble-fill { display: block; }
+.reminder-bubble-button:focus-visible { outline: 3px solid var(--em-focus); outline-offset: 2px; }
+.reminder-info { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1.5px solid var(--em-text-muted); border-radius: 50%; background: none; color: var(--em-text-muted); font: 700 11px/1 'DM Sans', sans-serif; cursor: pointer; }
 .reminder-info:hover, .reminder-info[aria-expanded="true"] { color: var(--em-primary); border-color: var(--em-primary); }
 .reminder-info:focus-visible { outline: 3px solid var(--em-focus); outline-offset: 2px; }
 .reminder-tip { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; margin: 0; padding: 8px 10px; border: 1px solid var(--em-border); border-radius: 6px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.12); font-size: 13px; color: var(--em-heading); }
 .reminder-info:hover + .reminder-tip, .reminder-info:focus-visible + .reminder-tip, .reminder-tip.is-open { display: block; }
+.reminder-message-row { margin-top: 6px; }
+.reminder-message-line { display: flex; align-items: center; gap: 8px; }
+#quick-configuration .reminder-message-line input.form-input { flex: 1; min-width: 0; width: auto; }
+.reminder-message-line .ui-text-meta { flex: none; font-size: 12px; }
+.reminder-off-note { margin: 4px 0 0; font-size: 12px; color: var(--em-warning); }
+@media (prefers-reduced-motion: reduce) { .reminder-track, .reminder-track::after { transition: none; } }

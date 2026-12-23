@@ -460,9 +460,6 @@
   "__ReminderToggle__": {
     "message": "Lembrar ao abrir ou voltar para esta aba"
   },
-  "__ReminderPopupHint__": {
-    "message": "Mostra um alerta na cor do rótulo, com espera de 3 segundos. Escreva uma mensagem na página de configuração."
-  },
   "__ReminderColumn__": {
     "message": "Lembrete"
   },
@@ -505,5 +502,211 @@
   },
   "__ReminderInfo__": {
     "message": "Sobre o lembrete"
+  },
+  "__RuleSearch__": {
+    "message": "Buscar por nome ou URL"
+  },
+  "__FilterLabel__": {
+    "message": "Filtrar por lembrete"
+  },
+  "__FilterAll__": {
+    "message": "Todas"
+  },
+  "__FilterReminderOn__": {
+    "message": "Com lembrete"
+  },
+  "__FilterReminderOff__": {
+    "message": "Sem lembrete"
+  },
+  "__ShowingOf__": {
+    "message": "Mostrando $SHOWN$ de $TOTAL$",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Regras: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Selecionar as regras da lista ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "Selecionar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Selecionadas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(fora do filtro atual: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Ações nas regras selecionadas"
+  },
+  "__BulkOn__": {
+    "message": "Ligar lembrete"
+  },
+  "__BulkOff__": {
+    "message": "Desligar lembrete"
+  },
+  "__BulkMessage__": {
+    "message": "Mensagem para todas…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Mensagem para as regras selecionadas"
+  },
+  "__BulkClear__": {
+    "message": "Limpar seleção"
+  },
+  "__BulkApply__": {
+    "message": "Aplicar"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Ligar o lembrete nessas regras também"
+  },
+  "__BulkReplaces__": {
+    "message": "Regras que já têm outra mensagem, que será trocada: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Lembrete ligado. Regras alteradas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Lembrete desligado. Regras alteradas: $COUNT$. As mensagens ficam guardadas.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Mensagem aplicada. Regras alteradas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Mensagem apagada. Regras alteradas: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ removida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Alterações descartadas."
+  },
+  "__Undo__": {
+    "message": "Desfazer"
+  },
+  "__Undone__": {
+    "message": "Desfeito."
+  },
+  "__NoRulesMatch__": {
+    "message": "Nenhuma regra com esse filtro."
+  },
+  "__ClearFilters__": {
+    "message": "Limpar busca e filtro"
+  },
+  "__UnsavedChanges__": {
+    "message": "Alterações não salvas"
+  },
+  "__Discard__": {
+    "message": "Descartar"
+  },
+  "__Ok__": {
+    "message": "OK"
+  },
+  "__ReminderAbout__": {
+    "message": "Com o lembrete ligado, ao abrir ou voltar para a aba aparece um alerta na cor do rótulo. O botão para continuar libera depois de 3 segundos."
+  },
+  "__ReminderFewer__": {
+    "message": "Use em poucos ambientes: quanto mais alertas, menos atenção cada um recebe."
+  },
+  "__ReminderOffNote__": {
+    "message": "O lembrete está desligado. A mensagem fica guardada para quando você ligar."
+  },
+  "__ReminderOfRule__": {
+    "message": "Lembrete de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Escrever a mensagem do lembrete de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Mensagem do lembrete de $NAME$: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "Remover $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

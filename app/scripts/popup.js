@@ -125,8 +125,36 @@ function setup_reminder_info() {
 	});
 }
 
-// The reminder message is written on the options page; the popup keeps it.
-var REMINDER_MESSAGE = '';
+// The reminder message, written here or on the options page (20/12/2026).
+// The speech bubble opens the field; a filled bubble means there is one.
+function paint_reminder() {
+	var on = document.getElementById('reminder').checked;
+	var field = document.getElementById('reminder-message');
+	var button = document.getElementById('reminder-message-button');
+	var message = field.value.trim();
+	button.classList.toggle('has-message', !!message);
+	button.classList.toggle('is-off', !on);
+	button.title = message || _t('__ReminderMessage__', 'Reminder message (optional)');
+	button.setAttribute('aria-label', _t('__ReminderMessage__', 'Reminder message (optional)'));
+	document.getElementById('reminder-message-count').textContent = field.value.length + '/140';
+	document.getElementById('reminder-off-note').hidden = on || !message;
+}
+
+function setup_reminder_message() {
+	var button = document.getElementById('reminder-message-button');
+	var row = document.getElementById('reminder-message-row');
+	var field = document.getElementById('reminder-message');
+	if (!button || !row || !field) return;
+	field.placeholder = _t('__ReminderPlaceholder__', 'Changes here affect real customers.');
+	button.addEventListener('click', function() {
+		row.hidden = !row.hidden;
+		button.setAttribute('aria-expanded', String(!row.hidden));
+		if (!row.hidden) field.focus();
+	});
+	field.addEventListener('input', paint_reminder);
+	document.getElementById('reminder').addEventListener('change', paint_reminder);
+	paint_reminder();
+}
 
 function set_default_values() {
 	current_tab(function(tab, url) {
@@ -148,7 +176,8 @@ function set_default_values() {
 				document.getElementById('position').value = match.position;
 				var reminder = match.reminder && typeof match.reminder === 'object' ? match.reminder : null;
 				document.getElementById('reminder').checked = !!(reminder && reminder.enabled === true);
-				REMINDER_MESSAGE = reminder && typeof reminder.message === 'string' ? reminder.message : '';
+				document.getElementById('reminder-message').value = reminder && typeof reminder.message === 'string' ? reminder.message : '';
+				paint_reminder();
 				document.getElementById('add').value = chrome.i18n.getMessage('__Save__');
 			} else {
 				document.getElementById('uuid').value = uuidv4();
@@ -178,7 +207,8 @@ function saveData(event) {
 		position: document.getElementById('position').value
 	};
 	var remind = document.getElementById('reminder').checked;
-	if (remind || REMINDER_MESSAGE) config.reminder = {enabled: remind, message: REMINDER_MESSAGE};
+	var reminder = _normalizeReminder({enabled: remind, message: document.getElementById('reminder-message').value});
+	if (reminder) config.reminder = reminder;
 	read_rules(function(syncState) {
 		var next = EnvMatcher.upsertLocalRule(syncState.env_settings, config);
 		if (!next) return;
@@ -393,6 +423,7 @@ document.getElementById('popup-button').addEventListener('click', toggle_label);
 document.getElementById('quick-configuration').addEventListener('submit', saveData);
 document.getElementById('position').addEventListener('change', updatePreview);
 setup_reminder_info();
+setup_reminder_message();
 document.getElementById('color').addEventListener('change', updatePreview);
 document.getElementById('sync-now').addEventListener('click', sync_now);
 document.getElementById('connect').addEventListener('click', connect_team);

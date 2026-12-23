@@ -1,0 +1,2 @@
+À l’ouverture du site ou au retour sur l’onglet, le rappel facultatif impose une pause de trois secondes avant de continuer.
+Recherchez et filtrez les règles, modifiez plusieurs rappels à la fois et annulez les changements.

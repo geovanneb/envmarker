@@ -74,6 +74,8 @@ function _detach() {
 	window.removeEventListener('envmarker:locationchange', _onLocationChange);
 	document.removeEventListener('visibilitychange', _checkLocation);
 	document.removeEventListener('visibilitychange', _onReminderVisibility);
+	window.removeEventListener('pagehide', _onPageHide);
+	window.removeEventListener('pageshow', _onPageShow);
 	if (window.navigation && typeof window.navigation.removeEventListener === 'function') {
 		window.navigation.removeEventListener('currententrychange', _checkLocation);
 	}
@@ -124,6 +126,8 @@ function _reminderOf(match) {
 	return EnvReminder.normalize(match.reminder);
 }
 
+var ACTIVE_REMINDER = null;
+
 function _showReminder(match) {
 	var reminder = _reminderOf(match);
 	if (!reminder || ORPHANED || !EnvReminder.isEligibleWindow(window)) return;
@@ -131,7 +135,8 @@ function _showReminder(match) {
 	var reduced = false;
 	try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { /* keep motion */ }
 	try {
-		EnvReminder.show(document, {
+		ACTIVE_REMINDER = EnvReminder.show(document, {
+			onClose: function() { ACTIVE_REMINDER = null; },
 			name: match.name,
 			color: _safeColor(match.color),
 			message: reminder.message,
@@ -173,18 +178,54 @@ function _askReminder(key, force, callback) {
 	}
 }
 
+// Back and forward can restore a page from the browser's cache with this
+// script still running. That is a navigation, not a return to the tab: the
+// service worker decides again, as it does for a page that loads.
+var IN_PAGE_CACHE = false;
+var RESTORED = false;
+var RESTORED_OPEN = false; // left with the reminder still open: show it again
+var PRERENDER_WAIT = false;
+
+function _onPageHide(event) {
+	if (event.persisted) IN_PAGE_CACHE = true;
+}
+
+function _onPageShow(event) {
+	if (!event.persisted) return;
+	IN_PAGE_CACHE = false;
+	HIDDEN_AT = null;
+	REMINDER_PENDING = false;
+	RESTORED_OPEN = !!ACTIVE_REMINDER;
+	if (ACTIVE_REMINDER) ACTIVE_REMINDER.close();
+	RESTORED = true;
+	FIRST_CHECK = true;
+	REMINDED_RULE = null;
+	_addEnvironmentLabel();
+}
+
 function _maybeRemind(match) {
+	// A page Chrome prepares in advance is not open yet, and may never be.
+	if (document.prerendering) {
+		if (!PRERENDER_WAIT) {
+			PRERENDER_WAIT = true;
+			document.addEventListener('prerenderingchange', _addEnvironmentLabel, {once: true});
+		}
+		return;
+	}
 	var hasReminder = !!_reminderOf(match);
 	var key = hasReminder ? String(match.uuid || match.address || '') : null;
 	var previous = REMINDED_RULE;
 	var first = FIRST_CHECK;
 	FIRST_CHECK = false;
 	REMINDED_RULE = key;
+	// SPA navigation, a disabled rule or a disconnected account must
+	// never leave the previous environment blocking the current page.
+	if (key !== previous && ACTIVE_REMINDER) ACTIVE_REMINDER.close();
 	if (!hasReminder) {
 		REMINDER_PENDING = false;
 		// Leaving the environment: the next page of it reminds again. Only
 		// sent when some rule has the reminder on at all.
-		if ((previous !== null || first) && ANY_REMINDER && chrome.runtime && chrome.runtime.sendMessage) {
+		if ((previous !== null || (first && ANY_REMINDER)) && chrome.runtime && chrome.runtime.sendMessage) {
 			_askReminder(null, false, function() {});
 		}
 		return;
@@ -195,7 +236,7 @@ function _maybeRemind(match) {
 		_remindNow(match);
 		return;
 	}
-	_askReminder(key, first && _isReload(), function(show) {
+	_askReminder(key, first && (RESTORED ? RESTORED_OPEN : _isReload()), function(show) {
 		if (show && REMINDED_RULE === key) _remindNow(match);
 	});
 }
@@ -211,10 +252,13 @@ function _onReminderVisibility() {
 		HIDDEN_AT = Date.now();
 		return;
 	}
+	if (IN_PAGE_CACHE) return; // _onPageShow takes it from here
 	var away = HIDDEN_AT === null ? 0 : Date.now() - HIDDEN_AT;
 	HIDDEN_AT = null;
 	if (REMINDER_PENDING || (typeof EnvReminder !== 'undefined' && away >= EnvReminder.MIN_HIDDEN_MS)) {
 		REMINDER_PENDING = false;
+		// Time away does not count towards the three visible seconds.
+		if (ACTIVE_REMINDER) ACTIVE_REMINDER.close();
 		_showReminder(CURRENT_CONFIG);
 	}
 }
@@ -275,7 +319,9 @@ document.addEventListener('mousemove', function(event) {
 	HOVER_EVENT = event;
 	if (HOVER_PENDING) return;
 	HOVER_PENDING = true;
-	(window.requestAnimationFrame || setTimeout)(_checkHover);
+	// A method call: Firefox content scripts throw on a detached window function.
+	if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(_checkHover);
+	else setTimeout(_checkHover, 0);
 }, {passive: true});
 
 function _render(match) {
@@ -487,6 +533,8 @@ if (window.navigation && typeof window.navigation.addEventListener === 'function
 }
 document.addEventListener('visibilitychange', _checkLocation);
 document.addEventListener('visibilitychange', _onReminderVisibility);
+window.addEventListener('pagehide', _onPageHide);
+window.addEventListener('pageshow', _onPageShow);
 
 // Rules edited in the options page or refreshed by a team sync.
 if (chrome.storage.onChanged) {

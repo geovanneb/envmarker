@@ -460,9 +460,6 @@
   "__ReminderToggle__": {
     "message": "Me le rappeler quand j’ouvre cet onglet ou que j’y reviens"
   },
-  "__ReminderPopupHint__": {
-    "message": "Affiche une alerte à la couleur du libellé, avec une attente de 3 secondes. Le message se règle sur la page de configuration."
-  },
   "__ReminderColumn__": {
     "message": "Rappel"
   },
@@ -505,5 +502,211 @@
   },
   "__ReminderInfo__": {
     "message": "À propos du rappel"
+  },
+  "__RuleSearch__": {
+    "message": "Rechercher par nom ou URL"
+  },
+  "__FilterLabel__": {
+    "message": "Filtrer par rappel"
+  },
+  "__FilterAll__": {
+    "message": "Toutes"
+  },
+  "__FilterReminderOn__": {
+    "message": "Avec rappel"
+  },
+  "__FilterReminderOff__": {
+    "message": "Sans rappel"
+  },
+  "__ShowingOf__": {
+    "message": "$SHOWN$ sur $TOTAL$ affichées",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Règles : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Sélectionner les règles de la liste ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "Sélectionner $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Sélectionnées : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(masquées par ce filtre : $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Actions sur les règles sélectionnées"
+  },
+  "__BulkOn__": {
+    "message": "Activer le rappel"
+  },
+  "__BulkOff__": {
+    "message": "Désactiver le rappel"
+  },
+  "__BulkMessage__": {
+    "message": "Message pour toutes…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Message pour les règles sélectionnées"
+  },
+  "__BulkClear__": {
+    "message": "Effacer la sélection"
+  },
+  "__BulkApply__": {
+    "message": "Appliquer"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Activer aussi le rappel sur ces règles"
+  },
+  "__BulkReplaces__": {
+    "message": "Règles qui ont déjà un autre message, qui sera remplacé : $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Rappel activé. Règles modifiées : $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Rappel désactivé. Règles modifiées : $COUNT$. Les messages sont conservés.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Message appliqué. Règles modifiées : $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Message supprimé. Règles modifiées : $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ supprimée.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Modifications abandonnées."
+  },
+  "__Undo__": {
+    "message": "Annuler"
+  },
+  "__Undone__": {
+    "message": "Annulé."
+  },
+  "__NoRulesMatch__": {
+    "message": "Aucune règle ne correspond à ce filtre."
+  },
+  "__ClearFilters__": {
+    "message": "Effacer la recherche et le filtre"
+  },
+  "__UnsavedChanges__": {
+    "message": "Modifications non enregistrées"
+  },
+  "__Discard__": {
+    "message": "Abandonner"
+  },
+  "__Ok__": {
+    "message": "OK"
+  },
+  "__ReminderAbout__": {
+    "message": "Quand le rappel est activé, ouvrir l’onglet ou y revenir affiche une alerte à la couleur de l’étiquette. Le bouton pour continuer se débloque après 3 secondes."
+  },
+  "__ReminderFewer__": {
+    "message": "Utilisez-le sur peu d’environnements : plus il y a d’alertes, moins chacune retient l’attention."
+  },
+  "__ReminderOffNote__": {
+    "message": "Le rappel est désactivé. Le message est conservé pour quand vous l’activerez."
+  },
+  "__ReminderOfRule__": {
+    "message": "Rappel pour $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Écrire le message du rappel pour $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Message du rappel pour $NAME$ : $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "Supprimer $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

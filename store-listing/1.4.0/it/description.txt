@@ -1,0 +1,29 @@
+Environment Marker mette un’etichetta colorata sui siti che scegli, così sai sempre se sei in produzione, staging, QA o dev. Basta con il "test veloce" nell’ambiente sbagliato.
+
+Nella maggior parte dei progetti, produzione, staging e dev sono identici. L’unica differenza è un piccolo indirizzo nella barra del browser, ed è così che nascono gli errori. Environment Marker rende questa differenza impossibile da non notare.
+
+COME FUNZIONA
+• Apri un sito, clicca sull’icona di Environment Marker e aggiungi un’etichetta, per esempio PRODUCTION in rosso.
+• L’etichetta compare subito sul sito: un nastro in qualsiasi angolo o una cornice intorno all’intera pagina.
+• Riconosci un sito dal suo indirizzo, oppure usa un’espressione regolare (inizia con "regex:") per coprire più host o percorsi con una sola regola.
+
+FUNZIONALITÀ
+• Qualsiasi colore, con trasparenza
+• Un nastro in qualsiasi angolo o una cornice intorno alla pagina
+• Dimensione del carattere automatica o fissa
+• Configurazione rapida dal popup
+• Nascondi per un attimo l’etichetta di una pagina
+• Importa ed esporta le regole in un file JSON
+• Tieni le regole in un file HTTPS ospitato e aggiornale in automatico
+• Funziona con le applicazioni a pagina singola
+• Disponibile in 11 lingue
+
+ENVIRONMENT MARKER FOR TEAMS (FACOLTATIVO)
+Gestisci un unico insieme di regole per tutto il team nell’app web su environmentmarker.io. Collega il browser con un clic e le etichette del team compaiono e restano aggiornate. Quando qualcuno lascia il team, il suo accesso termina. Senza account, l’estensione continua a funzionare esattamente come oggi.
+
+1.4.0
+Quando apri il sito o torni alla scheda, il promemoria facoltativo richiede una pausa di tre secondi prima di continuare.
+Cerca e filtra le regole, modifica più promemoria insieme e annulla le modifiche.
+
+Il browser confronta gli indirizzi e può sincronizzare le regole personali. Firebase usa un ID di installazione per gli avvisi anche senza account, con consenso su Firefox. I file ospitati vengono scaricati dal server scelto. Teams è facoltativo e a pagamento e sincronizza le regole tramite una sessione.
+https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md

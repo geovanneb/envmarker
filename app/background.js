@@ -13,7 +13,7 @@ function loadScript(src) {
   
 // The Firefox manifest loads these scripts in order before this page runs.
 if (typeof importScripts === 'function') {
-  importScripts("scripts/defaults.js", "scripts/util.js", "scripts/env.js", "scripts/managed.js", "scripts/whatsnew.js");
+  importScripts("scripts/defaults.js", "scripts/util.js", "scripts/env.js", "scripts/matcher.js", "scripts/managed.js", "scripts/whatsnew.js");
 }
 
   var ENV_SETTINGS = [];
@@ -438,7 +438,19 @@ function _writeReminded(map) {
  * none (leaving the environment). `force`: a reload, which always reminds.
  * Answers {show}: true when this tab was not already in that rule.
  */
-async function reminderCheck(tabId, rule, force) {
+// Serialize read/modify/write of the shared session map across tabs.
+var reminderQueue = Promise.resolve();
+function queueReminderChange(change) {
+	var result = reminderQueue.then(change);
+	reminderQueue = result.catch(function() {});
+	return result;
+}
+
+function reminderCheck(tabId, rule, force) {
+	return queueReminderChange(function() { return checkTabReminder(tabId, rule, force); });
+}
+
+async function checkTabReminder(tabId, rule, force) {
 	var map = Object.assign({}, await _readReminded());
 	var key = String(tabId);
 	var previous = map[key] || null;
@@ -457,6 +469,10 @@ async function reminderCheck(tabId, rule, force) {
 }
 
 function forgetRemindedTab(tabId) {
+	return queueReminderChange(function() { return removeTabReminder(tabId); });
+}
+
+function removeTabReminder(tabId) {
 	return _readReminded().then(function(map) {
 		if (!map || !(String(tabId) in map)) return;
 		var next = Object.assign({}, map);

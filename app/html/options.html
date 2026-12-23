@@ -54,22 +54,64 @@
 			<section class="ui-card options-card" aria-labelledby="local-title">
 				<h2 id="local-title" data-i18n="__MarkerSettings__">Marker settings</h2>
 				<p class="section-hint" id="local-hint" hidden data-i18n="__LocalRulesHint__">Only in this browser. Your team does not see them.</p>
+				<!-- Long lists (20/12/2026): search, a reminder filter and actions on several rules at once. -->
+				<div class="rules-toolbar">
+					<div class="rules-search">
+						<label for="rule-search" class="visually-hidden" data-i18n="__RuleSearch__">Search by name or URL</label>
+						<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 3-4.3-4.3"/></svg>
+						<input type="search" id="rule-search" class="form-input" autocomplete="off" aria-keyshortcuts="/">
+						<kbd id="rule-search-key" aria-hidden="true">/</kbd>
+					</div>
+					<div class="rules-filters" id="rule-filters" role="group" aria-label="Filter by reminder">
+						<button type="button" class="filter-chip" data-filter="all" aria-pressed="true"><span data-i18n="__FilterAll__">All</span> <span class="filter-count" id="count-all"></span></button>
+						<button type="button" class="filter-chip" data-filter="on" aria-pressed="false"><span data-i18n="__FilterReminderOn__">With reminder</span> <span class="filter-count" id="count-on"></span></button>
+						<button type="button" class="filter-chip" data-filter="off" aria-pressed="false"><span data-i18n="__FilterReminderOff__">Without reminder</span> <span class="filter-count" id="count-off"></span></button>
+					</div>
+					<span class="rules-meta ui-text-meta" id="rule-meta" role="status" aria-live="polite"></span>
+				</div>
+
+				<div class="bulk-bar" id="bulk-bar" role="region" aria-label="Actions for the selected rules" hidden>
+					<div class="bulk-row">
+						<strong id="bulk-count"></strong><span class="bulk-out" id="bulk-out"></span>
+						<button type="button" class="bulk-btn bulk-btn-main" id="bulk-on" data-i18n="__BulkOn__">Turn reminder on</button>
+						<button type="button" class="bulk-btn" id="bulk-off" data-i18n="__BulkOff__">Turn reminder off</button>
+						<button type="button" class="bulk-btn" id="bulk-message" aria-expanded="false" aria-controls="bulk-message-row" data-i18n="__BulkMessage__">Message for all…</button>
+						<span class="bulk-space"></span>
+						<button type="button" class="bulk-btn" id="bulk-clear" data-i18n="__BulkClear__">Clear selection</button>
+					</div>
+					<div class="bulk-message-row" id="bulk-message-row" hidden>
+						<label for="bulk-message-text" class="visually-hidden" data-i18n="__BulkMessageLabel__">Message for the selected rules</label>
+						<input type="text" id="bulk-message-text" class="form-input" maxlength="140">
+						<button type="button" class="bulk-btn bulk-btn-main" id="bulk-apply" data-i18n="__BulkApply__">Apply</button>
+						<div class="bulk-message-meta">
+							<span id="bulk-message-count">0/140</span>
+							<label class="bulk-also"><input type="checkbox" id="bulk-also-on" checked> <span data-i18n="__BulkAlsoOn__">Also turn the reminder on for these rules</span></label>
+							<span class="bulk-warn" id="bulk-warn"></span>
+						</div>
+					</div>
+				</div>
+
 				<div class="table-responsive">
 					<table id="table" class="rules-table">
 						<thead>
 							<tr>
+								<th scope="col" class="col-select"><input type="checkbox" id="select-all" aria-label="Select all"></th>
 								<th scope="col" data-i18n="__Name__">Name</th>
 								<th scope="col" data-i18n="__URL__">URL (use 'regex:' prefix to match a host by RegEx)</th>
 								<th scope="col" data-i18n="__Color__">Color</th>
 								<th scope="col" data-i18n="__FontSize__">Font Size</th>
 								<th scope="col" data-i18n="__Position__">Position</th>
-								<th scope="col" data-i18n="__ReminderColumn__">Reminder</th>
-								<th scope="col"><span class="visually-hidden" data-i18n="__RemoveRule__">Remove rule</span></th>
+								<th scope="col" class="col-reminder"><span class="th-reminder"><span data-i18n="__ReminderColumn__">Reminder</span> <button type="button" class="info-button" id="reminder-info-button" aria-expanded="false" aria-controls="reminder-info">i</button></span></th>
+								<th scope="col" class="col-remove"><span class="visually-hidden" data-i18n="__RemoveRule__">Remove rule</span></th>
 							</tr>
 						</thead>
 						<tbody id="tbody">
 						</tbody>
 					</table>
+					<div class="rules-empty" id="rule-empty" hidden>
+						<p data-i18n="__NoRulesMatch__">No rules match this filter.</p>
+						<button type="button" class="btn-design" id="rule-empty-clear" data-i18n="__ClearFilters__">Clear search and filter</button>
+					</div>
 				</div>
 				<div id="status" class="status">
 					<div class="alert alert-success-light success" role="alert" style="display: none;" data-i18n="__SuccessfullyUpdated__">Successfully updated!</div>
@@ -166,13 +208,40 @@
 			</section>
 		</div>
 	</main>
+	<!-- The reminder message of one rule, opened from the speech bubble in its row. -->
+	<div class="floating-panel reminder-bubble" id="reminder-bubble" role="dialog" aria-labelledby="reminder-bubble-title" hidden>
+		<p class="bubble-title" id="reminder-bubble-title" data-i18n="__ReminderMessage__">Reminder message (optional)</p>
+		<p class="bubble-who ui-text-meta" id="reminder-bubble-who"></p>
+		<label for="reminder-bubble-text" class="visually-hidden" data-i18n="__ReminderMessage__">Reminder message (optional)</label>
+		<input type="text" id="reminder-bubble-text" class="form-input" maxlength="140">
+		<p class="bubble-note" id="reminder-bubble-off" hidden data-i18n="__ReminderOffNote__">The reminder is off. The message is kept for when you turn it on.</p>
+		<div class="bubble-actions">
+			<span class="ui-text-meta" id="reminder-bubble-count">0/140</span>
+			<button type="button" class="btn-design" id="reminder-bubble-preview" data-i18n="__ReminderPreview__">See the reminder</button>
+			<button type="button" class="btn-design btn-save" id="reminder-bubble-ok" data-i18n="__Ok__">OK</button>
+		</div>
+	</div>
+	<div class="floating-panel reminder-info-panel" id="reminder-info" role="dialog" aria-labelledby="reminder-info-button" hidden>
+		<p data-i18n="__ReminderAbout__">When it is on, opening or coming back to the tab shows an alert in the label’s color. The button to continue unlocks after 3 seconds.</p>
+		<p data-i18n="__ReminderHint__">Up to 140 characters. Without a message the alert only says which environment this is. Nothing is recorded.</p>
+		<p data-i18n="__ReminderFewer__">Use it on few environments: the more alerts, the less attention each one gets.</p>
+	</div>
+	<!-- The list can be long and Save far away: this bar follows the page while something is unsaved. -->
+	<div class="save-bar" id="save-bar" role="region" aria-labelledby="save-bar-text" hidden>
+		<span class="save-dot" aria-hidden="true"></span><span id="save-bar-text" data-i18n="__UnsavedChanges__">Unsaved changes</span>
+		<button type="button" class="btn-design" id="save-bar-discard" data-i18n="__Discard__">Discard</button>
+		<button type="button" class="btn-design btn-save" id="save-bar-save" data-i18n="__Save__">Save</button>
+	</div>
+	<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button type="button" id="toast-undo" hidden data-i18n="__Undo__">Undo</button></div>
 	<script src="/scripts/libs/@eastdesire/jscolor/jscolor.min.js"></script>
 	<script src="/scripts/defaults.js"></script>
 	<script src="/scripts/util.js"></script>
 	<script src="/scripts/env.js"></script>
+	<script src="/scripts/matcher.js"></script>
 	<script src="/scripts/managed.js"></script>
 	<script src="/scripts/whatsnew.js"></script>
 	<script src="/scripts/reminder.js"></script>
+	<script src="/scripts/rulelist.js"></script>
 	<script src="/scripts/options.js"></script>
 </body>
 </html>

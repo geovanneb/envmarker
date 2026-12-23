@@ -460,9 +460,6 @@
   "__ReminderToggle__": {
     "message": "このタブを開いたときや戻ったときに知らせる"
   },
-  "__ReminderPopupHint__": {
-    "message": "ラベルの色で通知を表示し、3 秒待ってから閉じられます。メッセージは設定ページで入力します。"
-  },
   "__ReminderColumn__": {
     "message": "リマインダー"
   },
@@ -505,5 +502,211 @@
   },
   "__ReminderInfo__": {
     "message": "リマインダーについて"
+  },
+  "__RuleSearch__": {
+    "message": "名前またはURLで検索"
+  },
+  "__FilterLabel__": {
+    "message": "リマインダーで絞り込む"
+  },
+  "__FilterAll__": {
+    "message": "すべて"
+  },
+  "__FilterReminderOn__": {
+    "message": "リマインダーあり"
+  },
+  "__FilterReminderOff__": {
+    "message": "リマインダーなし"
+  },
+  "__ShowingOf__": {
+    "message": "$TOTAL$ 件中 $SHOWN$ 件を表示",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "ルール: $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "一覧のルールをすべて選択（$COUNT$ 件）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "$NAME$ を選択",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "選択中: $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "（この絞り込みで非表示: $COUNT$ 件）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "選択したルールの操作"
+  },
+  "__BulkOn__": {
+    "message": "リマインダーをオン"
+  },
+  "__BulkOff__": {
+    "message": "リマインダーをオフ"
+  },
+  "__BulkMessage__": {
+    "message": "まとめてメッセージ…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "選択したルールのメッセージ"
+  },
+  "__BulkClear__": {
+    "message": "選択を解除"
+  },
+  "__BulkApply__": {
+    "message": "適用"
+  },
+  "__BulkAlsoOn__": {
+    "message": "これらのルールのリマインダーもオンにする"
+  },
+  "__BulkReplaces__": {
+    "message": "別のメッセージがあり、置き換えられるルール: $COUNT$ 件。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "リマインダーをオンにしました。変更したルール: $COUNT$ 件。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "リマインダーをオフにしました。変更したルール: $COUNT$ 件。メッセージは残ります。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "メッセージを適用しました。変更したルール: $COUNT$ 件。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "メッセージを削除しました。変更したルール: $COUNT$ 件。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ を削除しました。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "変更を破棄しました。"
+  },
+  "__Undo__": {
+    "message": "元に戻す"
+  },
+  "__Undone__": {
+    "message": "元に戻しました。"
+  },
+  "__NoRulesMatch__": {
+    "message": "この条件に合うルールはありません。"
+  },
+  "__ClearFilters__": {
+    "message": "検索と絞り込みをクリア"
+  },
+  "__UnsavedChanges__": {
+    "message": "未保存の変更があります"
+  },
+  "__Discard__": {
+    "message": "破棄"
+  },
+  "__Ok__": {
+    "message": "OK"
+  },
+  "__ReminderAbout__": {
+    "message": "オンにすると、タブを開いたときや戻ったときにラベルの色で通知が出ます。続行ボタンは3秒後に押せるようになります。"
+  },
+  "__ReminderFewer__": {
+    "message": "使う環境は絞りましょう。通知が多いほど、一つひとつに注意が向かなくなります。"
+  },
+  "__ReminderOffNote__": {
+    "message": "リマインダーはオフです。メッセージはオンにしたときのために残ります。"
+  },
+  "__ReminderOfRule__": {
+    "message": "$NAME$ のリマインダー",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "$NAME$ のリマインダーのメッセージを書く",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "$NAME$ のリマインダーのメッセージ: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "$NAME$ を削除",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

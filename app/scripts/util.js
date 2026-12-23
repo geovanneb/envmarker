@@ -71,7 +71,9 @@ function _normalizeSettings(settings) {
 				(item.fontSize !== undefined && !RULE_FONT_SIZE.test(String(item.fontSize)))) {
 			throw new Error('Invalid environment rule.');
 		}
-		if (item.address.startsWith('regex:') && !isCompilableRegex(item.address.slice(6))) {
+		if (item.address.startsWith('regex:') && (
+				!EnvMatcher.isSafeRegexSource(item.address.slice(6)) ||
+				!isCompilableRegex(item.address.slice(6)))) {
 			throw new Error('Invalid environment rule.');
 		}
 		var id = item.uuid || uuidv4();
@@ -202,10 +204,17 @@ function _i18n() {
 		var translated_string = chrome.i18n.getMessage(el.dataset.i18n);
 		if(translated_string) {
 			if(el.type == 'submit' && el.tagName == 'INPUT') {
-				
-				el.value = chrome.i18n.getMessage(el.dataset.i18n);
+				el.value = translated_string;
+			} else if (el.dataset.i18n === '__GoToConfiguration__') {
+				// Keep the existing link and its listener. Only translate text.
+				var parts = /^(.*?)<a id="go-to-options" href="#">([^<]*)<\/a>(.*)$/.exec(translated_string);
+				var link = el.querySelector('#go-to-options');
+				if (parts && link) {
+					link.textContent = parts[2];
+					el.replaceChildren(parts[1], link, parts[3]);
+				}
 			} else {
-				el.innerHTML = chrome.i18n.getMessage(el.dataset.i18n);
+				el.textContent = translated_string;
 			}
 		}
 	});
@@ -213,6 +222,7 @@ function _i18n() {
 
 function initialize_colorpicker() {
 	
+	jscolor.looseJSON = false;
 	jscolor.presets.default = {
 		position: 'right',
 		previewPosition: 'left',

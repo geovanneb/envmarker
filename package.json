@@ -17,6 +17,8 @@
     "package:edge": "gulp package:edge",
     "package:opera": "gulp package:opera",
     "package:safari": "bash build/package-safari.sh",
+    "source:opera": "bash build/package-firefox-source.sh opera",
+    "source:firefox": "bash build/package-firefox-source.sh firefox",
     "package:all": "gulp package:all",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=90 --test-coverage-exclude='tests/**' --test-coverage-exclude='node_modules/**' tests/*.test.js",
     "check:compat": "es-check checkBrowser --checkFeatures 'dist/**/*.js'"
@@ -51,6 +53,6 @@
   },
   "browserslist": [
     "chrome >= 111",
-    "firefox >= 109"
+    "firefox >= 140"
   ]
 }

@@ -460,9 +460,6 @@
   "__ReminderToggle__": {
     "message": "Erinnern, wenn ich diesen Tab öffne oder zu ihm zurückkehre"
   },
-  "__ReminderPopupHint__": {
-    "message": "Zeigt einen Hinweis in der Farbe des Labels mit 3 Sekunden Wartezeit. Eine Nachricht legst du auf der Einstellungsseite fest."
-  },
   "__ReminderColumn__": {
     "message": "Erinnerung"
   },
@@ -505,5 +502,211 @@
   },
   "__ReminderInfo__": {
     "message": "Über die Erinnerung"
+  },
+  "__RuleSearch__": {
+    "message": "Nach Name oder URL suchen"
+  },
+  "__FilterLabel__": {
+    "message": "Nach Erinnerung filtern"
+  },
+  "__FilterAll__": {
+    "message": "Alle"
+  },
+  "__FilterReminderOn__": {
+    "message": "Mit Erinnerung"
+  },
+  "__FilterReminderOff__": {
+    "message": "Ohne Erinnerung"
+  },
+  "__ShowingOf__": {
+    "message": "$SHOWN$ von $TOTAL$ angezeigt",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Regeln: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Regeln der Liste auswählen ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "$NAME$ auswählen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Ausgewählt: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(durch diesen Filter ausgeblendet: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Aktionen für die ausgewählten Regeln"
+  },
+  "__BulkOn__": {
+    "message": "Erinnerung einschalten"
+  },
+  "__BulkOff__": {
+    "message": "Erinnerung ausschalten"
+  },
+  "__BulkMessage__": {
+    "message": "Nachricht für alle…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Nachricht für die ausgewählten Regeln"
+  },
+  "__BulkClear__": {
+    "message": "Auswahl aufheben"
+  },
+  "__BulkApply__": {
+    "message": "Anwenden"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Erinnerung für diese Regeln auch einschalten"
+  },
+  "__BulkReplaces__": {
+    "message": "Regeln mit einer anderen Nachricht, die ersetzt wird: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Erinnerung eingeschaltet. Geänderte Regeln: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Erinnerung ausgeschaltet. Geänderte Regeln: $COUNT$. Die Nachrichten bleiben erhalten.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Nachricht übernommen. Geänderte Regeln: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Nachricht entfernt. Geänderte Regeln: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ entfernt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Änderungen verworfen."
+  },
+  "__Undo__": {
+    "message": "Rückgängig"
+  },
+  "__Undone__": {
+    "message": "Rückgängig gemacht."
+  },
+  "__NoRulesMatch__": {
+    "message": "Keine Regel passt zu diesem Filter."
+  },
+  "__ClearFilters__": {
+    "message": "Suche und Filter zurücksetzen"
+  },
+  "__UnsavedChanges__": {
+    "message": "Nicht gespeicherte Änderungen"
+  },
+  "__Discard__": {
+    "message": "Verwerfen"
+  },
+  "__Ok__": {
+    "message": "OK"
+  },
+  "__ReminderAbout__": {
+    "message": "Ist die Erinnerung an, erscheint beim Öffnen des Tabs oder bei der Rückkehr ein Hinweis in der Farbe des Labels. Der Button zum Fortfahren wird nach 3 Sekunden aktiv."
+  },
+  "__ReminderFewer__": {
+    "message": "Nutzen Sie sie nur für wenige Umgebungen: Je mehr Hinweise, desto weniger Aufmerksamkeit bekommt jeder."
+  },
+  "__ReminderOffNote__": {
+    "message": "Die Erinnerung ist aus. Die Nachricht bleibt für später gespeichert."
+  },
+  "__ReminderOfRule__": {
+    "message": "Erinnerung für $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Erinnerungsnachricht für $NAME$ schreiben",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Erinnerungsnachricht für $NAME$: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "$NAME$ entfernen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

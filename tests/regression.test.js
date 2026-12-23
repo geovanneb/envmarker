@@ -27,6 +27,10 @@ function setup(optionsPage = false) {
   };
   load('scripts/defaults.js');
   load('scripts/util.js');
+  load('scripts/env.js');
+  load('scripts/matcher.js');
+  load('scripts/managed.js');
+  load('scripts/whatsnew.js');
   return {w, dom, load, writes, state, local};
 }
 
@@ -66,7 +70,7 @@ test('v1.2 rules (rgba color, font size, frame) are accepted on import', () => {
 });
 test('options renders imported markup as literal input values', () => {
   const {w, dom, load} = setup(true);
-  load('scripts/managed.js');
+  load('scripts/rulelist.js');
   load('scripts/options.js');
   const malicious = '"><img src=x onerror=alert(1)>';
   const row = w.createRuleRow({...rule, name: malicious, address: malicious, uuid: malicious});
@@ -80,7 +84,7 @@ test('options renders imported markup as literal input values', () => {
 });
 test('failed hosted import restores controls and reports an error', async () => {
   const {w, dom, load, writes} = setup(true);
-  load('scripts/managed.js');
+  load('scripts/rulelist.js');
   load('scripts/options.js');
   w.document.getElementById('hosted-file').value = 'https://example.com/rules';
   w.fetch = async () => ({ok: true, json: async () => ({invalid: true})});
@@ -96,7 +100,6 @@ test('marker handles numeric positions, invalid legacy regex, and removed matche
   const {w, dom, load, state} = setup();
   state.env_settings = [{...rule, position: 2}, {...rule, address: 'regex:['}];
   load('scripts/matcher.js');
-  load('scripts/managed.js');
   load('scripts/modal.js');
   assert.equal(w.document.getElementById('chrome-envmarker').style.left, '-72px');
   state.env_settings = [];
@@ -232,4 +235,33 @@ test('extension pages use the web app navy primary, not the old red', () => {
     const css = fs.readFileSync(path.join(styles, file), 'utf8').toLowerCase();
     for (const hex of oldReds) assert.ok(!css.includes(hex), `${file} still uses ${hex}`);
   }
+});
+
+test('Firefox desktop minimum supports native consent', () => {
+  const manifest = require('../app/manifest_firefox.json');
+  assert.equal(manifest.browser_specific_settings.gecko.strict_min_version, '140.0');
+  assert.ok(manifest.background.scripts.includes('scripts/matcher.js'));
+});
+
+test('unsafe regex rejects the entire import without overwriting legacy rules', () => {
+  const {w, dom, writes} = setup();
+  const legacy = {...rule, address: 'regex:(a+)+'};
+  const valid = {...rule, uuid: 'new', address: 'regex:^qa[0-9]+[.]example'};
+  assert.throws(() => w._mergeSettings([valid, legacy], [legacy], '', 0, () => {}));
+  assert.equal(writes.length, 0);
+  w._mergeSettings([valid], [legacy], '', 0, () => {});
+  assert.deepEqual(writes[0].current_state.env_settings.map(r => r.address).sort().join(), [legacy.address, valid.address].sort().join());
+  dom.window.close();
+});
+
+test('translation preserves the existing options link and treats labels as text', () => {
+  const {w, dom} = setup();
+  w.document.body.innerHTML = '<span data-i18n="__GoToConfiguration__"><a id="go-to-options" href="#"></a></span><span data-i18n="label"></span>';
+  const link = w.document.querySelector('a');
+  w.chrome.i18n.getMessage = key => key === 'label' ? '<b>text</b>' : 'ou <a id="go-to-options" href="#">opções</a>';
+  w._i18n();
+  assert.equal(w.document.querySelector('a'), link);
+  assert.equal(link.textContent, 'opções');
+  assert.equal(w.document.querySelector('b'), null);
+  dom.window.close();
 });

@@ -1,0 +1,2 @@
+Ao abrir o site ou voltar à aba, o lembrete opcional exige uma pausa de três segundos antes de continuar.
+Busque e filtre regras, altere vários lembretes de uma vez e desfaça mudanças.

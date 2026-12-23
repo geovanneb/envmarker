@@ -96,7 +96,7 @@ var EnvReminder = (function () {
 		':host{all:initial}' +
 		'dialog{box-sizing:border-box;width:min(380px,calc(100vw - 32px));max-width:none;padding:0;border:3px solid var(--em-bg);' +
 		'border-radius:12px;background:#fff;color:#26324f;box-shadow:0 20px 50px rgba(0,0,0,.35);' +
-		'font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}' +
+		'font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:auto}' +
 		'dialog::backdrop{background:rgba(15,20,36,.55)}' +
 		'.head{background:var(--em-bg);color:var(--em-ink);padding:14px 18px}' +
 		'.head small{display:block;font-size:12px;opacity:.9}' +
@@ -278,7 +278,11 @@ var EnvReminder = (function () {
 		open();
 		if (!opts.reducedMotion) {
 			// Next frame, so the bar starts empty.
-			(win.requestAnimationFrame || win.setTimeout)(function () { bar.classList.add('run'); });
+			// Called as a method: Firefox content scripts throw on a detached
+			// window function, which stopped the countdown before it began.
+			var startBar = function () { bar.classList.add('run'); };
+			if (typeof win.requestAnimationFrame === 'function') win.requestAnimationFrame(startBar);
+			else win.setTimeout(startBar, 0);
 		} else {
 			bar.classList.add('run');
 		}

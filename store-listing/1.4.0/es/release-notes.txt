@@ -1,0 +1,2 @@
+Al abrir el sitio o volver a la pestaña, el aviso opcional te hace esperar tres segundos antes de continuar.
+Busca y filtra reglas, cambia varios avisos a la vez y deshaz cambios.

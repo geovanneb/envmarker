@@ -1,0 +1,29 @@
+Environment Marker gắn nhãn màu lên các trang bạn chọn, để bạn luôn biết mình đang ở production, staging, QA hay dev. Không còn cảnh "thử nhanh một chút" nhầm môi trường.
+
+Trong hầu hết dự án, production, staging và dev trông y hệt nhau. Điểm khác duy nhất là một địa chỉ nhỏ trên thanh trình duyệt, và sai sót bắt đầu từ đó. Với Environment Marker, bạn không thể bỏ lỡ sự khác biệt ấy.
+
+CÁCH HOẠT ĐỘNG
+• Mở một trang, bấm vào biểu tượng Environment Marker và thêm nhãn, ví dụ PRODUCTION màu đỏ.
+• Nhãn hiện ngay trên trang: một dải nhãn ở bất kỳ góc nào, hoặc một khung bao quanh cả trang.
+• Nhận diện trang theo địa chỉ, hoặc dùng biểu thức chính quy (bắt đầu bằng "regex:") để áp dụng một quy tắc cho nhiều host hoặc đường dẫn.
+
+TÍNH NĂNG
+• Mọi màu sắc, có độ trong suốt
+• Dải nhãn ở bất kỳ góc nào, hoặc khung quanh trang
+• Cỡ chữ tự động hoặc cố định
+• Cấu hình nhanh từ cửa sổ bật lên
+• Tạm ẩn nhãn trên một trang
+• Nhập và xuất quy tắc bằng tệp JSON
+• Lưu quy tắc trong tệp HTTPS trực tuyến và tự động cập nhật
+• Hoạt động với ứng dụng một trang
+• Hỗ trợ 11 ngôn ngữ
+
+ENVIRONMENT MARKER FOR TEAMS (TÙY CHỌN)
+Quản lý một bộ quy tắc chung cho cả nhóm trong ứng dụng web tại environmentmarker.io. Kết nối trình duyệt chỉ với một cú bấm, nhãn của nhóm sẽ hiện ra và luôn được cập nhật. Khi ai đó rời nhóm, quyền truy cập của họ kết thúc. Không cần tài khoản, tiện ích vẫn hoạt động y như hiện nay.
+
+1.4.0
+Khi bật lời nhắc, bạn cần chờ ba giây trước khi tiếp tục mỗi lần mở trang hoặc quay lại thẻ.
+Tìm kiếm và lọc quy tắc, thay đổi nhiều lời nhắc cùng lúc và hoàn tác thay đổi.
+
+Trình duyệt so khớp địa chỉ và có thể đồng bộ quy tắc cá nhân. Firebase dùng mã cài đặt cho thông báo ngay cả khi không có tài khoản, với sự đồng ý trên Firefox. Tệp được tải từ máy chủ bạn chọn. Teams là dịch vụ trả phí tùy chọn dùng phiên để đồng bộ quy tắc nhóm.
+https://github.com/geovanneb/envmarker/blob/master/PRIVACY.md

@@ -460,9 +460,6 @@
   "__ReminderToggle__": {
     "message": "Ricordamelo quando apro questa scheda o ci torno"
   },
-  "__ReminderPopupHint__": {
-    "message": "Mostra un avviso nel colore dell’etichetta, con un’attesa di 3 secondi. Il messaggio si scrive nella pagina di configurazione."
-  },
   "__ReminderColumn__": {
     "message": "Promemoria"
   },
@@ -505,5 +502,211 @@
   },
   "__ReminderInfo__": {
     "message": "Informazioni sul promemoria"
+  },
+  "__RuleSearch__": {
+    "message": "Cerca per nome o URL"
+  },
+  "__FilterLabel__": {
+    "message": "Filtra per promemoria"
+  },
+  "__FilterAll__": {
+    "message": "Tutte"
+  },
+  "__FilterReminderOn__": {
+    "message": "Con promemoria"
+  },
+  "__FilterReminderOff__": {
+    "message": "Senza promemoria"
+  },
+  "__ShowingOf__": {
+    "message": "$SHOWN$ di $TOTAL$ mostrate",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Regole: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Seleziona le regole dell’elenco ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "Seleziona $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Selezionate: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(nascoste da questo filtro: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Azioni sulle regole selezionate"
+  },
+  "__BulkOn__": {
+    "message": "Attiva promemoria"
+  },
+  "__BulkOff__": {
+    "message": "Disattiva promemoria"
+  },
+  "__BulkMessage__": {
+    "message": "Messaggio per tutte…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Messaggio per le regole selezionate"
+  },
+  "__BulkClear__": {
+    "message": "Annulla selezione"
+  },
+  "__BulkApply__": {
+    "message": "Applica"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Attiva anche il promemoria su queste regole"
+  },
+  "__BulkReplaces__": {
+    "message": "Regole che hanno già un altro messaggio, che sarà sostituito: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Promemoria attivato. Regole modificate: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Promemoria disattivato. Regole modificate: $COUNT$. I messaggi restano salvati.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Messaggio applicato. Regole modificate: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Messaggio rimosso. Regole modificate: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ rimossa.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Modifiche annullate."
+  },
+  "__Undo__": {
+    "message": "Annulla"
+  },
+  "__Undone__": {
+    "message": "Annullato."
+  },
+  "__NoRulesMatch__": {
+    "message": "Nessuna regola corrisponde a questo filtro."
+  },
+  "__ClearFilters__": {
+    "message": "Cancella ricerca e filtro"
+  },
+  "__UnsavedChanges__": {
+    "message": "Modifiche non salvate"
+  },
+  "__Discard__": {
+    "message": "Annulla modifiche"
+  },
+  "__Ok__": {
+    "message": "OK"
+  },
+  "__ReminderAbout__": {
+    "message": "Con il promemoria attivo, aprendo la scheda o tornandoci appare un avviso del colore dell’etichetta. Il pulsante per continuare si attiva dopo 3 secondi."
+  },
+  "__ReminderFewer__": {
+    "message": "Usalo su pochi ambienti: più avvisi ci sono, meno attenzione riceve ciascuno."
+  },
+  "__ReminderOffNote__": {
+    "message": "Il promemoria è disattivato. Il messaggio resta salvato per quando lo attivi."
+  },
+  "__ReminderOfRule__": {
+    "message": "Promemoria di $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Scrivi il messaggio del promemoria di $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Messaggio del promemoria di $NAME$: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "Rimuovi $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

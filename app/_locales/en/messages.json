@@ -460,9 +460,6 @@
   "__ReminderToggle__": {
     "message": "Remind me when I open or come back to this tab"
   },
-  "__ReminderPopupHint__": {
-    "message": "Shows an alert in the label’s color with a 3-second wait. Write a message on the configuration page."
-  },
   "__ReminderColumn__": {
     "message": "Reminder"
   },
@@ -505,5 +502,211 @@
   },
   "__ReminderInfo__": {
     "message": "About the reminder"
+  },
+  "__RuleSearch__": {
+    "message": "Search by name or URL"
+  },
+  "__FilterLabel__": {
+    "message": "Filter by reminder"
+  },
+  "__FilterAll__": {
+    "message": "All"
+  },
+  "__FilterReminderOn__": {
+    "message": "With reminder"
+  },
+  "__FilterReminderOff__": {
+    "message": "Without reminder"
+  },
+  "__ShowingOf__": {
+    "message": "Showing $SHOWN$ of $TOTAL$",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RuleCount__": {
+    "message": "Rules: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectAllVisible__": {
+    "message": "Select the rules in the list ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectRule__": {
+    "message": "Select $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedCount__": {
+    "message": "Selected: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__SelectedHidden__": {
+    "message": "(not shown with this filter: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__BulkActions__": {
+    "message": "Actions for the selected rules"
+  },
+  "__BulkOn__": {
+    "message": "Turn reminder on"
+  },
+  "__BulkOff__": {
+    "message": "Turn reminder off"
+  },
+  "__BulkMessage__": {
+    "message": "Message for all…"
+  },
+  "__BulkMessageLabel__": {
+    "message": "Message for the selected rules"
+  },
+  "__BulkClear__": {
+    "message": "Clear selection"
+  },
+  "__BulkApply__": {
+    "message": "Apply"
+  },
+  "__BulkAlsoOn__": {
+    "message": "Also turn the reminder on for these rules"
+  },
+  "__BulkReplaces__": {
+    "message": "Rules that already have another message, which will be replaced: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOn__": {
+    "message": "Reminder turned on. Rules changed: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastOff__": {
+    "message": "Reminder turned off. Rules changed: $COUNT$. Messages are kept.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessage__": {
+    "message": "Message applied. Rules changed: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastMessageCleared__": {
+    "message": "Message removed. Rules changed: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastRemoved__": {
+    "message": "$NAME$ removed.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ToastDiscarded__": {
+    "message": "Changes discarded."
+  },
+  "__Undo__": {
+    "message": "Undo"
+  },
+  "__Undone__": {
+    "message": "Undone."
+  },
+  "__NoRulesMatch__": {
+    "message": "No rules match this filter."
+  },
+  "__ClearFilters__": {
+    "message": "Clear search and filter"
+  },
+  "__UnsavedChanges__": {
+    "message": "Unsaved changes"
+  },
+  "__Discard__": {
+    "message": "Discard"
+  },
+  "__Ok__": {
+    "message": "OK"
+  },
+  "__ReminderAbout__": {
+    "message": "When it is on, opening or coming back to the tab shows an alert in the label’s color. The button to continue unlocks after 3 seconds."
+  },
+  "__ReminderFewer__": {
+    "message": "Use it on few environments: the more alerts, the less attention each one gets."
+  },
+  "__ReminderOffNote__": {
+    "message": "The reminder is off. The message is kept for when you turn it on."
+  },
+  "__ReminderOfRule__": {
+    "message": "Reminder for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderWriteMessage__": {
+    "message": "Write a reminder message for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "__ReminderMessageIs__": {
+    "message": "Reminder message for $NAME$: $MESSAGE$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "__RemoveRuleNamed__": {
+    "message": "Remove $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -1,0 +1,2 @@
+Quando apri il sito o torni alla scheda, il promemoria facoltativo richiede una pausa di tre secondi prima di continuare.
+Cerca e filtra le regole, modifica più promemoria insieme e annulla le modifiche.

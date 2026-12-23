@@ -5,7 +5,7 @@
 <p align="center"><b>A browser extension that puts a colored label on production, staging, QA and development, so you always know which environment you are in.</b></p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk"><img src="https://img.shields.io/badge/Chrome_Web_Store-Featured-1a73e8?logo=googlechrome&logoColor=white" alt="Featured on the Chrome Web Store"></a>
+  <a href="https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk"><img src="https://img.shields.io/badge/Chrome_Web_Store-Editors'_Choice-1a73e8?logo=googlechrome&logoColor=white" alt="Editors' Choice on the Chrome Web Store"></a>
   <a href="https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk"><img src="https://img.shields.io/badge/users-40%2C000%2B-2ea44f" alt="40,000+ users"></a>
   <a href="https://chromewebstore.google.com/detail/environment-marker/ahjhdebcnlgmojdmjnhikhakkghcchkk/reviews"><img src="https://img.shields.io/badge/rating-4.8%2F5-f5a623" alt="Rated 4.8 out of 5"></a>
   <br>
@@ -25,7 +25,7 @@
 </p>
 
 > [!NOTE]
-> **Featured by Google on the Chrome Web Store.** Trusted by more than 40,000 users, with a 4.8 out of 5 rating.
+> **Editors' Choice on the Chrome Web Store**, selected by the Chrome Web Store team for quality, utility and safety. Trusted by more than 40,000 users, with a 4.8 out of 5 rating.
 > Look for the red pencil logo: it is how you know you have the original Environment Marker.
 
 ![A red PRODUCTION ribbon on the corner of a billing app](.github/assets/screenshot-label.png)
@@ -106,3 +106,7 @@ All commands, the Firefox and Safari builds, and how to point a build at your ow
 ## License
 
 [MIT](LICENSE) © 2017 Bertonha. Maintained by [@geovanneb](https://github.com/geovanneb).
+
+## Firefox desktop compatibility
+
+Version 1.4.0 requires Firefox 140 or later for native data consent. Earlier Firefox versions cannot install this release.

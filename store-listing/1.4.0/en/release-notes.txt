@@ -1,0 +1,2 @@
+On opening a site or returning to the tab, the optional reminder makes you wait three seconds before continuing.
+Search and filter rules, change several reminders at once and undo changes.

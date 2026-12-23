@@ -85,6 +85,44 @@ test('the button only works after the wait; before that, clicks, Enter and Escap
   dom.window.close();
 });
 
+// Firefox runs content scripts in a sandbox where a window function called
+// without its object throws ("called on an object that does not implement
+// interface Window"). Chrome tolerates it, so the bug only showed in Firefox
+// (20/12/2026): the countdown never started and the button never unlocked.
+function strictWindowFunctions(w) {
+  for (const name of ['requestAnimationFrame', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval']) {
+    const original = w[name];
+    w[name] = function (...args) {
+      if (this !== w) throw new TypeError(`'${name}' called on an object that does not implement interface Window.`);
+      return original.apply(w, args);
+    };
+  }
+}
+
+test('Firefox: the countdown runs and the button unlocks when window functions need their object', async () => {
+  const {w, dom} = bare();
+  strictWindowFunctions(w);
+  for (const reducedMotion of [false, true]) {
+    const handle = w.EnvReminder.show(w.document, {name: 'PRODUCTION', color: 'd63a39', delayMs: 200, reducedMotion});
+    assert.ok(handle, 'drawn');
+    assert.equal(handle.isReady(), false);
+    await wait(400);
+    assert.equal(handle.isReady(), true, `ready after the wait (reducedMotion ${reducedMotion})`);
+    handle.close();
+  }
+  dom.window.close();
+});
+
+test('no extension script calls a window function detached from its object', () => {
+  const dir = path.join(__dirname, '..', 'app');
+  const files = ['background.js', ...fs.readdirSync(path.join(dir, 'scripts')).filter((f) => f.endsWith('.js')).map((f) => 'scripts/' + f)];
+  const detached = /\(\s*(?:window|win|self|globalThis)\.\w+\s*\|\|[^()]*\)\s*\(/;
+  for (const file of files) {
+    const lines = fs.readFileSync(path.join(dir, file), 'utf8').split('\n');
+    lines.forEach((line, i) => assert.doesNotMatch(line, detached, `${file}:${i + 1}`));
+  }
+});
+
 test('text from the rule is shown as text, never as markup', () => {
   const {w, dom} = bare();
   let root = null;
@@ -124,11 +162,12 @@ test('without a message the dialog only names the environment', () => {
 
 // --- the content script --------------------------------------------------------------
 
-function tab({url = 'https://app.example.com/home', rules = [], managed = null, hidden = false, worker = null, navType = 'navigate'} = {}) {
+function tab({url = 'https://app.example.com/home', rules = [], managed = null, hidden = false, worker = null, navType = 'navigate', prerendering = false} = {}) {
   const dom = new JSDOM('<body></body>', {url, runScripts: 'outside-only', pretendToBeVisual: true});
   const w = unrefIntervals(dom.window);
   let visibility = hidden ? 'hidden' : 'visible';
   Object.defineProperty(w.document, 'visibilityState', {get: () => visibility, configurable: true});
+  w.document.prerendering = prerendering;
   const writes = [];
   const sync = {current_state: {env_settings: rules, last_update: 1}};
   const local = managed ? {managed_state: managed} : {};
@@ -278,5 +317,92 @@ test('without any reminder rule, pages send nothing to the service worker', () =
   const t = tab({rules: [PROD], worker});
   assert.equal(t.shown(), false);
   assert.equal(asked.length, 0);
+  t.dom.window.close();
+});
+
+test('leaving an SPA environment closes the old reminder immediately', () => {
+  const t = tab({url: 'https://www.example.com/prod', rules: [{...PROD, address: '/prod', reminder: {enabled: true}}]});
+  assert.equal(t.shown(), true);
+  t.w.history.pushState({}, '', '/staging');
+  t.w.dispatchEvent(new t.w.Event('envmarker:locationchange'));
+  assert.equal(t.shown(), false);
+  t.dom.window.close();
+});
+
+// Back and forward restore pages from the browser's cache with the content
+// script still alive (review 23/12/2026, reproduced in Chromium).
+function leaveIntoCache(t) {
+  const {w} = t;
+  w.dispatchEvent(new w.PageTransitionEvent('pagehide', {persisted: true}));
+  t.setVisible(false);
+}
+function restoreFromCache(t) {
+  const {w} = t;
+  t.setVisible(true);
+  w.dispatchEvent(new w.PageTransitionEvent('pageshow', {persisted: true}));
+}
+
+test('Back to a cached page of the same environment does not repeat the reminder', async () => {
+  const {worker} = fakeWorker();
+  // Loaded by a reload: a restore must not count as another reload.
+  const t = tab({rules: [{...PROD, reminder: {enabled: true}}], worker, navType: 'reload'});
+  t.w.eval('ACTIVE_REMINDER.close()');
+  leaveIntoCache(t);
+  await wait(1050);
+  restoreFromCache(t);
+  assert.equal(t.shown(), false);
+  // Changing tabs afterwards still reminds.
+  t.setVisible(false);
+  await wait(1050);
+  t.setVisible(true);
+  assert.equal(t.shown(), true);
+  t.dom.window.close();
+});
+
+test('Back to a cached page after another site reminds again', () => {
+  const {worker} = fakeWorker();
+  const rules = [{...PROD, reminder: {enabled: true}}];
+  const prod = tab({rules, worker});
+  prod.w.eval('ACTIVE_REMINDER.close()');
+  leaveIntoCache(prod);
+  tab({rules, worker, url: 'https://docs.example.org/'}).dom.window.close();
+  restoreFromCache(prod);
+  assert.equal(prod.shown(), true);
+  prod.dom.window.close();
+});
+
+test('a cached page without a reminder tells the worker the tab left the environment', () => {
+  const {worker} = fakeWorker();
+  const rules = [{...PROD, reminder: {enabled: true}}];
+  const docs = tab({rules, worker, url: 'https://docs.example.org/'});
+  leaveIntoCache(docs);
+  tab({rules, worker}).dom.window.close();
+  restoreFromCache(docs);
+  const again = tab({rules, worker});
+  assert.equal(again.shown(), true, 'production, back to docs, production again');
+  again.dom.window.close();
+  docs.dom.window.close();
+});
+
+test('a reminder left open comes back with the cached page and waits again', () => {
+  const {worker} = fakeWorker();
+  const t = tab({rules: [{...PROD, reminder: {enabled: true}}], worker});
+  const before = t.w.document.getElementById('chrome-envmarker-reminder');
+  leaveIntoCache(t);
+  restoreFromCache(t);
+  assert.equal(t.shown(), true);
+  assert.notEqual(t.w.document.getElementById('chrome-envmarker-reminder'), before);
+  t.dom.window.close();
+});
+
+test('a page prerendered by the browser asks and shows only when it is opened', () => {
+  const {worker, asked} = fakeWorker();
+  const t = tab({rules: [{...PROD, reminder: {enabled: true}}], worker, hidden: true, prerendering: true});
+  assert.equal(asked.length, 0, 'the tab may never open this page');
+  t.w.document.prerendering = false;
+  t.setVisible(true);
+  t.w.document.dispatchEvent(new t.w.Event('prerenderingchange'));
+  assert.equal(asked.length, 1);
+  assert.equal(t.shown(), true);
   t.dom.window.close();
 });
