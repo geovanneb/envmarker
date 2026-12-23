@@ -24,6 +24,76 @@ function envmarkerDefaultState() {
 }
 
 /**
+ * chrome.storage writes that also work around a Safari bug (24/12/2026).
+ * Before a write, WebKit counts the stored data in characters but takes the
+ * old value away in bytes. When the old value has an accent, an emoji or any
+ * other non-ASCII character and the new one is shorter, the result goes below
+ * zero and Safari refuses with "Exceeded storage quota". Deleting the message
+ * "Atenção, produção!" or the rule "PRODUÇÃO" failed, every time.
+ *
+ * After such a refusal, plain-text ballast keys make the count large enough,
+ * the same write runs again, and the ballast goes away. The stored value is
+ * never emptied or replaced by something partial. Other browsers never get
+ * here: they report the error as before.
+ */
+var EnvStorage = (function () {
+	var BALLAST_PREFIX = 'envmarker_ballast_';
+	var BALLAST_CHUNK = 4000; // each key stays under the 8 KB limit of a sync item
+	var ballastRuns = 0;
+
+	function lastError() {
+		var error = chrome.runtime && chrome.runtime.lastError;
+		return error ? new Error(error.message || String(error)) : null;
+	}
+
+	function isSafari() {
+		try {
+			return /^(safari-web|webkit)-extension:/.test(chrome.runtime.getURL(''));
+		} catch (e) {
+			return false;
+		}
+	}
+
+	/** Keys with ASCII text at least as long as the stored value, or null when the bug does not apply. */
+	function ballastFor(stored) {
+		var text = JSON.stringify(stored || {});
+		// eslint-disable-next-line no-control-regex
+		if (!/[^\u0000-\u007f]/.test(text)) return null;
+		var ballast = {};
+		var run = Date.now() + '_' + (++ballastRuns) + '_';
+		for (var left = text.length, i = 0; left > 0; left -= BALLAST_CHUNK, i++) {
+			ballast[BALLAST_PREFIX + run + i] = 'x'.repeat(Math.min(left, BALLAST_CHUNK));
+		}
+		return ballast;
+	}
+
+	/** area.set(item) that calls back with an Error when the browser refused it. */
+	function set(area, item, callback) {
+		var done = function (error) { if (callback) callback(error || undefined); };
+		area.set(item, function () {
+			var refused = lastError();
+			if (!refused || !/quota/i.test(refused.message) || !isSafari()) { done(refused); return; }
+			area.get(Object.keys(item), function (stored) {
+				var ballast = lastError() ? null : ballastFor(stored);
+				if (!ballast) { done(refused); return; }
+				area.set(ballast, function () {
+					if (lastError()) { done(refused); return; }
+					area.set(item, function () {
+						var error = lastError();
+						area.remove(Object.keys(ballast), function () {
+							lastError(); // a leftover ballast key is harmless
+							done(error);
+						});
+					});
+				});
+			});
+		});
+	}
+
+	return {set: set};
+})();
+
+/**
  * Where the local rules live (issues #32 and #15). chrome.storage.sync keeps
  * them in sync across the person's browsers, but Chrome caps each sync item
  * at 8 KB (QUOTA_BYTES_PER_ITEM), so a long list (a few hundred rules)
@@ -44,11 +114,6 @@ var EnvState = (function () {
 
 	function fitsInSync(state) {
 		return utf8Length(KEY + JSON.stringify(state)) <= SYNC_ITEM_LIMIT;
-	}
-
-	function lastError() {
-		var error = chrome.runtime && chrome.runtime.lastError;
-		return error ? new Error(error.message || String(error)) : null;
 	}
 
 	/** Calls back with the stored state, or `fallback` when there is none. */
@@ -73,16 +138,14 @@ var EnvState = (function () {
 		var item = {};
 		if (fitsInSync(state) || !chrome.storage.local) {
 			item[KEY] = state;
-			chrome.storage.sync.set(item, function () {
-				var error = lastError();
+			EnvStorage.set(chrome.storage.sync, item, function (error) {
 				if (error || !chrome.storage.local || !chrome.storage.local.remove) { done(error); return; }
 				chrome.storage.local.remove(KEY, function () { done(null); });
 			});
 			return;
 		}
 		item[KEY] = state;
-		chrome.storage.local.set(item, function () {
-			var error = lastError();
+		EnvStorage.set(chrome.storage.local, item, function (error) {
 			if (error) { done(error); return; }
 			// The marker changes on every save, so listeners on sync still fire.
 			var marker = {};
@@ -92,7 +155,7 @@ var EnvState = (function () {
 				hosted_file: state.hosted_file || '',
 				auto_import: state.auto_import || 0,
 			};
-			chrome.storage.sync.set(marker, function () { done(lastError()); });
+			EnvStorage.set(chrome.storage.sync, marker, done);
 		});
 	}
 

@@ -209,6 +209,8 @@ function saveData(event) {
 	var remind = document.getElementById('reminder').checked;
 	var reminder = _normalizeReminder({enabled: remind, message: document.getElementById('reminder-message').value});
 	if (reminder) config.reminder = reminder;
+	var failed = document.getElementById('save-error');
+	failed.hidden = true;
 	read_rules(function(syncState) {
 		var next = EnvMatcher.upsertLocalRule(syncState.env_settings, config);
 		if (!next) return;
@@ -218,7 +220,8 @@ function saveData(event) {
 			hosted_file: syncState.hosted_file || '',
 			auto_import: syncState.auto_import || 0
 		}, function(error) {
-			if (error) return;
+			// Stay open and say it: a silent refusal looked like a dead button.
+			if (error) { failed.hidden = false; return; }
 			window.close();
 		});
 	});

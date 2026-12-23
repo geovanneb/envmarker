@@ -62,7 +62,7 @@ function _localSet(key, value) {
 	return new Promise(function(resolve) {
 		var item = {};
 		item[key] = value;
-		chrome.storage.local.set(item, resolve);
+		EnvStorage.set(chrome.storage.local, item, function() { resolve(); });
 	});
 }
 
@@ -430,7 +430,7 @@ function _writeReminded(map) {
 	if (!area) { REMINDED_MEMORY = map; return Promise.resolve(); }
 	var value = {};
 	value[REMINDED_KEY] = map;
-	return new Promise(function(resolve) { area.set(value, function() { resolve(); }); });
+	return new Promise(function(resolve) { EnvStorage.set(area, value, function() { resolve(); }); });
 }
 
 /**
@@ -558,7 +558,7 @@ function refreshRemoteConfig() {
 		// An invalid legacy banner does not override a valid launch decision.
 		try {
 			var alerts = JSON.parse(config.getString('alert_messages'));
-			if (Array.isArray(alerts.messages)) chrome.storage.sync.set({alert_messages: alerts.messages});
+			if (Array.isArray(alerts.messages)) EnvStorage.set(chrome.storage.sync, {alert_messages: alerts.messages});
 		} catch (error) {
 			console.warn('Environment Marker: invalid remote alert messages.');
 		}
@@ -637,7 +637,7 @@ function applyRemoteConsent(allowed) {
 function stopRemoteConfig(optedOut) {
 	launchRemoteConfig = null;  // ignore late responses from the revoked instance
 	remoteConfigRefresh = null;
-	chrome.storage.sync.set({alert_messages: []});
+	EnvStorage.set(chrome.storage.sync, {alert_messages: []});
 	var app = (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) ? firebase.app() : null;
 	return Promise.resolve(app && app.delete()).catch(function() {}).then(function() {
 		if (typeof indexedDB !== 'undefined') {
