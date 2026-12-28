@@ -807,6 +807,10 @@ function render_team_section(state) {
 		document.getElementById('team-status').textContent = status.text;
 		return;
 	}
+	var needsReconnect = state.status === 'error' && !state.config;
+	document.getElementById('account-email').hidden = needsReconnect;
+	document.getElementById('account-sync').hidden = needsReconnect;
+	document.getElementById('account-reconnect').hidden = !needsReconnect;
 	var email = state.config && state.config.account && state.config.account.email;
 	document.getElementById('account-email').textContent = email ?
 		_t('__AccountConnectedAs__', 'Connected as ' + email, [email]) :
@@ -1320,6 +1324,7 @@ document.getElementById('remote-consent').addEventListener('click', save_remote_
 // Firefox 140+: the switch can also change in about:addons.
 if (chrome.permissions && chrome.permissions.onAdded) chrome.permissions.onAdded.addListener(load_remote_consent);
 if (chrome.permissions && chrome.permissions.onRemoved) chrome.permissions.onRemoved.addListener(load_remote_consent);
+document.getElementById('account-reconnect').addEventListener('click', function(e) { open_app('/extension/connect', e); });
 document.getElementById('team-connect').addEventListener('click', function(e) { open_app('/extension/connect', e); });
 document.getElementById('account-open-app').addEventListener('click', function(e) { open_app('/dashboard', e); });
 document.getElementById('team-rules-edit').addEventListener('click', function(e) { open_app('/dashboard', e); });

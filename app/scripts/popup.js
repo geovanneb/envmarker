@@ -291,7 +291,8 @@ function render_team_status(state) {
 	var connected = !!(state && state.uid);
 	var email = connected && state.config && state.config.account && state.config.account.email;
 	var account = document.getElementById('account-email');
-	account.hidden = !connected;
+	var needsReconnect = connected && state.status === 'error' && !state.config;
+	account.hidden = !connected || needsReconnect;
 	account.textContent = email ? _t('__AccountConnectedAs__', 'Connected as ' + email, [email]) :
 		_t('__AccountConnectedNoEmail__', 'Connected to your team account');
 	// The account is optional: without it the popup is the community
@@ -302,7 +303,6 @@ function render_team_status(state) {
 	document.getElementById('team-cta').hidden = !offer || !PROMO_DISMISSED;
 	document.getElementById('help-link').hidden = !EnvManaged.teamUiVisible(TEAM_LAUNCHED, connected);
 	// A revoked or expired session needs a new connection, not a retry.
-	var needsReconnect = connected && state.status === 'error' && !state.config;
 	document.getElementById('connect').hidden = !needsReconnect;
 	document.getElementById('sync-now').hidden = !connected || needsReconnect;
 }
