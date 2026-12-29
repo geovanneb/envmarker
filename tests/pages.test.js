@@ -236,6 +236,7 @@ test('popup: a revoked session offers Reconnect instead of Sync now', () => {
   const {w, $, dom} = openPage('html/popup.html', POPUP, fake);
   w.render_team_status({status: 'error', uid: 'u1', config: null, lastError: 'Access was revoked'});
   assert.equal($('connect').hidden, false);
+  assert.equal($('account-email').hidden, true);
   assert.equal($('sync-now').hidden, true);
   assert.match($('team-status').textContent, /revoked/);
   dom.window.close();
@@ -417,6 +418,24 @@ test('options without an account: one page as in the community version, no tabs,
   w.open = (url) => { opened = url; };
   $('team-connect').dispatchEvent(new w.MouseEvent('click', {cancelable: true}));
   assert.equal(opened, 'https://app.environmentmarker.io/extension/connect');
+  dom.window.close();
+});
+
+test('options: a revoked browser can reconnect without a misleading connected status', async () => {
+  const state = CONNECTED({status: 'error', config: null, reason: 'not_connected'});
+  const {w, $, dom} = openPage('html/options.html', OPTIONS, fakeChrome({local: {managed_state: state}}));
+  await flush();
+  assert.equal($('account-email').hidden, true);
+  assert.equal($('account-sync').hidden, true);
+  assert.equal($('account-reconnect').hidden, false);
+  let opened;
+  w.open = (url) => { opened = url; };
+  $('account-reconnect').click();
+  assert.equal(opened, 'https://app.environmentmarker.io/extension/connect');
+  w.render_team_section(CONNECTED());
+  assert.equal($('account-email').hidden, false);
+  assert.equal($('account-sync').hidden, false);
+  assert.equal($('account-reconnect').hidden, true);
   dom.window.close();
 });
 
